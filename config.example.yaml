@@ -88,4 +88,4 @@ feed:
   url: wss://pumpportal.fun/api/data          # neue Launches
   rpc_ws: wss://api.mainnet-beta.solana.com    # Trades (besser: eigener Helius-RPC, siehe README)
   record_file: data/events.jsonl   # alle Events werden für Backtests mitgeschrieben
-  max_tracked_tokens: 300
+  max_tracked_tokens: 2000

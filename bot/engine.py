@@ -58,6 +58,8 @@ class Engine:
             return
         t = self.tokens.get(ev.mint)
         if t is None:
+            if ev.trader in self.watch_wallets:      # Trade einer beobachteten Wallet auf einem älteren Coin
+                self._log_smart_money(ev, None)
             return
         t.apply(ev)
         if ev.trader in self.watch_wallets:
@@ -138,17 +140,21 @@ class Engine:
                     self.journal.write(json.dumps(asdict(pos)) + "\n")
                     self.journal.flush()
 
-    def _log_smart_money(self, ev: Event, t: TokenState) -> None:
+    def _log_smart_money(self, ev: Event, t: TokenState | None) -> None:
         self.smart_seen += 1
-        rec = {
-            "ts": ev.ts, "wallet": self.watch_wallets[ev.trader], "side": ev.kind, "sol": round(ev.sol_amount, 4),
-            "mint": t.mint, "symbol": t.symbol, "name": t.name, "age_s": round(t.age(ev.ts), 2),
-            "mcap_sol": round(t.mcap_sol, 2), "mcap_at_launch": round(t.history[0][1], 2) if t.history else None,
-            "dev_initial_pct": round(t.dev_initial_tokens / 1e7, 2), "buyers_so_far": len(t.buyers),
-            "buy_sol_so_far": round(t.buy_sol, 2), "sell_sol_so_far": round(t.sell_sol, 2), "meta": t.meta,
-        }
-        self._log(ev.ts, f"SMART {rec['wallet']:<10} {ev.kind:<4} {ev.sol_amount:.2f} SOL {t.symbol or t.mint[:6]} "
-                         f"nach {rec['age_s']}s @ mcap {t.mcap_sol:.1f} (dev {rec['dev_initial_pct']}%)")
+        rec = {"ts": ev.ts, "wallet": self.watch_wallets[ev.trader], "side": ev.kind, "sol": round(ev.sol_amount, 4),
+               "mint": ev.mint, "mcap_sol": round(ev.mcap_sol, 2), "tracked": t is not None}
+        if t is not None:
+            rec.update({
+                "symbol": t.symbol, "name": t.name, "age_s": round(t.age(ev.ts), 2),
+                "mcap_at_launch": round(t.history[0][1], 2) if t.history else None,
+                "dev_initial_pct": round(t.dev_initial_tokens / 1e7, 2), "buyers_so_far": len(t.buyers),
+                "buy_sol_so_far": round(t.buy_sol, 2), "sell_sol_so_far": round(t.sell_sol, 2), "meta": t.meta,
+            })
+            info = f"{t.symbol or t.mint[:6]} nach {rec['age_s']}s (dev {rec['dev_initial_pct']}%)"
+        else:
+            info = f"{ev.mint[:6]}… (älterer Coin, nicht verfolgt)"
+        self._log(ev.ts, f"SMART {rec['wallet']:<10} {ev.kind:<4} {ev.sol_amount:.2f} SOL {info} @ mcap {ev.mcap_sol:.1f}")
         if self.smart_log:
             self.smart_log.write(json.dumps(rec, ensure_ascii=False) + "\n")
             self.smart_log.flush()

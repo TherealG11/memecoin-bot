@@ -126,7 +126,7 @@ async def run_feed(engine, url: str, record_file: str | None, rpc_ws: str | None
                 for e in pending.pop(ev.mint, []):
                     seen["replayed"] += 1
                     record_and_apply(e)
-            elif ev and ev.mint in engine.tokens:
+            elif ev and (ev.mint in engine.tokens or ev.trader in engine.watch_wallets):
                 record_and_apply(ev)
             elif ev and len(pending) < 5000:
                 pending.setdefault(ev.mint, []).append(ev)
