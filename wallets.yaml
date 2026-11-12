@@ -1,0 +1,9 @@
+# Öffentliche Wallet-Adressen der verfolgten Trader (von Amen, 12.11.2026)
+# Nur öffentliche Adressen – niemals Private Keys hier eintragen.
+solana:
+  theo: Bi4rd5FH5bYEN8scZ7wevxNZyNmKHdaBcvewdPFxYdLt        # @theonomix, Momentum-Trader, ~274 SOL
+  motioncat: timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn     # @timeworn_svm, Launch-Sniper (Vanity-Adresse)
+  beny: AXgzGEvbgaFeb1xhdXkQc5D5CehZUa89ci2F9ugQPLaA          # @Benytradez
+  hubz: 7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL          # @hubzify
+evm:                                                          # BNB Chain / Ethereum / Base (0x-Adressen)
+  leecroise: "0x91a69c9e4fd429b7e0456c00c57a18c2f6fb5e41"     # @leecroise

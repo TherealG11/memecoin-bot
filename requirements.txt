@@ -1,0 +1,5 @@
+websockets>=12.0
+httpx>=0.27
+PyYAML>=6.0
+# nur für Live-Modus (Transaktionen lokal signieren):
+solders>=0.21

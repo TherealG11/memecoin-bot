@@ -1,0 +1,91 @@
+# Kopiere diese Datei nach config.yaml und passe sie an.
+# NIEMALS den Private Key hier eintragen – der kommt als Umgebungsvariable (siehe README).
+
+mode: paper            # paper | live   (live braucht zusätzlich CONFIRM_LIVE=yes)
+sol_usd: 160.0         # nur für Anzeige in USD
+
+risk:
+  starting_balance_sol: 2.0     # Paper-Startkapital
+  base_position_sol: 0.05       # Standard-Einsatz pro Trade (motioncat: ~$400 ≈ 2–3 SOL bei großem Konto)
+  max_position_sol: 0.1         # harte Obergrenze pro Trade (auch mit Gewichtung nie mehr)
+  max_open_positions: 5
+  max_daily_loss_sol: 0.5       # Kill-Switch: danach keine neuen Käufe bis Mitternacht UTC
+  max_trades_per_day: 200
+  loss_streak_pause: 5          # nach N Verlusten in Folge ...
+  loss_streak_pause_min: 30     # ... so viele Minuten Pause
+
+costs:
+  fee_pct: 1.0          # Launchpad-Gebühr pro Seite (pump.fun ~1 %)
+  slippage_pct: 3.0     # angenommene Slippage pro Seite im Paper-Modus
+  priority_fee_sol: 0.0005
+
+strategies:
+  sniper:               # Launch-Sniper (Muster motioncat)
+    enabled: true
+    observe_seconds: 40        # so lange nach dem Launch zuschauen (Sweep über 10 h Daten: 40 s besser als 8 s)
+    max_entry_mcap_sol: 80     # nicht mehr kaufen, wenn schon zu hoch gelaufen (Launch ≈ 28 SOL)
+    min_unique_buyers: 20      # Sweep: 8 Käufer verliert klar, 20 war die beste Variante
+    min_buy_sell_ratio: 2.0    # Kauf-SOL / Verkauf-SOL im Beobachtungsfenster
+    max_dev_initial_buy_pct: 10   # Dev hält >10 % → Skip
+    max_single_wallet_pct: 8      # Wallet (außer Dev) kauft >8 % → Skip
+    take_profits:              # gestaffelter Ausstieg (motioncat: 3 Verkäufe)
+      - {gain_pct: 25, sell_pct: 34}
+      - {gain_pct: 50, sell_pct: 33}
+      - {gain_pct: 100, sell_pct: 100}
+    stop_loss_pct: 20
+    trailing_stop_pct: 15      # aktiv nach erstem Take-Profit
+    max_hold_minutes: 30
+    exit_on_dev_sell: true
+
+  momentum:             # Momentum-Ladder (Muster theo)
+    enabled: true
+    min_mcap_sol: 3000         # nur Coins, die schon „durch“ sind
+    lookback_seconds: 120
+    min_net_buy_sol: 30        # Netto-Kaufdruck im Lookback
+    min_price_change_pct: 8
+    entry_tranches: 4          # Einstieg in Stufen (theo: viele kleine Käufe)
+    tranche_interval_s: 20
+    take_profits:
+      - {gain_pct: 5, sell_pct: 30}
+      - {gain_pct: 10, sell_pct: 40}
+      - {gain_pct: 15, sell_pct: 100}
+    stop_loss_pct: 8
+    max_hold_minutes: 90
+
+  flash:                # Flash-Sniper (motioncat-Nische): sofort rein, Sekunden später raus – zuerst nur Messung
+    enabled: false
+    max_entry_mcap_sol: 40     # nur, wenn wir noch (fast) am Startpreis sind (Launch ≈ 28–33 SOL)
+    max_dev_initial_buy_pct: 10
+    hold_seconds: 6            # motioncat: Median 6 s
+    exit_tranches: 3
+    take_all_gain_pct: 60
+    stop_loss_pct: 30
+
+  copy:                 # Copy-Trading: Käufe/Verkäufe dieser Wallets nachmachen
+    enabled: false
+    wallets: []                # Solana-Adressen der Trader (z. B. motioncat, theo)
+    min_leader_buy_sol: 0.05   # kleinere Käufe des Vorbilds ignorieren
+    max_entry_mcap_sol: 100000
+    stop_loss_pct: 30          # Sicherheitsnetz, falls das Vorbild nicht verkauft
+    max_hold_minutes: 720
+    take_profits: []           # Ausstieg primär über das Vorbild
+
+allocation:             # Kapital-Gewichtung nach Ergebnis der letzten Trades je Strategie
+  window_trades: 30
+  min_trades: 10        # vorher Basiseinsatz
+  min_factor: 0.25      # Verlierer-Strategie: höchstens auf 1/4 Einsatz gedrosselt
+  max_factor: 2.0       # Gewinner: höchstens doppelter Einsatz (nie über max_position_sol)
+
+watch:                  # Smart-Money-Beobachtung: Trades dieser Wallets werden mit Launch-Merkmalen protokolliert
+  log_file: data/smart_money.jsonl
+  wallets:              # Name: Solana-Adresse (öffentlich). Vollständige Liste in wallets.yaml
+    motioncat: timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn
+    theo: Bi4rd5FH5bYEN8scZ7wevxNZyNmKHdaBcvewdPFxYdLt
+    beny: AXgzGEvbgaFeb1xhdXkQc5D5CehZUa89ci2F9ugQPLaA
+    hubz: 7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL
+
+feed:
+  url: wss://pumpportal.fun/api/data          # neue Launches
+  rpc_ws: wss://api.mainnet-beta.solana.com    # Trades (besser: eigener Helius-RPC, siehe README)
+  record_file: data/events.jsonl   # alle Events werden für Backtests mitgeschrieben
+  max_tracked_tokens: 300

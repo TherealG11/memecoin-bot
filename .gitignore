@@ -1,0 +1,10 @@
+# Secrets & lokale Konfiguration
+config.yaml
+.env
+*.key
+# Laufzeitdaten (groß)
+data/*.jsonl
+# Python
+__pycache__/
+*.pyc
+.venv/

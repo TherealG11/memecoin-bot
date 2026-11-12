@@ -1,0 +1,54 @@
+{
+  "wallet": "AXgzGEvbgaFeb1xhdXkQc5D5CehZUa89ci2F9ugQPLaA",
+  "zeitraum_tage": 2.3,
+  "swaps": 537,
+  "tokens_gehandelt": 180,
+  "trades_pro_tag": 231.0,
+  "trefferquote_pct": 40.0,
+  "realisierter_pnl_sol": 9.18,
+  "pnl_ohne_top5_sol": -9.88,
+  "einsatz_sol_median": 3.03851884,
+  "einsatz_sol_p90": 7.04003268,
+  "einstieg_mcap_usd_median": 52856.936618059,
+  "einstieg_mcap_verteilung": {
+    "< $10K": 14,
+    "$10K–100K": 132,
+    "$100K–1M": 20,
+    "> $1M": 14
+  },
+  "kaeufe_pro_token_median": 1,
+  "verkaeufe_pro_token_median": 1,
+  "haltedauer_min_median": 0.2,
+  "haltedauer_min_p90": 8.9,
+  "gewinn_pct_median": -2.638611261004631,
+  "gewinn_pct_p25": -10.631409743044406,
+  "gewinn_pct_p75": 6.399792110553437,
+  "verlauf_pro_monat": {
+    "2026-11": {
+      "trades": 170,
+      "pnl_sol": 9.177,
+      "wins": 68
+    }
+  },
+  "transaktionen_geladen": 561,
+  "fehlgeschlagene_tx_anteil_pct": 0.0,
+  "parameter_vorschlag": {
+    "strategie": "sniper",
+    "max_entry_mcap_sol": 495.5,
+    "take_profits": [
+      {
+        "gain_pct": 3,
+        "sell_pct": 34
+      },
+      {
+        "gain_pct": 5,
+        "sell_pct": 33
+      },
+      {
+        "gain_pct": 8,
+        "sell_pct": 100
+      }
+    ],
+    "max_hold_minutes": 9
+  }
+}
