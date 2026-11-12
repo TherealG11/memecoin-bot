@@ -18,6 +18,8 @@ class SniperStrategy(Strategy):
 
     def evaluate(self, t: TokenState, now: float) -> tuple[bool, str]:
         c = self.cfg
+        if not t.creator:
+            return False, "dev_unbekannt"      # Launch nur aus Trades rekonstruiert, Dev-Check unmöglich
         if t.mcap_sol > c["max_entry_mcap_sol"]:
             return False, "mcap_zu_hoch"
         if t.dev_initial_tokens / TOTAL_SUPPLY * 100 > c["max_dev_initial_buy_pct"]:

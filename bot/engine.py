@@ -49,6 +49,13 @@ class Engine:
     # ------------------------------------------------------------------ Events
     def on_event(self, ev: Event) -> None:
         if ev.kind == "create":
+            known = self.tokens.get(ev.mint)
+            if known is not None:
+                # Coin wurde schon aus einem Trade rekonstruiert: echte Launch-Daten nachtragen, Historie behalten
+                if known.meta.get("synthetic") and not ev.meta.get("synthetic"):
+                    known.creator, known.name, known.symbol = ev.trader, ev.name, ev.symbol
+                    known.dev_initial_tokens, known.meta = ev.token_amount, ev.meta
+                return
             self.tokens[ev.mint] = TokenState(
                 mint=ev.mint, created_ts=ev.ts, creator=ev.trader, name=ev.name, symbol=ev.symbol,
                 dev_initial_tokens=ev.token_amount, mcap_sol=ev.mcap_sol,

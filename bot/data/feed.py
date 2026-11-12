@@ -107,6 +107,8 @@ async def run_feed(engine, url: str, record_file: str | None, rpc_ws: str | None
     # Trades aus dem Launch-Block kommen über den RPC oft VOR der Create-Meldung von PumpPortal an
     # (genau dort kaufen die Same-Block-Sniper). Wir puffern sie kurz und spielen sie beim Create nach.
     pending: dict[str, list] = {}
+    recent: dict[tuple, float] = {}       # Duplikat-Filter: der RPC liefert Logs gelegentlich doppelt
+    synth_mcap = float(os.environ.get("SYNTH_CREATE_MAX_MCAP", "60"))
 
     def record_and_apply(e: Event) -> None:
         seen["create" if e.kind == "create" else "trade"] += 1
@@ -121,6 +123,21 @@ async def run_feed(engine, url: str, record_file: str | None, rpc_ws: str | None
             except asyncio.TimeoutError:
                 ev = None
             now = time.time()
+            if ev and ev.kind != "create":
+                key = (ev.kind, ev.mint, ev.trader, round(ev.sol_amount, 9), round(ev.token_amount, 6))
+                if now - recent.get(key, 0) < 3.0:
+                    ev = None                      # Duplikat
+                else:
+                    recent[key] = now
+                    if len(recent) > 50000:
+                        for k in [k for k, t in recent.items() if t < now - 10]:
+                            del recent[k]
+            # Launch, den PumpPortal verpasst hat: erster Trade eines unbekannten Coins nahe am Startpreis
+            if ev and ev.kind == "buy" and ev.mint not in engine.tokens and ev.mint not in pending \
+                    and 0 < ev.mcap_sol <= synth_mcap:
+                seen["synth"] = seen.get("synth", 0) + 1
+                record_and_apply(Event(ev.ts, "create", ev.mint, "", 0.0, 0.0, ev.mcap_sol,
+                                       meta={"synthetic": True, "first_buyer": ev.trader}))
             if ev and ev.kind == "create":
                 record_and_apply(ev)
                 for e in pending.pop(ev.mint, []):
@@ -140,7 +157,7 @@ async def run_feed(engine, url: str, record_file: str | None, rpc_ws: str | None
                     rec.flush()
             if now - last_status >= status_every_s:
                 r = engine.report()
-                print(f"[status] Launches {seen['create']}, Trades {seen['trade']} (davon {seen['replayed']} aus Launch-Block nachgespielt), verfolgt {len(engine.tokens)}, "
+                print(f"[status] Launches {seen['create']} (davon {seen.get('synth', 0)} aus Trades rekonstruiert), Trades {seen['trade']} ({seen['replayed']} nachgespielt), verfolgt {len(engine.tokens)}, "
                       f"offen {r['open_positions']}, geschlossen {r['closed_trades']}, "
                       f"PnL {r['realized_pnl_sol']:+.4f} SOL, Cash {r['cash_sol']:.4f} SOL")
                 last_status = now
