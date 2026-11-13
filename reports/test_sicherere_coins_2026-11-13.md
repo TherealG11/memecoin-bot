@@ -105,7 +105,7 @@ Fazit: Etablierte Coins sind klar weniger verlustreich als Launch-Trading, aber 
 
 Weil sich die geschönte Auswahl im Rückblick nicht beheben lässt, ist der nächste Schritt ein Vorwärtstest im Paper-Modus. Das Skript dafür ist fertig: `forward/dip_paper.py` prüft bei jedem Lauf die Kurse von 273 heute festgelegten Coins, führt ein Papier-Depot und schreibt den Stand in eine `STATUS.md`. Es wird kein echtes Geld bewegt.
 
-Damit es stündlich von selbst läuft, braucht es einen Ort, der durchläuft. Eine Möglichkeit ohne eigenen Rechner ist ein stündlicher GitHub-Workflow im Repo (Vorlage: `forward/workflow-beispiel.yml`). Der ist noch nicht aktiv.
+Seit dem 13.11.2026 läuft das als stündlicher GitHub-Workflow im Repo (`.github/workflows/dip-paper.yml`). Der aktuelle Stand steht auf dem Branch `paper-state` in `STATUS.md`, alle Trades in `trades.csv`. Abschalten: die Workflow-Datei löschen oder den Workflow unter "Actions" deaktivieren.
 
 ## Daten und Skripte
 

@@ -1,8 +1,8 @@
 name: Paper-Vorwärtstest Rücksetzer
 
 # Stündlicher Papier-Test, kein echtes Geld, keine Wallet, keine Secrets.
-# Vorlage, noch nicht aktiv. Zum Aktivieren nach .github/workflows/dip-paper.yml verschieben
-# und einmalig den Branch paper-state anlegen. Abschalten: Datei wieder löschen.
+# Der Stand liegt auf dem Branch paper-state (STATUS.md, trades.csv, state.json).
+# Abschalten: diese Datei löschen oder den Workflow unter "Actions" deaktivieren.
 on:
   schedule:
     - cron: "7 * * * *"
