@@ -1,11 +1,12 @@
 name: Paper-Vorwärtstest Rücksetzer
 
-# Stündlicher Papier-Test, kein echtes Geld, keine Wallet, keine Secrets.
+# Papier-Test, kein echtes Geld, keine Wallet, keine Secrets. Läuft zweimal täglich und rechnet
+# die Stundenkurse seit dem Start lückenlos nach, ist also nicht auf pünktliche Läufe angewiesen.
 # Der Stand liegt auf dem Branch paper-state (STATUS.md, trades.csv, state.json).
 # Abschalten: diese Datei löschen oder den Workflow unter "Actions" deaktivieren.
 on:
   schedule:
-    - cron: "7 * * * *"
+    - cron: "23 5,17 * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Stand holen, Lauf ausführen, Stand speichern
@@ -27,7 +28,7 @@ jobs:
           git config user.email "paper-bot@users.noreply.github.com"
           git fetch --depth=1 origin paper-state:refs/remotes/origin/paper-state
           git worktree add -B paper-state ../state origin/paper-state
-          python3 forward/dip_paper.py --state-dir ../state
+          python3 forward/dip_forward.py --state-dir ../state
           cd ../state
           git add -A
           git diff --cached --quiet || git commit -q -m "Paper-Stand $(date -u '+%Y-%m-%d %H:%M') UTC"

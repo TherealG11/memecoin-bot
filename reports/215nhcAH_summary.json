@@ -1,0 +1,69 @@
+{
+  "wallet": "215nhcAHjQQGgwpQSJQ7zR26etbjjtVdW74NLzwEgQjP",
+  "zeitraum_tage": 102.8,
+  "swaps": 3112,
+  "tokens_gehandelt": 660,
+  "trades_pro_tag": 30.3,
+  "trefferquote_pct": 44.2,
+  "realisierter_pnl_sol": 6572.24,
+  "pnl_ohne_top5_sol": 2481.12,
+  "einsatz_sol_median": 30.16304428,
+  "einsatz_sol_p90": 106.003864838,
+  "einstieg_mcap_usd_median": 285964.7290734213,
+  "einstieg_mcap_verteilung": {
+    "< $10K": 40,
+    "$10K–100K": 134,
+    "$100K–1M": 347,
+    "> $1M": 139
+  },
+  "kaeufe_pro_token_median": 1,
+  "verkaeufe_pro_token_median": 1,
+  "haltedauer_min_median": 92.2,
+  "haltedauer_min_p90": 3400.3,
+  "gewinn_pct_median": -8.120105950322598,
+  "gewinn_pct_p25": -42.34769453450639,
+  "gewinn_pct_p75": 35.54440734061834,
+  "verlauf_pro_monat": {
+    "2026-08": {
+      "trades": 303,
+      "pnl_sol": 2337.999,
+      "wins": 141
+    },
+    "2026-09": {
+      "trades": 207,
+      "pnl_sol": 4346.378,
+      "wins": 95
+    },
+    "2026-10": {
+      "trades": 78,
+      "pnl_sol": -28.47,
+      "wins": 27
+    },
+    "2026-11": {
+      "trades": 18,
+      "pnl_sol": -83.686,
+      "wins": 5
+    }
+  },
+  "transaktionen_geladen": 20000,
+  "fehlgeschlagene_tx_anteil_pct": 0.0,
+  "parameter_vorschlag": {
+    "strategie": "momentum",
+    "max_entry_mcap_sol": 2680.9,
+    "take_profits": [
+      {
+        "gain_pct": 3,
+        "sell_pct": 34
+      },
+      {
+        "gain_pct": 5,
+        "sell_pct": 33
+      },
+      {
+        "gain_pct": 35.5,
+        "sell_pct": 100
+      }
+    ],
+    "max_hold_minutes": 3400
+  }
+}

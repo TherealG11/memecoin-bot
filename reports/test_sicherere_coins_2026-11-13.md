@@ -103,9 +103,11 @@ Fazit: Etablierte Coins sind klar weniger verlustreich als Launch-Trading, aber 
 
 ### Vorwärtstest
 
-Weil sich die geschönte Auswahl im Rückblick nicht beheben lässt, ist der nächste Schritt ein Vorwärtstest im Paper-Modus. Das Skript dafür ist fertig: `forward/dip_paper.py` prüft bei jedem Lauf die Kurse von 273 heute festgelegten Coins, führt ein Papier-Depot und schreibt den Stand in eine `STATUS.md`. Es wird kein echtes Geld bewegt.
+Weil sich die geschönte Auswahl im Rückblick nicht beheben lässt, läuft die Rücksetzer-Regel seit dem 13.11.2026, 10:00 UTC als Vorwärtstest im Paper-Modus. Die Liste der 273 Coins wurde vorher festgelegt (`forward/universe.json`). Das Skript `forward/dip_forward.py` rechnet die Stundenkurse seit dem Start lückenlos nach, ein GitHub-Workflow startet es zweimal täglich. Der aktuelle Stand steht auf dem Branch `paper-state` in `STATUS.md`, alle Trades in `trades.csv`. Es wird kein echtes Geld bewegt.
 
-Seit dem 13.11.2026 läuft das als stündlicher GitHub-Workflow im Repo (`.github/workflows/dip-paper.yml`). Der aktuelle Stand steht auf dem Branch `paper-state` in `STATUS.md`, alle Trades in `trades.csv`. Abschalten: die Workflow-Datei löschen oder den Workflow unter "Actions" deaktivieren.
+Die erste Fassung hat stündlich Kurse abgefragt und war auf pünktliche Läufe angewiesen. GitHub hat den stündlichen Zeitplan aber nur einmal in acht Stunden ausgeführt, deshalb der Umbau auf Nachrechnen.
+
+Erster Stand nach rund 12 Stunden: 5 abgeschlossene Trades, alle am Stop mit −22 %, davon 4 auf demselben Coin im freien Fall. Das ist viel zu wenig für ein Urteil, zeigt aber genau das Risiko, das im Rückblick unsichtbar war: Coins, die sterben, werden beim Rücksetzer-Kauf mehrfach gekauft.
 
 ## Daten und Skripte
 
