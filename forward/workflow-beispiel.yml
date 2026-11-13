@@ -1,7 +1,7 @@
 name: Paper-Vorwärtstest Rücksetzer
 
-# Papier-Test, kein echtes Geld, keine Wallet, keine Secrets. Läuft zweimal täglich und rechnet
-# die Stundenkurse seit dem Start lückenlos nach, ist also nicht auf pünktliche Läufe angewiesen.
+# NICHT AKTIV (Vorlage). Auf GitHub-Runnern bremst die Kursquelle so stark, dass der Lauf nach
+# 30 Minuten abgebrochen wurde. Der Test wird deshalb von Hand gestartet: python3 forward/dip_forward.py
 # Der Stand liegt auf dem Branch paper-state (STATUS.md, trades.csv, state.json).
 # Abschalten: diese Datei löschen oder den Workflow unter "Actions" deaktivieren.
 on:
