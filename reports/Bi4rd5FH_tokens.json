@@ -1,0 +1,72 @@
+[
+ {
+  "mint": "6DN9qkg45N7GWvS46zYvUf6ADDYLc9FWYyWim28ut49X",
+  "buys": 4,
+  "sells": 1,
+  "sol_in": 5.843333840000001,
+  "sol_out": 2.990372256,
+  "pnl_sol": -2.8529615840000004,
+  "first_entry_mcap_sol": 165.07315424260395,
+  "avg_entry_mcap_sol": 166.61076788174483,
+  "avg_exit_mcap_sol": 80.25814747996326,
+  "hold_s": 107,
+  "closed": true,
+  "first_ts": 1794605414
+ },
+ {
+  "mint": "BGex5Aj59Tb3CQJst372LfjhHqqmFo8nVrBubTDQpump",
+  "buys": 1,
+  "sells": 1,
+  "sol_in": 3.03251884,
+  "sol_out": 2.34009395,
+  "pnl_sol": -0.6924248899999998,
+  "first_entry_mcap_sol": 125.92485084841279,
+  "avg_entry_mcap_sol": 125.92485084841279,
+  "avg_exit_mcap_sol": 97.17202008381362,
+  "hold_s": 12,
+  "closed": true,
+  "first_ts": 1794606520
+ },
+ {
+  "mint": "GdukYtVz7rBJu6Nxp52zsJqVNFEJyjTuVHHDzooMpump",
+  "buys": 3,
+  "sells": 1,
+  "sol_in": 3.5987288399999997,
+  "sol_out": 5.402312668,
+  "pnl_sol": 1.8035838280000007,
+  "first_entry_mcap_sol": 57.90411600935475,
+  "avg_entry_mcap_sol": 62.99390018620523,
+  "avg_exit_mcap_sol": 87.77900827280037,
+  "hold_s": 60,
+  "closed": true,
+  "first_ts": 1794606592
+ },
+ {
+  "mint": "4EuKVLszWuhVkfzX2AD1UkAsDXxjsgvqraT2y9ifpump",
+  "buys": 1,
+  "sells": 1,
+  "sol_in": 3.03251884,
+  "sol_out": 2.993877101,
+  "pnl_sol": -0.03864173900000001,
+  "first_entry_mcap_sol": 56.09296348527669,
+  "avg_entry_mcap_sol": 56.09296348527669,
+  "avg_exit_mcap_sol": 55.37820134558473,
+  "hold_s": 21,
+  "closed": true,
+  "first_ts": 1794606802
+ },
+ {
+  "mint": "EsMJra2q4vVzdUQgFpibG5uYVj7u4CrQ5jy9mDemkes6",
+  "buys": 1,
+  "sells": 2,
+  "sol_in": 3.03251884,
+  "sol_out": 8.771238228,
+  "pnl_sol": 5.738719388,
+  "first_entry_mcap_sol": 42.4915401871875,
+  "avg_entry_mcap_sol": 42.4915401871875,
+  "avg_exit_mcap_sol": 122.90223835547818,
+  "hold_s": 161,
+  "closed": true,
+  "first_ts": 1794608714
+ }
+]

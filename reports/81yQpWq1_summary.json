@@ -1,0 +1,104 @@
+{
+  "wallet": "81yQpWq1eAQ3X6aRNo34WEa9uCQLc2hWdGvFTYEG2bTF",
+  "zeitraum_tage": 286.8,
+  "swaps": 14944,
+  "tokens_gehandelt": 4185,
+  "trades_pro_tag": 52.1,
+  "trefferquote_pct": 35.7,
+  "realisierter_pnl_sol": 1067.45,
+  "pnl_ohne_top5_sol": 577.79,
+  "einsatz_sol_median": 6.032679079999999,
+  "einsatz_sol_p90": 20.09208408,
+  "einstieg_mcap_usd_median": 44457.91316214137,
+  "einstieg_mcap_verteilung": {
+    "< $10K": 363,
+    "$10K–100K": 2362,
+    "$100K–1M": 1160,
+    "> $1M": 300
+  },
+  "kaeufe_pro_token_median": 1,
+  "verkaeufe_pro_token_median": 1,
+  "haltedauer_min_median": 0.2,
+  "haltedauer_min_p90": 4.1,
+  "gewinn_pct_median": -6.143988365584119,
+  "gewinn_pct_p25": -18.391619292013818,
+  "gewinn_pct_p75": 8.011130362732931,
+  "verlauf_pro_monat": {
+    "2026-01": {
+      "trades": 25,
+      "pnl_sol": 72.324,
+      "wins": 9
+    },
+    "2026-02": {
+      "trades": 596,
+      "pnl_sol": 420.925,
+      "wins": 183
+    },
+    "2026-03": {
+      "trades": 882,
+      "pnl_sol": 73.585,
+      "wins": 319
+    },
+    "2026-04": {
+      "trades": 428,
+      "pnl_sol": 13.63,
+      "wins": 143
+    },
+    "2026-05": {
+      "trades": 712,
+      "pnl_sol": 42.452,
+      "wins": 233
+    },
+    "2026-06": {
+      "trades": 490,
+      "pnl_sol": 170.385,
+      "wins": 179
+    },
+    "2026-07": {
+      "trades": 351,
+      "pnl_sol": 142.13,
+      "wins": 144
+    },
+    "2026-08": {
+      "trades": 320,
+      "pnl_sol": 73.625,
+      "wins": 133
+    },
+    "2026-09": {
+      "trades": 65,
+      "pnl_sol": -2.162,
+      "wins": 23
+    },
+    "2026-10": {
+      "trades": 167,
+      "pnl_sol": 3.254,
+      "wins": 61
+    },
+    "2026-11": {
+      "trades": 88,
+      "pnl_sol": 57.317,
+      "wins": 44
+    }
+  },
+  "transaktionen_geladen": 20000,
+  "fehlgeschlagene_tx_anteil_pct": 0.0,
+  "parameter_vorschlag": {
+    "strategie": "sniper",
+    "max_entry_mcap_sol": 416.8,
+    "take_profits": [
+      {
+        "gain_pct": 3,
+        "sell_pct": 34
+      },
+      {
+        "gain_pct": 5,
+        "sell_pct": 33
+      },
+      {
+        "gain_pct": 8.0,
+        "sell_pct": 100
+      }
+    ],
+    "max_hold_minutes": 4
+  }
+}
