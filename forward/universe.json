@@ -1,0 +1,2186 @@
+{
+"Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz": {
+"name": "mihao / SOL",
+"dex": "pumpswap",
+"base": "mihao",
+"reserve": 417069,
+"fdv": 13484188,
+"age_days": 19
+},
+"Gz15vwSPY9KFYNkrMPkoKp2h9yygVBovoXJsGwSJcvFk": {
+"name": "RAMBO / SOL",
+"dex": "pumpswap",
+"base": "RAMBO",
+"reserve": 363157,
+"fdv": 17461821,
+"age_days": 10
+},
+"BofA2ViUSudPBTUms2KRuG6AHNeMawjNfwqTJDgx5BKW": {
+"name": "PUMP / SOL",
+"dex": "orca",
+"base": "PUMP",
+"reserve": 2178656,
+"fdv": 2794965810,
+"age_days": 424
+},
+"HMzvsEEmtzHhvZNw9uwbaG85HCTmFnkbhzUx16cy7ca3": {
+"name": "CATE / SOL",
+"dex": "pumpswap",
+"base": "CATE",
+"reserve": 1379953,
+"fdv": 17454984,
+"age_days": 110
+},
+"DEXTCER4k9dwbxTMU8zNVVwGevVmvHMB183pF2xxZwvH": {
+"name": "DESSA / SOL",
+"dex": "pumpswap",
+"base": "DESSA",
+"reserve": 228280,
+"fdv": 5735805,
+"age_days": 18
+},
+"5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m": {
+"name": "GATO / SOL",
+"dex": "pumpswap",
+"base": "GATO",
+"reserve": 240316,
+"fdv": 5170789,
+"age_days": 80
+},
+"2rmaFtFZmJtLXdPgRvk417RLc9GBD3jGbAqtttmfG3AF": {
+"name": "paws / SOL",
+"dex": "pumpswap",
+"base": "paws",
+"reserve": 98795,
+"fdv": 865209,
+"age_days": 17
+},
+"Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp": {
+"name": "USELESS / SOL",
+"dex": "raydium",
+"base": "USELESS",
+"reserve": 3338579,
+"fdv": 134993930,
+"age_days": 552
+},
+"DSUvc5qf5LJHHV5e2tD184ixotSnCnwj7i4jJa4Xsrmt": {
+"name": "BOME / SOL",
+"dex": "raydium",
+"base": "BOME",
+"reserve": 11064190,
+"fdv": 38740834,
+"age_days": 974
+},
+"FJk9sajdc2Q4heRPPu3yLzkmf2ZByZkpiHQLv9e2bn5A": {
+"name": "FLOAT / SOL",
+"dex": "raydium",
+"base": "FLOAT",
+"reserve": 295425,
+"fdv": 2199584,
+"age_days": 15
+},
+"2AXXcN6oN9bBT5owwmTH53C7QHUXvhLeu718Kqt8rvY2": {
+"name": "RAY / SOL 0.05%",
+"dex": "raydium-clmm",
+"base": "RAY",
+"reserve": 1734937,
+"fdv": 851805168,
+"age_days": 1009
+},
+"Tuy6gMupGQN7wCZ8rVP1EuLRYB132VSo9Smy4AJvQgn": {
+"name": "Fartcoin / SOL",
+"dex": "orca",
+"base": "Fartcoin",
+"reserve": 759707,
+"fdv": 107913717,
+"age_days": 528
+},
+"G8kgi7aUpeX8EVR8VMkrth9SKEv5BietWC33UjAiiMGh": {
+"name": "CYBERLEEK / SOL",
+"dex": "raydium",
+"base": "CYBERLEEK",
+"reserve": 456239,
+"fdv": 1855041,
+"age_days": 89
+},
+"9t1H1uDJ558iMPNkEPSN1fqkpC4XSPQ6cqSf6uEsTfTR": {
+"name": "SPX / SOL",
+"dex": "raydium",
+"base": "SPX",
+"reserve": 1777488,
+"fdv": 26268771,
+"age_days": 1058
+},
+"8WwcNqdZjCY5Pt7AkhupAFknV2txca9sq6YBkGzLbvdt": {
+"name": "pippin / SOL",
+"dex": "raydium",
+"base": "pippin",
+"reserve": 2849712,
+"fdv": 12189570,
+"age_days": 734
+},
+"J3b6dvheS2Y1cbMtVz5TCWXNegSjJDbUKxdUVDPoqmS7": {
+"name": "arc / SOL",
+"dex": "raydium",
+"base": "arc",
+"reserve": 2784091,
+"fdv": 31098397,
+"age_days": 702
+},
+"4AZRPNEfCJ7iw28rJu5aUyeQhYcvdcNm8cswyL51AY9i": {
+"name": "Pnut / SOL",
+"dex": "raydium",
+"base": "Pnut",
+"reserve": 2335418,
+"fdv": 31899037,
+"age_days": 743
+},
+"B4PHSkL6CeZbxVqm1aUPQuVpc5ERFcaZj7u9dhtphmVX": {
+"name": "ACT / SOL",
+"dex": "raydium",
+"base": "ACT",
+"reserve": 1200984,
+"fdv": 8492138,
+"age_days": 755
+},
+"EP2ib6dYdEeqD8MfE2ezHCxX3kP3K2eLKkirfPm5eyMx": {
+"name": "$WIF / SOL",
+"dex": "raydium",
+"base": "$WIF",
+"reserve": 4359856,
+"fdv": 149561232,
+"age_days": 1089
+},
+"3sjNoCnkkhWPVXYGDtem8rCciHSGc9jSFZuUAzKbvRVp": {
+"name": "ZEREBRO / SOL",
+"dex": "raydium",
+"base": "ZEREBRO",
+"reserve": 2390665,
+"fdv": 23592756,
+"age_days": 746
+},
+"HL4KFTfhZZMm7NGefszQxzJ3M6CaDWE7TesyuRuQYmMJ": {
+"name": "swarms / SOL",
+"dex": "raydium",
+"base": "swarms",
+"reserve": 1181374,
+"fdv": 6533956,
+"age_days": 693
+},
+"H4sb6cH4bJ4G9vJG3cDA2h3gYAMgCfuzXu8h56RhkVnC": {
+"name": "PEAK / SOL",
+"dex": "raydium",
+"base": "PEAK",
+"reserve": 53746,
+"fdv": 298907,
+"age_days": 17
+},
+"879F697iuDJGMevRkRcnW21fcXiAeLJK1ffsw2ATebce": {
+"name": "MEW / SOL",
+"dex": "raydium",
+"base": "MEW",
+"reserve": 6901681,
+"fdv": 29288175,
+"age_days": 962
+},
+"FyDF3vKQFbcvNTsBi7L7LremrFPmXKbQqgAgnPg1hXXd": {
+"name": "ALCH / SOL",
+"dex": "raydium",
+"base": "ALCH",
+"reserve": 2338089,
+"fdv": 32444762,
+"age_days": 716
+},
+"9ViX1VductEoC2wERTSp2TuDxXPwAf69aeET8ENPJpsN": {
+"name": "aura / SOL",
+"dex": "raydium",
+"base": "aura",
+"reserve": 955999,
+"fdv": 4900079,
+"age_days": 897
+},
+"3bC2e2RxcfvF9oP22LvbaNsVwoS2T98q6ErCRoayQYdq": {
+"name": "jellyjelly / SOL",
+"dex": "raydium",
+"base": "jellyjelly",
+"reserve": 3758392,
+"fdv": 40814799,
+"age_days": 652
+},
+"AEZjoUACNSpmYHHRNbfknjL8oiBDw6GhtrMm7tZgBfca": {
+"name": "IDLE / SOL",
+"dex": "raydium",
+"base": "IDLE",
+"reserve": 316392,
+"fdv": 14308414,
+"age_days": 470
+},
+"FRhB8L7Y9Qq41qZXYLtC2nw8An1RJfLLxRF2x9RwLLMo": {
+"name": "POPCAT / SOL",
+"dex": "raydium",
+"base": "POPCAT",
+"reserve": 2594896,
+"fdv": 30839415,
+"age_days": 1066
+},
+"DmAsjXoceoL5vTKZbYpTpXPo7MKm16FMfNMm3PJFiUha": {
+"name": "Ban / SOL",
+"dex": "raydium",
+"base": "Ban",
+"reserve": 2040992,
+"fdv": 42240869,
+"age_days": 749
+},
+"4xxM4cdb6MEsCxM52xvYqkNbzvdeWWsPDZrBcTqVGUar": {
+"name": "GIGA / SOL",
+"dex": "raydium",
+"base": "GIGA",
+"reserve": 1242043,
+"fdv": 15387870,
+"age_days": 1043
+},
+"FhdW3Y6Ea6hXKbkGkt5YSAVtDNd5qJ8USevMaPyEr45S": {
+"name": "wNEAR / USDC",
+"dex": "meteora",
+"base": "wNEAR",
+"reserve": 1114781,
+"fdv": 9827724,
+"age_days": 331
+},
+"GXEjzGTWZ3H6BZGWswnYDVzyRm22mTVCf73Sgpk3jv7w": {
+"name": "BUNDLE / SOL",
+"dex": "raydium",
+"base": "BUNDLE",
+"reserve": 60050,
+"fdv": 416994,
+"age_days": 470
+},
+"CpsMssqi3P9VMvNqxrdWVbSBCwyUHbGgNcrw7MorBq3g": {
+"name": "GRIFFAIN / SOL",
+"dex": "raydium",
+"base": "GRIFFAIN",
+"reserve": 1379255,
+"fdv": 9665294,
+"age_days": 740
+},
+"91axdGmMoqQQg2MPUXKxT3bdqX4p2RMLXqZSQgXn2JpM": {
+"name": "HNT / SOL",
+"dex": "raydium",
+"base": "HNT",
+"reserve": 240183,
+"fdv": 48361567,
+"age_days": 1301
+},
+"CqvMZmWDvEufa5rzkubidyR4zMDqDPoLjAtsW6wGsPMu": {
+"name": "HIGH / SOL",
+"dex": "raydium",
+"base": "HIGH",
+"reserve": 52213,
+"fdv": 464523,
+"age_days": 10
+},
+"BmsZE6TkZYskyS1PatPKRyyazGdxWFxdia4BuvLg9AgY": {
+"name": "Bert / SOL",
+"dex": "raydium",
+"base": "Bert",
+"reserve": 747710,
+"fdv": 8781948,
+"age_days": 773
+},
+"58fzJMbX5PatnfJPqWWsqkVFPRKptkbb5r2vCw4Qq3z9": {
+"name": "VINE / SOL",
+"dex": "raydium",
+"base": "VINE",
+"reserve": 1126399,
+"fdv": 5172092,
+"age_days": 659
+},
+"GjvW8JQSpKG5ogjyD3zozfaeJSShTajS5ZFrexT8L12k": {
+"name": "AVA / SOL",
+"dex": "raydium",
+"base": "AVA",
+"reserve": 923415,
+"fdv": 6018617,
+"age_days": 730
+},
+"FAn5gzoJMYriKeCoJzLTCepE9Y36oN3CidoF4dmgFNh9": {
+"name": "NPC / SOL",
+"dex": "raydium",
+"base": "NPC",
+"reserve": 599393,
+"fdv": 1762812,
+"age_days": 825
+},
+"3Cv7Z8KN21M6Ur6nTeKiKEPcjTuEAg87Ciu6cC3gRnw6": {
+"name": "Chud / SOL",
+"dex": "raydium",
+"base": "Chud",
+"reserve": 211191,
+"fdv": 777108,
+"age_days": 922
+},
+"DhHVd5s4hqBGnTkFztsK98WGPtYUJjpUCqNnWaNLWb4F": {
+"name": "FARTBOY / SOL",
+"dex": "raydium",
+"base": "FARTBOY",
+"reserve": 537504,
+"fdv": 16260855,
+"age_days": 677
+},
+"9fmdkQipJK2teeUv53BMDXi52uRLbrEvV38K8GBNkiM7": {
+"name": "pwease / SOL",
+"dex": "raydium",
+"base": "pwease",
+"reserve": 588468,
+"fdv": 2525873,
+"age_days": 620
+},
+"22WrmyTj8x2TRVQen3fxxi2r4Rn6JDHWoMTpsSmn8RUd": {
+"name": "MOODENG / SOL",
+"dex": "raydium",
+"base": "MOODENG",
+"reserve": 2019313,
+"fdv": 29655613,
+"age_days": 794
+},
+"9Tb2ohu5P16BpBarqd3N27WnkF51Ukfs8Z1GzzLDxVZW": {
+"name": "GOAT / SOL",
+"dex": "raydium",
+"base": "GOAT",
+"reserve": 1174464,
+"fdv": 11974275,
+"age_days": 763
+},
+"78sBWyimVhLumzZg1bdMD6ogGig8QpmgYZqCXNyMxx4z": {
+"name": "UFD / SOL",
+"dex": "raydium",
+"base": "UFD",
+"reserve": 850021,
+"fdv": 5070071,
+"age_days": 695
+},
+"5KXE8RMF7iW9Ptn665AHfzsMFjYb4LV2Ta8eZEtsTwWC": {
+"name": "DOOD / USDC",
+"dex": "raydium",
+"base": "DOOD",
+"reserve": 525296,
+"fdv": 16079783,
+"age_days": 553
+},
+"zcdAw3jpcqEY8JYVxNVMqs2cU35cyDdy4ot7V8edNhz": {
+"name": "DADDY / SOL",
+"dex": "raydium",
+"base": "DADDY",
+"reserve": 534352,
+"fdv": 2925809,
+"age_days": 887
+},
+"93tjgwff5Ac5ThyMi8C4WejVVQq4tuMeMuYW1LEYZ7bu": {
+"name": "CHILLGUY / SOL",
+"dex": "raydium",
+"base": "CHILLGUY",
+"reserve": 1021244,
+"fdv": 7999025,
+"age_days": 728
+},
+"FVq2chsiAcPqwL9L3zafF8juQHb7mui6LWMuE8g5L4K4": {
+"name": "CRIME / SOL",
+"dex": "raydium",
+"base": "CRIME",
+"reserve": 234138,
+"fdv": 2730220,
+"age_days": 732
+},
+"6HfaJiUuTXFZEfmdkQSNbvfe6i95Nh2wUVJ5dWMf7gtw": {
+"name": "retire / SOL",
+"dex": "raydium",
+"base": "retire",
+"reserve": 413542,
+"fdv": 2013465,
+"age_days": 760
+},
+"4LxXw39mjELH3jwZgYJB8fBBCnTW1DK52jHUe9CmsJDm": {
+"name": "CYLA / SOL",
+"dex": "raydium",
+"base": "CYLA",
+"reserve": 62636,
+"fdv": 5365241,
+"age_days": 299
+},
+"4Ro3pG1XZgSJENfgCccNgQqrHYVqhHjwcL27oHmXMMTG": {
+"name": "SOLCEX / SOL",
+"dex": "raydium",
+"base": "SOLCEX",
+"reserve": 208805,
+"fdv": 1519737,
+"age_days": 942
+},
+"ATH32pbLRupjq8YNUHQWaJbgBbGPRbrw2GZw5jdZXiRr": {
+"name": "PBTC / SOL",
+"dex": "raydium",
+"base": "PBTC",
+"reserve": 188276,
+"fdv": 2257259,
+"age_days": 709
+},
+"CycVvS19mPJ1cCWfiiWk3M32LTdrW8akChLMf8u75py1": {
+"name": "PEPECAT / SOL",
+"dex": "raydium",
+"base": "PEPECAT",
+"reserve": 219056,
+"fdv": 5526994,
+"age_days": 716
+},
+"Eb9qkfiSzKd185KdWLkZrMrejKEbA2ah2BK7spNmoPej": {
+"name": "ALON / SOL",
+"dex": "raydium",
+"base": "ALON",
+"reserve": 440913,
+"fdv": 1919443,
+"age_days": 962
+},
+"Hga48QXtpCgLSTsfysDirPJzq8aoBPjvePUgmXhFGDro": {
+"name": "WOULD / SOL",
+"dex": "raydium",
+"base": "WOULD",
+"reserve": 444296,
+"fdv": 9107566,
+"age_days": 843
+},
+"AiP94aqcnsxPfHTQLerdwNACedhmEUxMaaSxevS2Drxm": {
+"name": "READY / SOL",
+"dex": "raydium",
+"base": "READY",
+"reserve": 100594,
+"fdv": 1235641,
+"age_days": 224
+},
+"J28smrHeDLYHPZCJLVHExsiMifEDswFHobHpEQrYHdjL": {
+"name": "KORI / SOL",
+"dex": "raydium",
+"base": "KORI",
+"reserve": 298310,
+"fdv": 1565738,
+"age_days": 549
+},
+"9KgSWjrKCzS3EbUkvBKbgdwj8BwTdWzzqXKufDHAPS2a": {
+"name": "GTA 6 Coin / SOL",
+"dex": "raydium",
+"base": "GTA 6 Coin",
+"reserve": 108313,
+"fdv": 712219,
+"age_days": 653
+},
+"5Ln4d8fXeU3gCCneHArHkTNzxnzMaLJxnBwufUx2wPcm": {
+"name": "ALLINDOGE / SOL",
+"dex": "raydium",
+"base": "ALLINDOGE",
+"reserve": 149481,
+"fdv": 1576854,
+"age_days": 703
+},
+"6a1CsrpeZubDjEJE9s1CMVheB6HWM5d7m1cj2jkhyXhj": {
+"name": "stSOL / USDC",
+"dex": "raydium",
+"base": "stSOL",
+"reserve": 295796,
+"fdv": 3516968,
+"age_days": 1660
+},
+"GdxFycQMfy5g1m1Ax2ViF8ZPAv22i27GSza7m9d6Cq4A": {
+"name": "TLOOP / SOL",
+"dex": "raydium",
+"base": "TLOOP",
+"reserve": 50729,
+"fdv": 304823,
+"age_days": 715
+},
+"HMqJNKrVf24mUVgdWC4LjuLxWgMBrGU7HAWLji6hLaJQ": {
+"name": "dreams / SOL",
+"dex": "raydium",
+"base": "dreams",
+"reserve": 264210,
+"fdv": 2095317,
+"age_days": 663
+},
+"AeGBjqTeXiEgdAxU1ZhBEqmkXk6RuQNCXJWvdo4N4CBg": {
+"name": "Anon / SOL",
+"dex": "raydium",
+"base": "Anon",
+"reserve": 125503,
+"fdv": 960394,
+"age_days": 684
+},
+"AmrNQgMdJyqo18SmvJXrdYcCC1XcZCrYENHNj1gsvKC": {
+"name": "SOLC / SOL",
+"dex": "raydium",
+"base": "SOLC",
+"reserve": 75044,
+"fdv": 294909,
+"age_days": 978
+},
+"AB1eu2L1Jr3nfEft85AuD2zGksUbam1Kr8MR3uM2sjwt": {
+"name": "FWOG / SOL",
+"dex": "raydium",
+"base": "FWOG",
+"reserve": 1101320,
+"fdv": 3444685,
+"age_days": 836
+},
+"E7AEy7w3pcTk4xWMwpAEx6Pgsmw9PBFe1EGeGSD5fHDQ": {
+"name": "DOG / USDC",
+"dex": "raydium",
+"base": "DOG",
+"reserve": 523188,
+"fdv": 285728,
+"age_days": 960
+},
+"DgkTgJLu5xPsSLiv4U6npsFc6vbErKk4RuSoXiiccrc1": {
+"name": "FORK / SOL",
+"dex": "raydium",
+"base": "FORK",
+"reserve": 97997,
+"fdv": 1072422,
+"age_days": 706
+},
+"CpoYFgaNA6MJRuJSGeXu9mPdghmtwd5RvYesgej4Zofj": {
+"name": "PURPE / SOL",
+"dex": "raydium",
+"base": "PURPE",
+"reserve": 315390,
+"fdv": 3361728,
+"age_days": 881
+},
+"AcHPQWtoQfJAQRcW6Mrv8gxkrH3o47F9n8hRjXxHM7Th": {
+"name": "HUMA / USDC",
+"dex": "raydium",
+"base": "HUMA",
+"reserve": 130999,
+"fdv": 84192549,
+"age_days": 450
+},
+"9YaWadPw6k78iLFF78KotaNiGERCi75ySDvvXGt8jWyT": {
+"name": "BANKROLL / USDC",
+"dex": "raydium",
+"base": "BANKROLL",
+"reserve": 192477,
+"fdv": 4250512,
+"age_days": 40
+},
+"5uTwG3y3F5cx4YkodgTjWEHDrX5HDKZ5bZZ72x8eQ6zE": {
+"name": "PONKE / SOL",
+"dex": "raydium",
+"base": "PONKE",
+"reserve": 1072985,
+"fdv": 8471631,
+"age_days": 1055
+},
+"AgFnRLUScRD2E4nWQxW73hdbSN7eKEUb2jHX7tx9YTYc": {
+"name": "SLERF / SOL",
+"dex": "raydium",
+"base": "SLERF",
+"reserve": 13595105,
+"fdv": 7766418,
+"age_days": 970
+},
+"7cjgE6PwoNqfXjayUvUDE7TCS2GmPNnP1jCT29jT3JVJ": {
+"name": "MEMDEX / SOL",
+"dex": "raydium",
+"base": "MEMDEX",
+"reserve": 186135,
+"fdv": 926881,
+"age_days": 671
+},
+"AemYRZmJryzAQ9Z4RLfUBLnPRUY5ecooc94EJvemfti4": {
+"name": "MOBY / SOL",
+"dex": "raydium",
+"base": "MOBY",
+"reserve": 258733,
+"fdv": 1165561,
+"age_days": 669
+},
+"2KB3i5uLKhUcjUwq3poxHpuGGqBWYwtTk5eG9E5WnLG6": {
+"name": "TETSUO / SOL",
+"dex": "raydium",
+"base": "TETSUO",
+"reserve": 116256,
+"fdv": 145612,
+"age_days": 711
+},
+"EhHpzdLuAxcjQBoSD4UxMtetgD85ARCwooYo1dt93AQc": {
+"name": "ZAI / SOL",
+"dex": "raydium",
+"base": "ZAI",
+"reserve": 88468,
+"fdv": 2270514,
+"age_days": 661
+},
+"FuemMjepntbzthvSEVmDGnfq7YWr8UebZrAXJrP46VtF": {
+"name": "LIKE / SOL",
+"dex": "raydium",
+"base": "LIKE",
+"reserve": 4924776,
+"fdv": 2927751,
+"age_days": 971
+},
+"HKprCtGbnh1j8xeQggzWhhVd3kwDUdphqPqDP8vMay8b": {
+"name": "USA / SOL",
+"dex": "raydium",
+"base": "USA",
+"reserve": 332857,
+"fdv": 981692,
+"age_days": 974
+},
+"AtWMAA6T9t8cq8XCccCFPGDNNQYXhScuNuY6WVRi7FKe": {
+"name": "LOCKIN / SOL",
+"dex": "raydium",
+"base": "LOCKIN",
+"reserve": 210129,
+"fdv": 740053,
+"age_days": 972
+},
+"7SJ5UKJoqBUGjt1PT7AeSF7FKPgpnxeYMHHcejTiGQzc": {
+"name": "HAROLD / SOL",
+"dex": "raydium",
+"base": "HAROLD",
+"reserve": 675954,
+"fdv": 13972851,
+"age_days": 724
+},
+"HGRvEZF83Hm2x5HoVx9ec2cBiAjTmWFHK6VCUPLH4yDY": {
+"name": "Rizzmas / SOL",
+"dex": "raydium",
+"base": "Rizzmas",
+"reserve": 210219,
+"fdv": 527118,
+"age_days": 1054
+},
+"7dNW2mhCtqoZcDuyRbj5LMoeFsS9TpaCdSkk4qMstGPm": {
+"name": "KITTY / SOL",
+"dex": "raydium",
+"base": "KITTY",
+"reserve": 201519,
+"fdv": 1499074,
+"age_days": 407
+},
+"6CQSpRdGtNWEbLhKpx7DAw7FDAm3g7wvjtsvaTKWBwxo": {
+"name": "IDX / SOL",
+"dex": "raydium",
+"base": "IDX",
+"reserve": 60358,
+"fdv": 1401122,
+"age_days": 710
+},
+"9tz6vYKiBDLYx2RnGWC5tESu4pyVE4jD6Tm56352UGte": {
+"name": "GME / SOL",
+"dex": "raydium",
+"base": "GME",
+"reserve": 838037,
+"fdv": 2195324,
+"age_days": 1020
+},
+"7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf": {
+"name": "TSUKI / SOL",
+"dex": "raydium",
+"base": "TSUKI",
+"reserve": 232956,
+"fdv": 2416890,
+"age_days": 916
+},
+"ATEQDF6jZwBfqy5jYzLEfjMNxzdk9k32XDmVFjGZEBsc": {
+"name": "AVA / SOL",
+"dex": "raydium",
+"base": "AVA",
+"reserve": 114437,
+"fdv": 120915,
+"age_days": 790
+},
+"EJUWjjFF9RcDM6NdRH84aWhzFBCybYtcKZVSbspLtWh9": {
+"name": "SANTA / SOL",
+"dex": "raydium",
+"base": "SANTA",
+"reserve": 61621,
+"fdv": 298187,
+"age_days": 707
+},
+"9nxAnMD7K78a9RMd2L3w8kQT5u9i7gsvV5aHiZ78sCC2": {
+"name": "MORI / SOL",
+"dex": "raydium",
+"base": "MORI",
+"reserve": 254751,
+"fdv": 2482996,
+"age_days": 506
+},
+"HnhpJPJgBG2KwniMTNW8cVBHvk1hFog3RC3kjnyc23tD": {
+"name": "CARDS / USDC",
+"dex": "raydium-clmm",
+"base": "CARDS",
+"reserve": 3358120,
+"fdv": 375568343,
+"age_days": 441
+},
+"GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1": {
+"name": "BIRB / USDC",
+"dex": "raydium-clmm",
+"base": "BIRB",
+"reserve": 1588670,
+"fdv": 74206505,
+"age_days": 289
+},
+"BxRhW4q1wTRwJkJ1C4NR4yJCRL2uusoju4g1bVenspZK": {
+"name": "MPLX / SOL",
+"dex": "raydium-clmm",
+"base": "MPLX",
+"reserve": 2363591,
+"fdv": 69348100,
+"age_days": 388
+},
+"FZ8MJvdTPbp8juhtFCCzb7LsKunhexgzShGQ59SUJkNL": {
+"name": "RENDER / SOL 0.25%",
+"dex": "raydium-clmm",
+"base": "RENDER",
+"reserve": 320399,
+"fdv": 741659713,
+"age_days": 1009
+},
+"Fd1SUgkgqMbPHcdGv3ot36UoWUq5WTEuLquiY46pqvaM": {
+"name": "SQQQ / USDC",
+"dex": "raydium-clmm",
+"base": "SQQQ",
+"reserve": 84740,
+"fdv": 1736707,
+"age_days": 49
+},
+"5tFBJjP6dUpFBuzu9Zq7bzyijL74TFdnQpTZz3dThWP5": {
+"name": "XDC / USDC",
+"dex": "raydium-clmm",
+"base": "XDC",
+"reserve": 33869374,
+"fdv": 33760251,
+"age_days": 16
+},
+"717R9y2NMF1Sr8BEPsPMDjzpJGxgoF4mGC4Yf1wMJRrF": {
+"name": "MUSK4 / SOL",
+"dex": "raydium-clmm",
+"base": "MUSK4",
+"reserve": 67325,
+"fdv": 303994,
+"age_days": 28
+},
+"9n3dSLrERZQp95dHXywft7xV8D8xnGFLaUHtEhQVaXaC": {
+"name": "PYTH / SOL 0.25%",
+"dex": "raydium-clmm",
+"base": "PYTH",
+"reserve": 350863,
+"fdv": 664455187,
+"age_days": 1009
+},
+"265kagGh8n5dVarDY4uAwF17ZizkvnfHpg3XxLgqahGY": {
+"name": "TRC20-USDT / USDC",
+"dex": "raydium-clmm",
+"base": "TRC20-USDT",
+"reserve": 314997188,
+"fdv": 310103021,
+"age_days": 18
+},
+"6tgpinsu1Mj5tr6c3HE8BXCGa1jfTtX86jGWYouKwrtV": {
+"name": "GTR / USDC",
+"dex": "raydium-clmm",
+"base": "GTR",
+"reserve": 1706790,
+"fdv": 1754580340,
+"age_days": 65
+},
+"CWpeWofShuz5DcmqE4cBLCXA6zZCoLQ59UTxfJd7asSj": {
+"name": "AERO / USDC",
+"dex": "raydium-clmm",
+"base": "AERO",
+"reserve": 806720004,
+"fdv": 803136069,
+"age_days": 22
+},
+"BuEaznMfhB4NLHosd1emFZj7PPXknp33NS8MdkJvJkAj": {
+"name": "LUNC / USDC",
+"dex": "raydium-clmm",
+"base": "LUNC",
+"reserve": 45683307,
+"fdv": 45885153,
+"age_days": 21
+},
+"74wdU3M7SZWfZb6jYp7T32nhMb1Ub9mfCFx19kM8Pa4q": {
+"name": "UHI / USDC",
+"dex": "raydium-clmm",
+"base": "UHI",
+"reserve": 34468709,
+"fdv": 34697722,
+"age_days": 21
+},
+"FuEECbg7tqeUsqSUoRx7d4J5wPKUMEZU4qVUPMAAsPAg": {
+"name": "ERC20-USDT / USDC",
+"dex": "raydium-clmm",
+"base": "ERC20-USDT",
+"reserve": 308520941,
+"fdv": 309279974,
+"age_days": 18
+},
+"6iCH5xTrxxgpARvL8WvTRVBppsw8uDQhdePjwKPMDwC": {
+"name": "AKE / USDC",
+"dex": "raydium-clmm",
+"base": "AKE",
+"reserve": 38015024,
+"fdv": 38272030,
+"age_days": 49
+},
+"HNUy9rQ5xF4XTGZp8mG74CnokJxBHEVeVQ87v1D3mv6z": {
+"name": "PIEVERSE / USDC",
+"dex": "raydium-clmm",
+"base": "PIEVERSE",
+"reserve": 1002819227,
+"fdv": 1009118730,
+"age_days": 80
+},
+"CbbcP44zSrivwZQBGz9vraKSYbYxkEctqCoCdEmTKrNj": {
+"name": "MALA / USDC",
+"dex": "raydium-clmm",
+"base": "MALA",
+"reserve": 8233828,
+"fdv": 8467102,
+"age_days": 52
+},
+"8Czg6DYeK1umDt93g31fC9XM84nquJ68tKYL9SwKWp1Y": {
+"name": "IOTA / USDC",
+"dex": "raydium-clmm",
+"base": "IOTA",
+"reserve": 39813054,
+"fdv": 40016915,
+"age_days": 63
+},
+"HkXcnkoqL139oSrkzUxCjkqJTyYX82Dg9CgtBtk6Nfqd": {
+"name": "AVA / USDC",
+"dex": "raydium-clmm",
+"base": "AVA",
+"reserve": 396303344,
+"fdv": 396253424,
+"age_days": 20
+},
+"8cyfpjYcDwviYS7tiCSBMeFy4pNBXHQ9m8jCY73zd7mE": {
+"name": "CAP / USDC",
+"dex": "raydium-clmm",
+"base": "CAP",
+"reserve": 98640150,
+"fdv": 99919976,
+"age_days": 17
+},
+"6g1QUqYf9qG15C1UPKG8THxpgD9gEVc3TLqEyT4n9g4G": {
+"name": "BROCCOLI / USDC",
+"dex": "raydium-clmm",
+"base": "BROCCOLI",
+"reserve": 29773463,
+"fdv": 30153789,
+"age_days": 49
+},
+"97LPDb2UcfEKwxaEQVw9fTWifQcPjqhKS3rmRWTnK1Rd": {
+"name": "DACITY / USDC",
+"dex": "raydium-clmm",
+"base": "DACITY",
+"reserve": 21097525,
+"fdv": 21379926,
+"age_days": 19
+},
+"EUHG8ogRQmS5au1dKG5CLVFhTMKKqL9m9BY7VvhRxH55": {
+"name": "US / USDC",
+"dex": "raydium-clmm",
+"base": "US",
+"reserve": 33240858,
+"fdv": 33387185,
+"age_days": 35
+},
+"6XSzEc3WREGYdLPkw58zbDYQNf6yYaLhyceuNRiAL59Y": {
+"name": "WLD / USDC",
+"dex": "raydium-clmm",
+"base": "WLD",
+"reserve": 527556499,
+"fdv": 525130751,
+"age_days": 32
+},
+"5WokWm2JW5yZ4GHB8jy6naYVXL171Jq1XrjCAvDa9PQa": {
+"name": "XCN / USDC",
+"dex": "raydium-clmm",
+"base": "XCN",
+"reserve": 43621639,
+"fdv": 43747727,
+"age_days": 53
+},
+"9hAox6CAhNnwyL4D5kduzGmXJoHihAq2ggvKNmHGzeW7": {
+"name": "RSR / USDC",
+"dex": "raydium-clmm",
+"base": "RSR",
+"reserve": 23600556,
+"fdv": 23842756,
+"age_days": 32
+},
+"3PYi6CMer6WFS8XxpAsSAvVa9i2wCAdiiJrwhwRuLCF7": {
+"name": "IOTA / USDC",
+"dex": "raydium-clmm",
+"base": "IOTA",
+"reserve": 39016647,
+"fdv": 39242911,
+"age_days": 9
+},
+"BikBSENJKpBdzFjcDcBXVkFtzMydLjgmy8A2UEZw1qSd": {
+"name": "FLOCK / USDC",
+"dex": "raydium-clmm",
+"base": "FLOCK",
+"reserve": 81804274,
+"fdv": 81778327,
+"age_days": 61
+},
+"GeDQhRMhVksDBJZgDW8fuCDkFPgDx6BxzukFfp6ribyU": {
+"name": "TAKE / USDC",
+"dex": "raydium-clmm",
+"base": "TAKE",
+"reserve": 94568910,
+"fdv": 94955905,
+"age_days": 51
+},
+"E2j8iKniHTT3dWEXkTtZEMJvhE44Dn4CfCQQSDBupgHy": {
+"name": "TEL / USDC",
+"dex": "raydium-clmm",
+"base": "TEL",
+"reserve": 14980039,
+"fdv": 15214311,
+"age_days": 24
+},
+"8WqQPUiVsYMRmcECkXa3TTQL9hqzfkStJTDBM7TbPGcQ": {
+"name": "ZIG / USDC",
+"dex": "raydium-clmm",
+"base": "ZIG",
+"reserve": 60657464,
+"fdv": 60937162,
+"age_days": 37
+},
+"2qFEi1rTPDwzLr1N1KbQ7c8s3S6oS5mxYR8sN65bvvxs": {
+"name": "PEPE / USDC",
+"dex": "raydium-clmm",
+"base": "PEPE",
+"reserve": 3664609,
+"fdv": 4011312,
+"age_days": 83
+},
+"bgoWxfmZAmWFmEPWLaSfY4VtqwoZKc3kLzmy4J6kq1g": {
+"name": "DRV / USDC",
+"dex": "raydium-clmm",
+"base": "DRV",
+"reserve": 384364799,
+"fdv": 382907102,
+"age_days": 55
+},
+"5336dfsACyoESDbb1rwGZ2LipXo2YckEZGHcy9TydDpC": {
+"name": "AKT / USDC",
+"dex": "raydium-clmm",
+"base": "AKT",
+"reserve": 642726331,
+"fdv": 643920380,
+"age_days": 20
+},
+"EzarYVbqVLMf2WM3HUpXQmjJVvCKytCLG9qM1QHD8D72": {
+"name": "AKE / USDC",
+"dex": "raydium-clmm",
+"base": "AKE",
+"reserve": 2944147,
+"fdv": 3170396,
+"age_days": 9
+},
+"DtYU3c8kbGRGV1Zb44VvXSNT4s5BDxhb7nNsPDFtbKQi": {
+"name": "USDT-ERC20 / USDC",
+"dex": "raydium-clmm",
+"base": "USDT-ERC20",
+"reserve": 208067693,
+"fdv": 209169077,
+"age_days": 14
+},
+"FLN9cgfxXC3Fy3i1pmjhUqVkN63SNRdQsmMJqaYWgAQy": {
+"name": "BTR / USDC",
+"dex": "raydium-clmm",
+"base": "BTR",
+"reserve": 60415276,
+"fdv": 60635905,
+"age_days": 21
+},
+"6ArquxLfdL3MXxFgeXJaaKEXKdfKH4rKmvjA9dAghyi1": {
+"name": "KAS / USDC",
+"dex": "raydium-clmm",
+"base": "KAS",
+"reserve": 35962195,
+"fdv": 36133388,
+"age_days": 63
+},
+"BU1u3ZiuGg5yEotNk73KMY7UH8C5Q3UHw9EpWuc194js": {
+"name": "TRON-USDT / USDC",
+"dex": "raydium-clmm",
+"base": "TRON-USDT",
+"reserve": 208279199,
+"fdv": 210197339,
+"age_days": 14
+},
+"Er3U9EXf8aVzmCccB27gmrkjShBqD4sQzoVcnN4YGfmn": {
+"name": "BDAG / USDC",
+"dex": "raydium-clmm",
+"base": "BDAG",
+"reserve": 21338252,
+"fdv": 21519763,
+"age_days": 34
+},
+"4ZwGhqV8U8vg6ZoM8UhEnxkevuJa1HsxjxiGx4KzC9dJ": {
+"name": "BSC-USDT / USDC",
+"dex": "raydium-clmm",
+"base": "BSC-USDT",
+"reserve": 208232798,
+"fdv": 210569009,
+"age_days": 14
+},
+"Bfk8KajgmreBfJ9r7NHEk6vGjzJqHMN9WetcoEzFrErh": {
+"name": "PEARL / USDC",
+"dex": "raydium-clmm",
+"base": "PEARL",
+"reserve": 31137854,
+"fdv": 31508763,
+"age_days": 9
+},
+"AdPPe3Tu3PtWdopGGS93yhDSdp7FLqiZuwZZoHkp9xuZ": {
+"name": "BMT / USDC",
+"dex": "raydium-clmm",
+"base": "BMT",
+"reserve": 37384298,
+"fdv": 37686870,
+"age_days": 20
+},
+"7R7azeQS8L2mRASfsR6QBt51KHCWCawaZhGVs86Xoftr": {
+"name": "EVAA / USDC",
+"dex": "raydium-clmm",
+"base": "EVAA",
+"reserve": 29622932,
+"fdv": 30263099,
+"age_days": 16
+},
+"GAKvKL3kJhzEDYnAdTPDM81JG34Zu1Cow7TouRUesBvd": {
+"name": "BEAM / USDC",
+"dex": "raydium-clmm",
+"base": "BEAM",
+"reserve": 32653394,
+"fdv": 33090414,
+"age_days": 17
+},
+"7kicg9MgZCLP5a2JbLWJxDschmF5b8AjptmrF7ZhNuQ8": {
+"name": "ORE / USDC",
+"dex": "raydium-clmm",
+"base": "ORE",
+"reserve": 2927614978,
+"fdv": 2922319472,
+"age_days": 20
+},
+"9w5dw4aEVe43NV6L7enecVE5Mv19JBjmYJugn1aTwBUm": {
+"name": "ATOM / USDC",
+"dex": "raydium-clmm",
+"base": "ATOM",
+"reserve": 425799234,
+"fdv": 423810708,
+"age_days": 34
+},
+"9x7D9Xs4CDVjgLaTMwAiU9sNPT9CZnREquScBzr77E6j": {
+"name": "RARE / USDC",
+"dex": "raydium-clmm",
+"base": "RARE",
+"reserve": 22760135,
+"fdv": 23048524,
+"age_days": 48
+},
+"sSugqwZWHYPyKGnMGbh3hZhwFcdWJygRN9HXQtcLeVy": {
+"name": "ONDO / USDC",
+"dex": "raydium-clmm",
+"base": "ONDO",
+"reserve": 478757484,
+"fdv": 477345468,
+"age_days": 31
+},
+"2Vb9CCytb76gdBoqfZBXvLR43hVhbhNEw4SZRFam2b9n": {
+"name": "MOVR / USDC",
+"dex": "raydium-clmm",
+"base": "MOVR",
+"reserve": 3194799422,
+"fdv": 3196624101,
+"age_days": 43
+},
+"3KucCcgUJN7jPU4PkZzr71NCgPFWv6zLeQAhV6Uwz79U": {
+"name": "SAND / USDC",
+"dex": "raydium-clmm",
+"base": "SAND",
+"reserve": 61966009,
+"fdv": 62185105,
+"age_days": 42
+},
+"4Zjc1fXpzE5qtDurkFZ7fcogc8Dyh14xCJKDCq6gGBcC": {
+"name": "LIT / USDC",
+"dex": "raydium-clmm",
+"base": "LIT",
+"reserve": 72564863,
+"fdv": 72742567,
+"age_days": 9
+},
+"4TK5YtPMypC8DVwTkJvAQYDvt72bKQ6MW4XTE5pwECuU": {
+"name": "ETN / USDC",
+"dex": "raydium-clmm",
+"base": "ETN",
+"reserve": 21456887,
+"fdv": 21681798,
+"age_days": 26
+},
+"7mrCcryUuacbva3eeuaJR42g7hJnuL127MWbSB8svrBy": {
+"name": "SHX / USDC",
+"dex": "raydium-clmm",
+"base": "SHX",
+"reserve": 67786283,
+"fdv": 68014992,
+"age_days": 37
+},
+"GiTmC5vea5dR9c7TJXpKTpSvv2YEiDjZe9QaAcryMtAY": {
+"name": "AIN / USDC",
+"dex": "raydium-clmm",
+"base": "AIN",
+"reserve": 47726911,
+"fdv": 47890885,
+"age_days": 40
+},
+"4oPKbyF46syhZi154RxxgBAyhcbzZnaKsd6sqTKSsqMr": {
+"name": "AIN / USDC",
+"dex": "raydium-clmm",
+"base": "AIN",
+"reserve": 160004143,
+"fdv": 161276815,
+"age_days": 17
+},
+"DKQNRh9628cmK7m7LXMgFPU5B942tWGqFCxtbXmnqHxG": {
+"name": "XPL / USDC",
+"dex": "raydium-clmm",
+"base": "XPL",
+"reserve": 73160104,
+"fdv": 74024495,
+"age_days": 15
+},
+"FLrv35hhFZEzgZsHnZYVDozSoWdLjaeY5ciB4ktsqrBw": {
+"name": "XTZ / USDC",
+"dex": "raydium-clmm",
+"base": "XTZ",
+"reserve": 71905625,
+"fdv": 72124524,
+"age_days": 54
+},
+"ASkHUsb5LvbW76ywZFeXxR4oUAxqxz6xmKBYLMyRpfim": {
+"name": "H / USDC",
+"dex": "raydium-clmm",
+"base": "H",
+"reserve": 59054951,
+"fdv": 59170781,
+"age_days": 23
+},
+"DueF2P87sHZiJcwDRMrgV6uKKvJ1c8NU6PPsFFa1LEtn": {
+"name": "XCN / USDC",
+"dex": "raydium-clmm",
+"base": "XCN",
+"reserve": 40608557,
+"fdv": 40894187,
+"age_days": 24
+},
+"4cQfLun7Jtf9y2oWhgBFMC1e7iriuBcPoYM9tjCfhR1t": {
+"name": "S / USDC",
+"dex": "raydium-clmm",
+"base": "S",
+"reserve": 43686757,
+"fdv": 43736082,
+"age_days": 35
+},
+"FrZp44yfWr9JDuWXSKMgAcnVJtA4skRbrxK1wVYXHMjf": {
+"name": "QNT / USDC",
+"dex": "raydium-clmm",
+"base": "QNT",
+"reserve": 508936969,
+"fdv": 505569922,
+"age_days": 36
+},
+"3sC4dznCwGrSRKXCetWFeSsQ1x6uxgeLaeH4ZvpspKzZ": {
+"name": "CONST / USDC",
+"dex": "raydium-clmm",
+"base": "CONST",
+"reserve": 10777861,
+"fdv": 11046363,
+"age_days": 56
+},
+"EfScKUs1WW1TPyhMUbDpQxbzMhuwqyPf6RNfbLgcKKxu": {
+"name": "ZRO / USDC",
+"dex": "raydium-clmm",
+"base": "ZRO",
+"reserve": 1881539616,
+"fdv": 1889497629,
+"age_days": 25
+},
+"5MDiaTr3xZywofHrBSWvLTtwPTGzB1xiGua9brv4sanz": {
+"name": "ASE / USDC",
+"dex": "raydium-clmm",
+"base": "ASE",
+"reserve": 20352438,
+"fdv": 20612095,
+"age_days": 48
+},
+"ANXCf5mSSNRrmx2zTz59Kk8fEYLX1iJVJBWAan9rFMDG": {
+"name": "FLR / USDC",
+"dex": "raydium-clmm",
+"base": "FLR",
+"reserve": 68719164,
+"fdv": 69150634,
+"age_days": 73
+},
+"5xTHEVRMdXfNsQaZFwU1ieYiUzJsjHikc4ZYtwPmKJfY": {
+"name": "USDT-TRC20 / USDC",
+"dex": "raydium-clmm",
+"base": "USDT-TRC20",
+"reserve": 208825262,
+"fdv": 209991490,
+"age_days": 11
+},
+"YCKnsWguKvHUfKo9r6AFwYGkcFTZRX7i3tdweoaMKs9": {
+"name": "ARIA / USDC",
+"dex": "raydium-clmm",
+"base": "ARIA",
+"reserve": 113457122,
+"fdv": 113544253,
+"age_days": 10
+},
+"6wCP7R9KBzTQeYetRzze8mg2BLogecnxy1yYTMYaoxUc": {
+"name": "AMP / USDC",
+"dex": "raydium-clmm",
+"base": "AMP",
+"reserve": 64350535,
+"fdv": 64590062,
+"age_days": 48
+},
+"9ZQZsSmuHq6CRhctDy6k5PrPHDF2hiCfgmutX9XJfTyd": {
+"name": "COTI / USDC",
+"dex": "raydium-clmm",
+"base": "COTI",
+"reserve": 16121941,
+"fdv": 16395584,
+"age_days": 60
+},
+"ETMxiZDUhYvCGhaxGfm9JTRuUo8uJtGcy24nH3dYmajn": {
+"name": "KAS / USDC",
+"dex": "raydium-clmm",
+"base": "KAS",
+"reserve": 38340324,
+"fdv": 38484278,
+"age_days": 31
+},
+"By71uRtKQLCn8xd3m7WK8L9kG5X3aJz4YivuYjsvJALk": {
+"name": "SI / USDC",
+"dex": "raydium-clmm",
+"base": "SI",
+"reserve": 16967709,
+"fdv": 17245977,
+"age_days": 11
+},
+"FdvjoE8jrBSekzkaDDEghryf7TyeHj8mGpwbmJzRh3a3": {
+"name": "PI / USDC",
+"dex": "raydium-clmm",
+"base": "PI",
+"reserve": 88353070,
+"fdv": 88449836,
+"age_days": 41
+},
+"5xNBWXYR9SoNThk3yGP585rRaGchN2VvuV9sujKcEruX": {
+"name": "HEEBOO / USDC",
+"dex": "raydium-clmm",
+"base": "HEEBOO",
+"reserve": 7285253,
+"fdv": 7544383,
+"age_days": 66
+},
+"DhuRo4q1tHceJZADC5PA8CKjHo32J885YqTreRhukQhJ": {
+"name": "MANA / USDC",
+"dex": "raydium-clmm",
+"base": "MANA",
+"reserve": 63530261,
+"fdv": 63662357,
+"age_days": 42
+},
+"4UJvZfjPid1bA7Y5PgPCoDHtrB4KGVX36i3RFRz15qZp": {
+"name": "MAGMA / USDC",
+"dex": "raydium-clmm",
+"base": "MAGMA",
+"reserve": 497710755,
+"fdv": 494789295,
+"age_days": 22
+},
+"AptaDjRkBRY2h8MA3HgYts6RERtRCwBZUnZCaqTo7Rgh": {
+"name": "SIREN / USDC",
+"dex": "raydium-clmm",
+"base": "SIREN",
+"reserve": 49864090,
+"fdv": 50016431,
+"age_days": 28
+},
+"9s3UCUDxXPQVkXUnZpCeJMC28Ynd8DPUjaEBeFL1YT7M": {
+"name": "Q / USDC",
+"dex": "raydium-clmm",
+"base": "Q",
+"reserve": 119233927,
+"fdv": 118902733,
+"age_days": 22
+},
+"HvPYW441wXUHQe1rQ2GMGMbSD136ZxrBPLpPYjtx7Zei": {
+"name": "GRVT / USDC",
+"dex": "raydium-clmm",
+"base": "GRVT",
+"reserve": 282505717,
+"fdv": 281527675,
+"age_days": 23
+},
+"RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d": {
+"name": "BP / USDC",
+"dex": "raydium-clmm",
+"base": "BP",
+"reserve": 1253963668,
+"fdv": 1248846243,
+"age_days": 35
+},
+"5FfMZUmXyL8tRcgLkvEMKxW4KPPhhw8QYrskG49uasaP": {
+"name": "VELVET / USDC",
+"dex": "raydium-clmm",
+"base": "VELVET",
+"reserve": 82187280,
+"fdv": 82595944,
+"age_days": 41
+},
+"FXN7osJQPaca9WcU44AfM23kE9ZwyViBVThnchoLQR56": {
+"name": "DASH / USDC",
+"dex": "raydium-clmm",
+"base": "DASH",
+"reserve": 1019360775,
+"fdv": 1026413797,
+"age_days": 14
+},
+"3UK1hKvo7T6pLrC7Cpy669GE5S6bC5MUH7U9ykPm3AjE": {
+"name": "IN / USDC",
+"dex": "raydium-clmm",
+"base": "IN",
+"reserve": 33712693,
+"fdv": 33994604,
+"age_days": 20
+},
+"7aEkp3SUafJ3r4vJ1qWpgzXKEiHfZG3MjmaDDSvxJBUy": {
+"name": "ENA / USDC",
+"dex": "raydium-clmm",
+"base": "ENA",
+"reserve": 206430485,
+"fdv": 208884055,
+"age_days": 17
+},
+"8z9oCCK1jQdvz7779gAWs1P6ABQ7a1EQTuF8dpbbo4V1": {
+"name": "VET / USDC",
+"dex": "raydium-clmm",
+"base": "VET",
+"reserve": 9033630,
+"fdv": 9296637,
+"age_days": 47
+},
+"EwdUBZ4TQ3v7UPPWDh4eF91ZLDqbZTkqqhtFKQEYGyRN": {
+"name": "BEP20-USDT / USDC",
+"dex": "raydium-clmm",
+"base": "BEP20-USDT",
+"reserve": 308401576,
+"fdv": 308567461,
+"age_days": 13
+},
+"E9mNRcUx8antDUZYqLHPKdAWhxhu4q5XHnezT6W6wF8a": {
+"name": "0G / USDC",
+"dex": "raydium-clmm",
+"base": "0G",
+"reserve": 348267713,
+"fdv": 348835486,
+"age_days": 45
+},
+"6dnk9x5khDs3hoJz87kkQFjNPP5yiQif966MtL3CCfxP": {
+"name": "QUBIC / USDC",
+"dex": "raydium-clmm",
+"base": "QUBIC",
+"reserve": 99368529,
+"fdv": 99668845,
+"age_days": 11
+},
+"9owPSmjfjQpHLSZYQDn6qkj2sVzi1QkwkDkwU3btnEoL": {
+"name": "PENDLE / USDC",
+"dex": "raydium-clmm",
+"base": "PENDLE",
+"reserve": 2122815905,
+"fdv": 2119529811,
+"age_days": 28
+},
+"8NBa3yttq3WHaGY7NgWpVTwPF8Bw3W3NDiV57zwnurym": {
+"name": "STONK / USDC",
+"dex": "raydium-clmm",
+"base": "STONK",
+"reserve": 161448665,
+"fdv": 161425655,
+"age_days": 66
+},
+"3wFVLV2o7qLqytCwfDUphF2ZdqxtUXUCy3PAQxYvMmhX": {
+"name": "RUNE / USDC",
+"dex": "raydium-clmm",
+"base": "RUNE",
+"reserve": 723387350,
+"fdv": 725161056,
+"age_days": 13
+},
+"DUBfkqDVhoJdxtS5j5KemgYMRAN2GgpT6hw8v6yBoGgc": {
+"name": "POND / USDC",
+"dex": "raydium-clmm",
+"base": "POND",
+"reserve": 21447097,
+"fdv": 21735880,
+"age_days": 48
+},
+"BvQj2NAAH6zAc8fXUb4cszjzEBAtRhoiDcdBXNvy3633": {
+"name": "PLUME / USDC",
+"dex": "raydium-clmm",
+"base": "PLUME",
+"reserve": 21721909,
+"fdv": 21968113,
+"age_days": 32
+},
+"FLZsWwTHENfUQEn7CDUqK8w1sUa4GZR9C8GThxLa8VRo": {
+"name": "CHUMP / USDC",
+"dex": "raydium-clmm",
+"base": "CHUMP",
+"reserve": 37074626,
+"fdv": 37216308,
+"age_days": 59
+},
+"Cjiv1EfffojyaznGaoKib7pCcsanTtfhGBgcPg1bTA72": {
+"name": "CRO / USDC",
+"dex": "raydium-clmm",
+"base": "CRO",
+"reserve": 49227474,
+"fdv": 49548487,
+"age_days": 9
+},
+"HEHbM1vt3J3LtkYBT1Tx63AnVDVrdgdDe7Pie9CnMMbQ": {
+"name": "PIEVERSE / USDC",
+"dex": "raydium-clmm",
+"base": "PIEVERSE",
+"reserve": 23965406,
+"fdv": 24291199,
+"age_days": 10
+},
+"85TSfqb9UPYixvFxnCyWgvenTFQxnjBgDryPVghsa3fW": {
+"name": "XLM / USDC",
+"dex": "raydium-clmm",
+"base": "XLM",
+"reserve": 176308623,
+"fdv": 176228890,
+"age_days": 21
+},
+"D9v6B33MK1EBBVSjZ5EAmxkZ4hzjfBgaNFSmx8EB6c6k": {
+"name": "ETHICS / USDC",
+"dex": "raydium-clmm",
+"base": "ETHICS",
+"reserve": 10774431,
+"fdv": 11199991,
+"age_days": 67
+},
+"Cqn6yzpsSmUnjW28bkU6mZU7MNpB1qP3QcarKyzz8UVr": {
+"name": "IRYS / USDC",
+"dex": "raydium-clmm",
+"base": "IRYS",
+"reserve": 22054073,
+"fdv": 22347406,
+"age_days": 15
+},
+"9XUd5XZc8jzhrFv2NjzRDC7aB2fEYN7caoYNwCHfJ83R": {
+"name": "67AI / USDC",
+"dex": "raydium-clmm",
+"base": "67AI",
+"reserve": 3693276,
+"fdv": 3954537,
+"age_days": 19
+},
+"D2inMxExKRaUkjwPEcYBuRUxDy18b1A5ep7tJyj4uDLu": {
+"name": "KAS / USDC",
+"dex": "raydium-clmm",
+"base": "KAS",
+"reserve": 32302248,
+"fdv": 32540116,
+"age_days": 13
+},
+"5FxDW9EN64BNAN1eE2jaE8Jm3qFstJViswvwbgTLzRnF": {
+"name": "BTW / USDC",
+"dex": "raydium-clmm",
+"base": "BTW",
+"reserve": 1457762735,
+"fdv": 1469378861,
+"age_days": 15
+},
+"GQyDzoYqiSJGhLau4UkuLEWy13ZR81DmCRGxWxDiYBCh": {
+"name": "NEXO / USDC",
+"dex": "raydium-clmm",
+"base": "NEXO",
+"reserve": 172663549,
+"fdv": 172578008,
+"age_days": 28
+},
+"7P77UfRzgkSv6mGevDnxADNxb9F4D1dRbrzHeWi5JTT5": {
+"name": "AMP / USDC",
+"dex": "raydium-clmm",
+"base": "AMP",
+"reserve": 76637699,
+"fdv": 76708957,
+"age_days": 30
+},
+"HGmjRo175mUhaRCtanC37h1teCccYx2pRvxJFY1cx2vC": {
+"name": "SKR / USDC",
+"dex": "raydium-clmm",
+"base": "SKR",
+"reserve": 19836505,
+"fdv": 20182262,
+"age_days": 67
+},
+"Fg2ccybCYyZWTFNXaZVu25Lj5CQbuhNKX8asu6B5p4Wq": {
+"name": "SHX / USDC",
+"dex": "raydium-clmm",
+"base": "SHX",
+"reserve": 54619304,
+"fdv": 54826189,
+"age_days": 45
+},
+"9xYiArHbWHU985ZGwYNTAHoXLKj9bafxzFhTiAoB2fe": {
+"name": "HBAR / USDC",
+"dex": "raydium-clmm",
+"base": "HBAR",
+"reserve": 726628557,
+"fdv": 723357512,
+"age_days": 8
+},
+"4wcqz2ajAxQw1CdyfLR2M7gidtsWdWXvuRgPbTazKYGd": {
+"name": "TAG / USDC",
+"dex": "raydium-clmm",
+"base": "TAG",
+"reserve": 71791199,
+"fdv": 72574549,
+"age_days": 17
+},
+"Fnp94GS6fZGfWPizHak1pj3dfu4wof4G5pbeB4xynJEZ": {
+"name": "TRX-USDT / USDC",
+"dex": "raydium-clmm",
+"base": "TRX-USDT",
+"reserve": 310676934,
+"fdv": 310364567,
+"age_days": 31
+},
+"FAYyn7HHvhV4hDWpKuveSxruvHmAARNXjNADirBzPaEt": {
+"name": "PI / USDC",
+"dex": "raydium-clmm",
+"base": "PI",
+"reserve": 80891953,
+"fdv": 81008568,
+"age_days": 28
+},
+"Aq5Cf6v14pvD1vnCeW2jirXfUoWh3ZSNhVKUeMczLPwT": {
+"name": "XTZ / USDC",
+"dex": "raydium-clmm",
+"base": "XTZ",
+"reserve": 80058790,
+"fdv": 80161545,
+"age_days": 55
+},
+"BWymhwEhdvsxZMS7ML5UJiMyyzXbef9gtUbPMzbLAeug": {
+"name": "PONS / USDC",
+"dex": "raydium-clmm",
+"base": "PONS",
+"reserve": 464227365,
+"fdv": 463398530,
+"age_days": 64
+},
+"3ZakWuyR6ASptKfU1qV4ZYp63qQcygtGX2aHEsRXCZZT": {
+"name": "IOST / USDC",
+"dex": "raydium-clmm",
+"base": "IOST",
+"reserve": 78468602,
+"fdv": 78610282,
+"age_days": 21
+},
+"58HgsvpjQjD8snUQftDXpeyMpsqzUWUZGfnC86NZCF2V": {
+"name": "TRC20-USDT / USDC",
+"dex": "raydium-clmm",
+"base": "TRC20-USDT",
+"reserve": 309462823,
+"fdv": 309469279,
+"age_days": 18
+},
+"DVuptrTxAyvUPNMsRqiHhtAk4Xn3ANDkzHQS8N9VR96D": {
+"name": "SKY / USDC",
+"dex": "raydium-clmm",
+"base": "SKY",
+"reserve": 71424680,
+"fdv": 71548671,
+"age_days": 30
+},
+"6twoGe7EQh15eQgpE3gjuNyfJQBdoye7DkCdvyUiQ1Ko": {
+"name": "HNT / USDC",
+"dex": "raydium-clmm",
+"base": "HNT",
+"reserve": 666128485,
+"fdv": 663175422,
+"age_days": 75
+},
+"F1KKNyUCsQcZLRjwQ4abX6Ri8gDAQ46nHwSHFKA5sFQv": {
+"name": "CLOUD / USDC",
+"dex": "meteora",
+"base": "CLOUD",
+"reserve": 476594,
+"fdv": 71760130,
+"age_days": 848
+},
+"3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9": {
+"name": "TRUMP / USDC",
+"dex": "meteora",
+"base": "TRUMP",
+"reserve": 5035050,
+"fdv": 1090652260,
+"age_days": 664
+},
+"zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX": {
+"name": "STONK / SOL",
+"dex": "meteora",
+"base": "STONK",
+"reserve": 2135838,
+"fdv": 35727506,
+"age_days": 93
+},
+"5AFbwVSQPJf4cgEjq4TajZYyPYUvYktrRN3SahNrPnmv": {
+"name": "GTA6 / SOL",
+"dex": "meteora",
+"base": "GTA6",
+"reserve": 71092,
+"fdv": 8860787,
+"age_days": 15
+},
+"GeUkx21Vc6yg63YZ1BdXY95ZATm9LeBYCgSN1uJ3o18S": {
+"name": "MUSK / USDC",
+"dex": "meteora",
+"base": "MUSK",
+"reserve": 107231,
+"fdv": 325548270,
+"age_days": 320
+},
+"6qz7THwQvcjF3HyDGLuKaLBUk6EyJKeZXZMWLAeiwfjd": {
+"name": "BP / USDC",
+"dex": "meteora",
+"base": "BP",
+"reserve": 5847195,
+"fdv": 825791408,
+"age_days": 235
+},
+"AsSyvUnbfaZJPRrNh3kUuvZTeHKoMVWEoHz86f4Q5D9x": {
+"name": "MET / SOL",
+"dex": "meteora",
+"base": "MET",
+"reserve": 1036694,
+"fdv": 290371867,
+"age_days": 387
+},
+"6e7V9eegCHw997T72MxgwwJipZ6GJyZF8NvjkzT1rvpN": {
+"name": "ANSEM / SOL",
+"dex": "meteora",
+"base": "ANSEM",
+"reserve": 345418,
+"fdv": 51500506,
+"age_days": 138
+},
+"EDaiLFduGDWR3VJuCBxGxJZiYnFbz5QAXTRnMVttBSP1": {
+"name": "DacityCoin / SOL",
+"dex": "meteora",
+"base": "DacityCoin",
+"reserve": 101541,
+"fdv": 4998921,
+"age_days": 20
+},
+"13MEx6gjRadJNUdmToaGSzgeWHLH7FzScUQS9Mc5nYF5": {
+"name": "MU / USDC",
+"dex": "meteora",
+"base": "MU",
+"reserve": 3619688,
+"fdv": 6859016,
+"age_days": 144
+},
+"8obGpjiUu7QTJHK58YHCoz5HxobmrVP2x5zpMZu3c4BT": {
+"name": "tSpaceX / USDC",
+"dex": "meteora",
+"base": "tSpaceX",
+"reserve": 550929,
+"fdv": 670944,
+"age_days": 275
+},
+"91iHWaWXneUyoNDJhSno7ezxQg1VW5P6PdarNGyFfPCz": {
+"name": "STANK / SOL",
+"dex": "meteora",
+"base": "STANK",
+"reserve": 91582,
+"fdv": 2118416,
+"age_days": 9
+},
+"3Mt1bpU3fnSXyPEm66HKKXyQTpLWrwYziPLqwTqK4ZT7": {
+"name": "ORE / SOL",
+"dex": "meteora",
+"base": "ORE",
+"reserve": 157386,
+"fdv": 50544883,
+"age_days": 379
+},
+"HDojZeCdUee8nczxsc9MeiMKVF961HqEFeKEvHw74xVR": {
+"name": "PEPE / SOL",
+"dex": "meteora",
+"base": "PEPE",
+"reserve": 61842,
+"fdv": 1604750,
+"age_days": 55
+},
+"GuPbekwP9MqB23CghhiMQZTaigPdUJooovo1neCErhM8": {
+"name": "ZCAT / SOL",
+"dex": "meteora",
+"base": "ZCAT",
+"reserve": 294936,
+"fdv": 13591690,
+"age_days": 68
+},
+"GgoFghiA6Ca7YNmG6dRxwKQWkZhRK8ND47EREz46arot": {
+"name": "wXMR / USDC",
+"dex": "meteora",
+"base": "wXMR",
+"reserve": 297680,
+"fdv": 1233252,
+"age_days": 64
+},
+"JCLQiP7t1uxHiZHPotpUoVvPFFE48UxpkXHsVJJJvUrJ": {
+"name": "CTM / SOL",
+"dex": "meteora",
+"base": "CTM",
+"reserve": 1914060,
+"fdv": 49755572,
+"age_days": 227
+},
+"9JZrcAScnGQp7DSV4kBWfmGH2ao31sz5JbJ8cnpZ9uwv": {
+"name": "CHOO / SOL",
+"dex": "meteora",
+"base": "CHOO",
+"reserve": 78255,
+"fdv": 1108691,
+"age_days": 23
+},
+"4XtavTkbwQpoTiQWswbyvBF3z4Cj5CjjfGGiDMZFk116": {
+"name": "CLAUDIA / SOL",
+"dex": "meteora",
+"base": "CLAUDIA",
+"reserve": 132638,
+"fdv": 4608038,
+"age_days": 28
+},
+"CGYxcqLiJEoYapZrU7uVGBGfEE15pXDV4mB9AQ8Fsuff": {
+"name": "tKalshi / USDC",
+"dex": "meteora",
+"base": "tKalshi",
+"reserve": 929266,
+"fdv": 1545663,
+"age_days": 184
+},
+"EWBCL4hKY6VdzZVcCY7pMPvRhG78koHY6nQnt8EW99Br": {
+"name": "LMAO! / SOL",
+"dex": "meteora",
+"base": "LMAO!",
+"reserve": 154519,
+"fdv": 1164086,
+"age_days": 391
+},
+"E3SotafntrgRg9XjppxqoJWSR4GUaJV7sA8u4a89rYo6": {
+"name": "Jimothy / SOL",
+"dex": "meteora",
+"base": "Jimothy",
+"reserve": 72751,
+"fdv": 1533848,
+"age_days": 119
+},
+"AG1EhPjsBrkxQWkViuLXF6pQnHwfr9f9sdNneeoykcEJ": {
+"name": "SI / SOL",
+"dex": "meteora",
+"base": "SI",
+"reserve": 227960,
+"fdv": 4228796,
+"age_days": 53
+},
+"FAqh648xeeaTqL7du49sztp9nfj5PjRQrfvaMccyd9cz": {
+"name": "PENGU / SOL",
+"dex": "orca",
+"base": "PENGU",
+"reserve": 2729928,
+"fdv": 466484553,
+"age_days": 696
+},
+"BN7CfsGm6Vq9w8NibLZXRGW2tp5y2axwXuLAs85NGakf": {
+"name": "baton / SOL",
+"dex": "meteora",
+"base": "baton",
+"reserve": 169382,
+"fdv": 3405855,
+"age_days": 64
+},
+"7jhhyxPUKpu42hPGSYwgMXbR2dtVJHKhs8DW3sAAgAvX": {
+"name": "ONYC / USDC",
+"dex": "orca",
+"base": "ONYC",
+"reserve": 3284773,
+"fdv": 308115070,
+"age_days": 543
+},
+"31viZ3y3pWyiH6dC1G3NpHSDkgtLeX7hUSVQutu2F65S": {
+"name": "Dacity / SOL",
+"dex": "meteora",
+"base": "Dacity",
+"reserve": 57547,
+"fdv": 1767629,
+"age_days": 29
+},
+"FtMJoFr6ShjnkSGGZYXxJg21q46ztQBgoPmuvoRW2rnN": {
+"name": "SLC / USDC",
+"dex": "meteora",
+"base": "SLC",
+"reserve": 583381,
+"fdv": 988269,
+"age_days": 18
+},
+"3Uq381E8SfUit1AG5zXMQC9VmjJJJDMzenPm26DkvLeK": {
+"name": "1WIN / SOL",
+"dex": "meteora-damm-v2",
+"base": "1WIN",
+"reserve": 882175,
+"fdv": 43575430,
+"age_days": 10
+},
+"8MM3qdHHrnd917TVEDKFXRhhGiicuthcDv4ji8QFZTUm": {
+"name": "MASK / SOL",
+"dex": "orca",
+"base": "MASK",
+"reserve": 71158,
+"fdv": 16918634,
+"age_days": 41
+},
+"2ZWxT3niYjyudmDMDVar9ajNE42RkwYdzZBh6TiMuKQY": {
+"name": "tOpenAI / USDC",
+"dex": "meteora",
+"base": "tOpenAI",
+"reserve": 762275,
+"fdv": 860888,
+"age_days": 141
+},
+"E5H5BXLranyJFHEzvR3R2j6kGDQ3Fnx8sPKSsgYqyya8": {
+"name": "DBR / USDC",
+"dex": "meteora",
+"base": "DBR",
+"reserve": 4543624,
+"fdv": 129856238,
+"age_days": 758
+},
+"BkocTzcvrhjwy38EYVyvhhVydeyqedasLVCJ8Z2HFyCN": {
+"name": "neet / SOL",
+"dex": "meteora",
+"base": "neet",
+"reserve": 187135,
+"fdv": 25651238,
+"age_days": 561
+},
+"CcXK5ixHDZ4uxCYqrgKx6VBUR4wACu6fw7KfKUvaZdMY": {
+"name": "BMT / USDC",
+"dex": "meteora",
+"base": "BMT",
+"reserve": 117451,
+"fdv": 11596990,
+"age_days": 325
+},
+"3ndjN1nJVUKGrJBc1hhVpER6kWTZKHdyDrPyCJyX3CXK": {
+"name": "KMNO / USDC",
+"dex": "orca",
+"base": "KMNO",
+"reserve": 1705202,
+"fdv": 302296851,
+"age_days": 764
+},
+"6fteKNvMdv7tYmBoJHhj1jx6rHcEwC6RdSEmVpyS613J": {
+"name": "syrupUSDC / USDC",
+"dex": "orca",
+"base": "syrupUSDC",
+"reserve": 7001931,
+"fdv": 71293068,
+"age_days": 534
+},
+"4tJW2axbTxtT6nKbjB5pZwePtW84cB7E1B6tdCCLGfrC": {
+"name": "hyUSD / USDC",
+"dex": "orca",
+"base": "hyUSD",
+"reserve": 1941851,
+"fdv": 21756348,
+"age_days": 380
+},
+"AFdizLL2M716aPcV8gu4azEL3JxFpT7wWFgjVwNU3RNm": {
+"name": "RUSH / USDC",
+"dex": "orca",
+"base": "RUSH",
+"reserve": 659594,
+"fdv": 3447770,
+"age_days": 64
+},
+"7gkB2D1SqhUYgKrSpDU5cma4tK9efijHouYituABdJcG": {
+"name": "DJT / USDC",
+"dex": "orca",
+"base": "DJT",
+"reserve": 119165,
+"fdv": 994071,
+"age_days": 65
+},
+"Hxw77h9fEx598afiiZunwHaX3vYu9UskDk9EpPNZp1mG": {
+"name": "ORCA / SOL",
+"dex": "orca",
+"base": "ORCA",
+"reserve": 495812,
+"fdv": 94649613,
+"age_days": 1043
+},
+"FzG7qARL4Xnu7s55Jk7J3XJwP6NDCmttNEq62h4nYmLd": {
+"name": "EUROP / USDC",
+"dex": "orca",
+"base": "EUROP",
+"reserve": 1156959,
+"fdv": 2395396,
+"age_days": 74
+},
+"DtYKbQELgMZ3ihFUrCcCs9gy4djcUuhwgR7UpxVpP2Tg": {
+"name": "JupSOL / SOL",
+"dex": "orca",
+"base": "JupSOL",
+"reserve": 103950,
+"fdv": 408250523,
+"age_days": 937
+},
+"7T4xAj1ENEuPckhWqz6nJP9ZkvDnFpVF7nLbUAvSwm43": {
+"name": "wECX / USDC",
+"dex": "orca",
+"base": "wECX",
+"reserve": 1315292,
+"fdv": 1950931,
+"age_days": 32
+},
+"6EVgUURuvprazVdpd717E9uqruHcqRPbhRKDm5Czdidu": {
+"name": "BABA / USDC",
+"dex": "orca",
+"base": "BABA",
+"reserve": 106441,
+"fdv": 288842,
+"age_days": 65
+},
+"5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9": {
+"name": "Bonk / SOL",
+"dex": "orca",
+"base": "Bonk",
+"reserve": 260544,
+"fdv": 235831912,
+"age_days": 1227
+},
+"AGXrswVDRoUf62UX9voTXv6TCGw6fBUEwDpyUd9YdZfD": {
+"name": "USDY / USDC",
+"dex": "orca",
+"base": "USDY",
+"reserve": 2924683,
+"fdv": 8177467,
+"age_days": 230
+},
+"5H7c1wUYrE3uaEGNfaXLoR4jnUcmyNCRrhfk6oaVxFWt": {
+"name": "LIT / SOL",
+"dex": "orca",
+"base": "LIT",
+"reserve": 658908,
+"fdv": 2727353,
+"age_days": 278
+},
+"KLkoFSdCpC523EmmGyJxmLv1A3itv8ZNiMZwjPmFXuk": {
+"name": "BORG / SOL",
+"dex": "orca",
+"base": "BORG",
+"reserve": 461955,
+"fdv": 4470465,
+"age_days": 921
+},
+"6ScK5vYV7tbe8rR6Sc8gJwDzKkotNjRFzCe6YCw8Nfkg": {
+"name": "GRASS / SOL",
+"dex": "orca",
+"base": "GRASS",
+"reserve": 109918,
+"fdv": 444281610,
+"age_days": 745
+},
+"2UhFnySoJi6c89aydGAGS7ZRemo2dbkFRhvSJqDX4gHJ": {
+"name": "JTO / SOL",
+"dex": "orca",
+"base": "JTO",
+"reserve": 193030,
+"fdv": 311964862,
+"age_days": 1072
+},
+"9uSc8XrFbKJBcFpcsNXaWJ4vu6YYDUVf8cQTsJJ8u5Wd": {
+"name": "RBLX / USDC",
+"dex": "orca",
+"base": "RBLX",
+"reserve": 83872,
+"fdv": 171322,
+"age_days": 65
+},
+"3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT": {
+"name": "PSOL / SOL",
+"dex": "orca",
+"base": "PSOL",
+"reserve": 1129328,
+"fdv": 130417660,
+"age_days": 555
+},
+"BqCfmajD8Z67KrVE8i4XN43vyPS9hppFAt5dPZFFaMfu": {
+"name": "OUSD / USDC",
+"dex": "orca",
+"base": "OUSD",
+"reserve": 18726982,
+"fdv": 117793864,
+"age_days": 44
+},
+"FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w": {
+"name": "ZBCN / SOL",
+"dex": "orca",
+"base": "ZBCN",
+"reserve": 251204,
+"fdv": 173919976,
+"age_days": 537
+},
+"5ht3AsCvksCLMp6Zcjf7zaLUsD1ripKMA7jAwgvDAes8": {
+"name": "xSOL / SOL",
+"dex": "orca",
+"base": "xSOL",
+"reserve": 161660,
+"fdv": 6133478,
+"age_days": 276
+},
+"VY1ZQXjqBwvuWgVfTfhqanJe96GGoQrX7xZZDrWPGiT": {
+"name": "SKR / USDC",
+"dex": "orca",
+"base": "SKR",
+"reserve": 522310,
+"fdv": 111090666,
+"age_days": 297
+},
+"8eArMwoz1n8XimAVMCuvh4BZhUMD6WEY4ZDwgWAKfDYq": {
+"name": "PEAQ / SOL",
+"dex": "orca",
+"base": "PEAQ",
+"reserve": 82726,
+"fdv": 917301,
+"age_days": 65
+},
+"2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix": {
+"name": "USX / USDC",
+"dex": "orca",
+"base": "USX",
+"reserve": 19520580,
+"fdv": 201294537,
+"age_days": 465
+},
+"Dsxt7wUigQU5puH9nHjmfwnUenMycAgsFtrkfggLh8P1": {
+"name": "ZEUS / SOL",
+"dex": "orca",
+"base": "ZEUS",
+"reserve": 82469,
+"fdv": 5929569,
+"age_days": 953
+},
+"7YGHXMBpNLcDRLPUJfqzN79WMoh8Qniz52cNuZK6go7b": {
+"name": "GP / USDC",
+"dex": "orca",
+"base": "GP",
+"reserve": 422494,
+"fdv": 17068509,
+"age_days": 561
+},
+"EE1i59YUAELZj4qe8sHgsYd7wYuwe2YRoJMmkCjJEiGt": {
+"name": "NATIX / USDC",
+"dex": "orca",
+"base": "NATIX",
+"reserve": 172315,
+"fdv": 10511149,
+"age_days": 835
+},
+"4uny6Y7daYwY4bt8B5DLrj4yqCD4XCYDkssKCyoVpS15": {
+"name": "2Z / SOL",
+"dex": "orca",
+"base": "2Z",
+"reserve": 199226,
+"fdv": 187872147,
+"age_days": 52
+},
+"CwHuXNNkj5inuj2ZXaU1DtjA5Nxfoiy4nNoc1PQQJxTR": {
+"name": "W / SOL",
+"dex": "orca",
+"base": "W",
+"reserve": 59163,
+"fdv": 99075664,
+"age_days": 954
+},
+"ig9EkJ63zrSRg7BKMGdyfPfNRCRwxGNVV1FByz26QkC": {
+"name": "GEOD(SOL) / USDC",
+"dex": "orca",
+"base": "GEOD(SOL)",
+"reserve": 294353,
+"fdv": 66812698,
+"age_days": 472
+},
+"BM1KpngQa9efH9k6cDvRGatGqE95xbZdLKJHdFKcmBMC": {
+"name": "TAO / SOL",
+"dex": "orca",
+"base": "TAO",
+"reserve": 159828,
+"fdv": 1980987,
+"age_days": 66
+},
+"14K3BM1FA6gn4F9X1h5E9uriMZZY2xyz3fQ72bL628un": {
+"name": "MON / SOL",
+"dex": "orca",
+"base": "MON",
+"reserve": 82961,
+"fdv": 929736,
+"age_days": 354
+},
+"CmyuZJEnEoTnSD5mJLMtzLApocPNszZCWwkiEBbUD3ez": {
+"name": "WBNB / SOL",
+"dex": "orca",
+"base": "WBNB",
+"reserve": 104341,
+"fdv": 675279,
+"age_days": 860
+},
+"94BpFoyri4uTT55NFSHKYNFyUMtoWXEisMA4LK7nTKPU": {
+"name": "USDu / USDC",
+"dex": "orca",
+"base": "USDu",
+"reserve": 2844674,
+"fdv": 7902009,
+"age_days": 458
+}
+}

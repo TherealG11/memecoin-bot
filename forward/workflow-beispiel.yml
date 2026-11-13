@@ -1,0 +1,34 @@
+name: Paper-Vorwärtstest Rücksetzer
+
+# Stündlicher Papier-Test, kein echtes Geld, keine Wallet, keine Secrets.
+# Vorlage, noch nicht aktiv. Zum Aktivieren nach .github/workflows/dip-paper.yml verschieben
+# und einmalig den Branch paper-state anlegen. Abschalten: Datei wieder löschen.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dip-paper
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stand holen, Lauf ausführen, Stand speichern
+        run: |
+          git config user.name "paper-bot"
+          git config user.email "paper-bot@users.noreply.github.com"
+          git fetch --depth=1 origin paper-state:refs/remotes/origin/paper-state
+          git worktree add -B paper-state ../state origin/paper-state
+          python3 forward/dip_paper.py --state-dir ../state
+          cd ../state
+          git add -A
+          git diff --cached --quiet || git commit -q -m "Paper-Stand $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git push origin paper-state

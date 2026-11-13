@@ -78,7 +78,34 @@ Mit meinen Merkmalen bisher nicht. 8 von 175 Coins sind heute noch über 30.000 
 
 - Auf pump.fun ist ein Coin nicht deshalb sicher, weil er schon gewachsen oder migriert ist. Die meisten Migrationen sind selbst Teil der Masche.
 - Der einzige robuste Effekt in allen Tests: Serien-Devs meiden. Das ist im Bot schon eingebaut.
-- Wirklich sicherer wären Coins, die schon Tage alt sind und echte Liquidität haben. Das ist dann kein Launch-Trading mehr, lässt sich aber mit Kursdaten sauber testen.
+- Wirklich sicherer sind Coins, die schon Tage alt sind und echte Liquidität haben. Das Ergebnis dazu steht in Abschnitt 4.
+
+## 4. Etablierte Coins (älter als 7 Tage, echte Liquidität)
+
+Daten: 262 Solana-Coins mit mindestens 50.000 $ Liquidität, Stundenkurse über im Median 42 Tage (GeckoTerminal). Kosten 2 % pro Trade.
+
+| Strategie | Trades | Gewinner | Ergebnis pro Trade |
+|---|---|---|---|
+| Ausbruch über 24-Stunden-Hoch mit Volumen, Stop 15 % nachgezogen | 1.249 | 16 % | −3,6 % |
+| Ausbruch über 7-Tage-Hoch | 211 | 19 % | −4,1 % |
+| Trendwechsel (24-Stunden-Schnitt kreuzt 7-Tage-Schnitt) | 698 | 9 % | −4,6 % |
+| Rücksetzer −15 % in 4 Stunden kaufen, Ziel +10 %, Stop −15 % | 673 | 66 % | +0,1 % |
+| Rücksetzer −25 % in 4 Stunden kaufen, Ziel +15 %, Stop −20 % | 249 | 77 % | +5,3 % |
+| Zufälliger Einstieg zum Vergleich | 5.240 | 13 bis 17 % | −2,3 bis −3,1 % |
+
+Der Rücksetzer-Kauf ist die erste Variante mit positivem Ergebnis. Bei genauerem Hinsehen bleibt davon wenig:
+
+- Der grösste Teil des Gewinns kam aus einem einzigen Pool namens "BTC / USDC", einem gefälschten Bitcoin-Token mit unbrauchbaren Kursdaten. Nach dem Aussortieren solcher Pools (227 Coins bleiben) sind es noch **+2,3 % pro Trade** bei 128 Trades, mit einem Unsicherheitsband von −1,8 % bis +6,1 %.
+- Ohne die drei besten Coins liegt das Ergebnis bei −0,3 %. Mit 4 % statt 2 % Kosten bei +0,3 %.
+- Die Auswahl ist geschönt: Ich kenne nur Coins, die heute noch viel gehandelt werden. Coins, die nach einem Rücksetzer gestorben sind, fehlen. Das hilft genau dieser Strategie.
+
+Fazit: Etablierte Coins sind klar weniger verlustreich als Launch-Trading, aber ein Gewinn ist nicht belegt. Der Rücksetzer-Kauf ist der einzige Kandidat, der nicht eindeutig im Minus ist.
+
+### Vorwärtstest
+
+Weil sich die geschönte Auswahl im Rückblick nicht beheben lässt, ist der nächste Schritt ein Vorwärtstest im Paper-Modus. Das Skript dafür ist fertig: `forward/dip_paper.py` prüft bei jedem Lauf die Kurse von 273 heute festgelegten Coins, führt ein Papier-Depot und schreibt den Stand in eine `STATUS.md`. Es wird kein echtes Geld bewegt.
+
+Damit es stündlich von selbst läuft, braucht es einen Ort, der durchläuft. Eine Möglichkeit ohne eigenen Rechner ist ein stündlicher GitHub-Workflow im Repo (Vorlage: `forward/workflow-beispiel.yml`). Der ist noch nicht aktiv.
 
 ## Daten und Skripte
 
