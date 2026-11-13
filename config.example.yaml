@@ -27,6 +27,9 @@ strategies:
     min_unique_buyers: 20      # Sweep: 8 Käufer verliert klar, 20 war die beste Variante
     min_buy_sell_ratio: 2.0    # Kauf-SOL / Verkauf-SOL im Beobachtungsfenster
     max_dev_initial_buy_pct: 10   # Dev hält >10 % → Skip
+    max_creator_prior_launches: 0 # Dev hat in dieser Sitzung schon Coins gestartet → Skip (72 % aller Launches!)
+    blacklist_creators:           # bekannte Dump-Farmen: starten Coins selbst und verkaufen nach Sekunden
+      - timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn   # motioncat (nachgewiesen 13.11.2026)
     max_single_wallet_pct: 8      # Wallet (außer Dev) kauft >8 % → Skip
     take_profits:              # gestaffelter Ausstieg (motioncat: 3 Verkäufe)
       - {gain_pct: 25, sell_pct: 34}

@@ -1,5 +1,7 @@
 # motioncat (@timeworn_svm) – On-Chain-Analyse, Stichprobe 12.11.2026
 
+> **Korrektur vom 13.11.2026:** Die Deutung "Same-Block-Sniping" weiter unten ist überholt. Die Beobachtung der Nacht zeigt, dass motioncat der **Ersteller** der Coins ist, die er handelt (14 von 14 beobachteten Coins). Sein "Kauf" ist der Dev-Kauf beim Erstellen (15,17 % des Angebots für rund 4,94 SOL), danach verkauft er in 3 bis 14 Sekunden an Auto-Kauf-Bots. Der Vorteil ist also nicht Geschwindigkeit, sondern dass er der Dev ist. Details: `bericht_nacht2_2026-11-13.md`. Die Zahlen in der Tabelle bleiben gültig, nur die Abschnitte "Was das bedeutet" und "Konsequenz" sind falsch gedeutet.
+
 Quelle: öffentlicher Solana-RPC, letzte 1.000 Transaktionen der Wallet `timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn` (≈ 9 Stunden). Rohdaten: `timeworn_summary.json`, `timeworn_tokens.json`.
 
 | Kennzahl | Wert |

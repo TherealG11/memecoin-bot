@@ -15,11 +15,16 @@ class SniperStrategy(Strategy):
         super().__init__(cfg, position_sol)
         self.decided: set[str] = set()
         self.rejections: dict[str, int] = {}
+        self.blacklist = set(cfg.get("blacklist_creators") or [])
 
     def evaluate(self, t: TokenState, now: float) -> tuple[bool, str]:
         c = self.cfg
         if not t.creator:
             return False, "dev_unbekannt"      # Launch nur aus Trades rekonstruiert, Dev-Check unmöglich
+        if t.creator in self.blacklist:
+            return False, "dev_auf_blacklist"
+        if t.creator_prior > c.get("max_creator_prior_launches", 0):
+            return False, "serien_dev"         # Dev startet Coins am Fließband (typisch für Dump-Farmen)
         if t.mcap_sol > c["max_entry_mcap_sol"]:
             return False, "mcap_zu_hoch"
         if t.dev_initial_tokens / TOTAL_SUPPLY * 100 > c["max_dev_initial_buy_pct"]:

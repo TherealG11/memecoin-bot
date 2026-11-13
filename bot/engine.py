@@ -22,6 +22,7 @@ class Engine:
         self.risk = RiskManager.from_config(cfg["risk"])
         self.cash = cfg["risk"]["starting_balance_sol"]
         self.tokens: dict[str, TokenState] = {}
+        self.creator_launches: dict[str, int] = {}     # Dev-Wallet -> Anzahl bisher gesehener Launches
         self.positions: dict[str, Position] = {}
         self.closed: list[Position] = []
         self.strategies = {}
@@ -55,12 +56,17 @@ class Engine:
                 if known.meta.get("synthetic") and not ev.meta.get("synthetic"):
                     known.creator, known.name, known.symbol = ev.trader, ev.name, ev.symbol
                     known.dev_initial_tokens, known.meta = ev.token_amount, ev.meta
+                    known.creator_prior = self.creator_launches.get(ev.trader, 0)
+                    self.creator_launches[ev.trader] = known.creator_prior + 1
                 return
             self.tokens[ev.mint] = TokenState(
                 mint=ev.mint, created_ts=ev.ts, creator=ev.trader, name=ev.name, symbol=ev.symbol,
                 dev_initial_tokens=ev.token_amount, mcap_sol=ev.mcap_sol,
                 buy_sol=ev.sol_amount, buyers={ev.trader}, holdings={ev.trader: ev.token_amount}, meta=ev.meta,
+                creator_prior=self.creator_launches.get(ev.trader, 0) if ev.trader else 0,
             )
+            if ev.trader:
+                self.creator_launches[ev.trader] = self.creator_launches.get(ev.trader, 0) + 1
             self._prune(ev.ts)
             return
         t = self.tokens.get(ev.mint)

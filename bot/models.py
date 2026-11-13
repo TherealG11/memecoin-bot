@@ -59,6 +59,7 @@ class TokenState:
     history: list = field(default_factory=list)    # (ts, mcap_sol, side, sol)
     last_ev: Optional["Event"] = None              # zuletzt verarbeitetes Trade-Event
     meta: dict = field(default_factory=dict)
+    creator_prior: int = 0                         # wie viele Coins dieser Dev vorher schon gestartet hat
 
     def apply(self, ev: Event) -> None:
         self.last_ev = ev
