@@ -87,6 +87,7 @@ watch:                  # Smart-Money-Beobachtung: Trades dieser Wallets werden 
     beny: AXgzGEvbgaFeb1xhdXkQc5D5CehZUa89ci2F9ugQPLaA
     hubz: 7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL
     ogantd: 215nhcAHjQQGgwpQSJQ7zR26etbjjtVdW74NLzwEgQjP
+    antpositions: 81yQpWq1eAQ3X6aRNo34WEa9uCQLc2hWdGvFTYEG2bTF
 
 feed:
   url: wss://pumpportal.fun/api/data          # neue Launches
