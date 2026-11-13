@@ -21,11 +21,26 @@ Handelt mit viel Kapital Coins, die schon gross sind (meist 100.000 $ bis 1 Mio.
 
 Verlauf: August +2.338 SOL, September +4.346 SOL, Oktober −28 SOL, November bisher −84 SOL. Der Vorteil war also in den letzten sechs Wochen nicht mehr da.
 
+Zwei Auffälligkeiten:
+
+- Fast der ganze Gewinn kommt aus Positionen, die er länger als eine Stunde hält (+6.843 SOL bei 344 Coins, davon nur 37 % Gewinner).
+- Bei 23 Coins hat er mehr Stücke verkauft, als er über Käufe bekommen hat. Diese Stücke kamen von anderswo, zum Beispiel von eigenen anderen Wallets. Diese 23 Coins machen +2.721 SOL aus, also rund 40 % seines Gewinns. Dieser Teil lässt sich nicht nachhandeln.
+
 ## AntPositions
 
 Kauft Coins bei rund 44.000 $ Market Cap und verkauft im Mittel nach 12 Sekunden, 90 % der Trades sind nach 4 Minuten zu. Nur 36 % gewinnen, der typische Trade verliert 6 %. Über 11 Monate war fast jeder Monat im Plus.
 
-Offene Frage: Woher bei 12 Sekunden Haltedauer der Gewinn kommt. Eine mögliche Erklärung ist, dass viele Copy-Bots seine Käufe nachkaufen und er in diese Käufe hinein verkauft. Das ist eine Vermutung, noch nicht geprüft.
+Woher der Gewinn kommt, zeigt die Aufteilung nach Haltedauer:
+
+| Haltedauer | Coins | Gewinner | Ergebnis |
+|---|---|---|---|
+| unter 10 Sekunden | 1.706 | 28 % | −732 SOL |
+| 10 bis 60 Sekunden | 1.478 | 34 % | −297 SOL |
+| 1 bis 10 Minuten | 677 | 52 % | +888 SOL |
+| 10 bis 60 Minuten | 123 | 57 % | +746 SOL |
+| über 1 Stunde | 140 | 51 % | +463 SOL |
+
+Er kauft also, und wenn der Coin nicht sofort weiterläuft, verkauft er nach Sekunden mit rund 8 % Verlust. Das passiert bei drei von vier Coins. Die übrigen hält er Minuten und verdient dort mehr, als die vielen kleinen Verluste kosten. Meine erste Vermutung, dass er in Käufe von Copy-Bots hinein verkauft, stimmt damit nicht: Die schnellen Verkäufe sind seine Verluste, nicht seine Gewinne. Gekaufte und verkaufte Stückzahlen stimmen bei ihm überein, er handelt also normal.
 
 ## theo
 
@@ -35,6 +50,6 @@ Nicht auswertbar auf diesem Weg. Die letzten 20.000 Transaktionen rund um seine 
 
 - OGAntD und AntPositions sind echte Trader mit positivem Ergebnis über Monate. Das unterscheidet sie von motioncat, der seine eigenen Coins erstellt und abverkauft.
 - Beide verlieren bei der Mehrzahl ihrer Trades und leben von wenigen grossen Gewinnern. Das lässt sich mit kleinem Einsatz schwer nachmachen, weil man die Verlustserien dazwischen aushalten muss.
-- Beide haben viele Follower. Wie viel von ihrem Gewinn daher kommt, dass andere ihnen nachkaufen, ist offen.
+- Das Muster von AntPositions (schnell raus, wenn es nicht läuft, Gewinner laufen lassen) ist das Gegenteil von dem, was unser Sniper bisher macht. Das lässt sich mit unseren Mitschnitten testen.
 
 Rohdaten: `215nhcAH_*.json` (OGAntD), `81yQpWq1_*.json` (AntPositions), `Bi4rd5FH_*.json` (theo).
