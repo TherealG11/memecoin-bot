@@ -64,6 +64,22 @@ Backtest über alle Mitschnitte (1,19 Mio. Ereignisse), Einsatz 0,05 SOL pro Tra
 
 Der Filter hat 6.539 Launches als Serien-Dev aussortiert. Das Ergebnis wird etwas besser, **bleibt aber negativ**. Bei 21 Trades ist der Unterschied auch statistisch nicht belastbar. Es gibt bis jetzt keine Einstellung, die im Paper-Trading Gewinn macht.
 
+## 4a. Live-Paper-Ergebnis der Nacht
+
+Neben dem Backtest lief der Sniper auch live im Paper-Modus mit (vier Läufe seit gestern Abend, noch ohne den neuen Dev-Filter):
+
+| Lauf | Trades | Gewinner | Ergebnis |
+|---|---|---|---|
+| Abend 1 | 1 | 0 | −0,0235 SOL |
+| Abend 2 | 9 | 0 | −0,1031 SOL |
+| 03:01 bis 04:58 Uhr | 2 | 0 | −0,0276 SOL |
+| 04:58 bis 06:25 Uhr | 2 | 0 | −0,0288 SOL |
+| **Summe** | **14** | **0** | **−0,1830 SOL** |
+
+Häufigste Ablehnungsgründe: Dev unbekannt (Launch nur aus Trades rekonstruiert, 4.782 Mal in den zwei Morgenläufen), zu wenig Käufer (5.537), Dev hat verkauft (601), Dev hält zu viel (310), Market Cap zu hoch (288).
+
+Dass rund drei Viertel der Launches am Morgen nur aus Trades rekonstruiert werden konnten, zeigt, wie lückenhaft der kostenlose Datenzugang ist.
+
 ## 5. Einschränkungen der Daten
 
 - Lücke von 22:49 bis 03:01 Uhr: nach der Nutzungspause wurde die Cloud-Maschine abgeräumt, die Aufzeichnung lief erst ab 03:01 Uhr wieder durchgehend bis 06:25 Uhr.
