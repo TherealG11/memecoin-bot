@@ -8,4 +8,9 @@ solana:
   ogantd: 215nhcAHjQQGgwpQSJQ7zR26etbjjtVdW74NLzwEgQjP        # @OGAntD (von Amen, 13.11.2026)
 evm:                                                          # BNB Chain / Ethereum / Base (0x-Adressen)
   leecroise: "0x91a69c9e4fd429b7e0456c00c57a18c2f6fb5e41"     # @leecroise
-# Noch nicht zugeordnet (13.11.2026): 0x16f5ef133d0d15b196a778d22bf1ec56f8f37c05, zusammen mit OGAntD geschickt, Besitzer unklar
+  ogantd: "0x16f5ef133d0d15b196a778d22bf1ec56f8f37c05"        # @OGAntD, ANNAHME: zusammen mit seiner Solana-Adresse geschickt, von Amen noch nicht bestätigt
+  xigua:                                                      # @XIGUA0903 (西瓜 BNB), drei Wallets (von Amen, 13.11.2026)
+    - "0x3472ccf6209925204b9cf352171ee150904fda7e"
+    - "0x5388668c4fa8da7f756ef8498ff24d7999999999"
+    - "0x95b998b3ebc4c04fac037ff451144af5c90eda8f"
+# Noch offen: AntPositions (@antpositions)
