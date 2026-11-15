@@ -53,3 +53,29 @@ Nicht auswertbar auf diesem Weg. Die letzten 20.000 Transaktionen rund um seine 
 - Das Muster von AntPositions (schnell raus, wenn es nicht läuft, Gewinner laufen lassen) ist das Gegenteil von dem, was unser Sniper bisher macht. Das lässt sich mit unseren Mitschnitten testen.
 
 Rohdaten: `215nhcAH_*.json` (OGAntD), `81yQpWq1_*.json` (AntPositions), `Bi4rd5FH_*.json` (theo).
+
+## Nachtrag 15.11.2026: Regel von AntPositions nachgerechnet
+
+Seine Ergebnisse nach Einstiegsniveau (aus seinen eigenen Trades, 287 Tage):
+
+| Market Cap beim Einstieg | Coins | Gewinner | Ergebnis |
+|---|---|---|---|
+| unter 60 SOL | 324 | 26 % | −11 SOL |
+| 60 bis 150 SOL | 872 | 34 % | +84 SOL |
+| 150 bis 300 SOL | 931 | 32 % | +140 SOL |
+| 300 bis 400 SOL (kurz vor der Migration) | 315 | 45 % | +474 SOL |
+| 400 bis 1.000 SOL (frisch migriert) | 640 | 36 % | −265 SOL |
+| über 1.000 SOL | 1.040 | 41 % | +647 SOL |
+
+Sein bester Bereich ist also der Kauf kurz vor der Migration. Während unserer Mitschnitte war er fast nicht aktiv (2 Coins), deshalb lassen sich seine Trades nicht eins zu eins mit unseren Daten vergleichen. Getestet habe ich stattdessen seine Regel auf allen Coins unserer Mitschnitte: Kauf beim ersten Erreichen der Schwelle (2 Sekunden Verzögerung), raus nach 10 Sekunden, wenn der Coin nicht mindestens 5 % gestiegen ist, sonst Gewinner mit 30 % nachgezogenem Stop laufen lassen, bei Migration weiter mit den Kursen nach der Migration.
+
+| Einstieg | Coins | Ergebnis pro Trade, 10 % Kosten | mit 4 % Kosten | wenn der Stop erst zum Minutenschluss greift |
+|---|---|---|---|---|
+| 150 SOL | 220 | −17 % | −11 % | −19 % |
+| 300 SOL | 99 | −12 % | −6 % | −17 % |
+| 340 SOL | 77 | −5 % | +1 % | −11 % |
+| 370 SOL | 50 | −6 % | 0 % | −19 % |
+
+Ergebnis: Auch auf seinem Niveau ist die Regel bei realistischen Kosten im Minus. Kurz vor der Migration wird es besser und liegt nur mit sehr niedrigen Kosten und günstiger Ausführung um null. Sein Gewinn kommt also nicht aus der Regel allein, sondern aus der Auswahl der Coins, die wir nicht kennen, und vermutlich aus niedrigeren Kosten und schnellerer Ausführung.
+
+Skript: `research/sicherer/an_antpositions.py`.
