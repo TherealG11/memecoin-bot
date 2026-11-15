@@ -1,0 +1,117 @@
+{
+  "wallet": "AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm",
+  "zeitraum_tage": 355.9,
+  "swaps": 1179,
+  "tokens_gehandelt": 163,
+  "trades_pro_tag": 3.3,
+  "trefferquote_pct": 32.3,
+  "realisierter_pnl_sol": -245.65,
+  "pnl_ohne_top5_sol": -2843.77,
+  "einsatz_sol_median": 35.200750196,
+  "einsatz_sol_p90": 387.05165651,
+  "einstieg_mcap_usd_median": 1348318.2330145543,
+  "einstieg_mcap_verteilung": {
+    "< $10K": 2,
+    "$10K–100K": 17,
+    "$100K–1M": 54,
+    "> $1M": 90
+  },
+  "kaeufe_pro_token_median": 1,
+  "verkaeufe_pro_token_median": 1,
+  "haltedauer_min_median": 821.6,
+  "haltedauer_min_p90": 14627.5,
+  "gewinn_pct_median": -15.963779785002929,
+  "gewinn_pct_p25": -35.03566230728982,
+  "gewinn_pct_p75": 3.3627168881366964,
+  "verlauf_pro_monat": {
+    "2025-12": {
+      "trades": 1,
+      "pnl_sol": 4.069,
+      "wins": 1
+    },
+    "2026-01": {
+      "trades": 7,
+      "pnl_sol": -18.187,
+      "wins": 1
+    },
+    "2026-03": {
+      "trades": 1,
+      "pnl_sol": -6.12,
+      "wins": 0
+    },
+    "2026-06": {
+      "trades": 25,
+      "pnl_sol": 1171.228,
+      "wins": 9
+    },
+    "2026-07": {
+      "trades": 4,
+      "pnl_sol": 124.681,
+      "wins": 2
+    },
+    "2026-08": {
+      "trades": 31,
+      "pnl_sol": -370.026,
+      "wins": 10
+    },
+    "2026-09": {
+      "trades": 44,
+      "pnl_sol": -1127.542,
+      "wins": 13
+    },
+    "2026-10": {
+      "trades": 16,
+      "pnl_sol": 10.962,
+      "wins": 5
+    },
+    "2026-11": {
+      "trades": 4,
+      "pnl_sol": -34.711,
+      "wins": 2
+    }
+  },
+  "tx_geladen": 20000,
+  "eigene_tx": 2893,
+  "typen_eigene": [
+    [
+      "UNKNOWN",
+      1495
+    ],
+    [
+      "SWAP",
+      1095
+    ],
+    [
+      "INITIALIZE_ACCOUNT",
+      134
+    ],
+    [
+      "CLOSE_ACCOUNT",
+      85
+    ],
+    [
+      "TRANSFER",
+      81
+    ],
+    [
+      "WITHDRAW",
+      3
+    ]
+  ],
+  "creates": 0,
+  "token_eingaenge_per_transfer": 3651,
+  "top_token_absender": [
+    [
+      "2k5hrzuykwyTbUe8L7UriYAQhr5hijNLgBvEB4B9pP5y",
+      1474
+    ],
+    [
+      "FgUqhBnoU2uCJKn8sxnNjwibaroW1YKExfv9fwxb9jNd",
+      672
+    ],
+    [
+      "4encGzW7V6YqjoVVnytKxw24ZhdM66q8qzYWPA4njNQe",
+      86
+    ]
+  ]
+}

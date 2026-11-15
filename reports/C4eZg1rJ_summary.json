@@ -1,0 +1,116 @@
+{
+  "wallet": "C4eZg1rJX6v1u7LzqermPrA1pDNNxQe6g3vyY5cHHoWq",
+  "zeitraum_tage": 220.8,
+  "swaps": 10525,
+  "tokens_gehandelt": 2449,
+  "trades_pro_tag": 47.7,
+  "trefferquote_pct": 23.1,
+  "realisierter_pnl_sol": 293.5,
+  "pnl_ohne_top5_sol": -592.61,
+  "einsatz_sol_median": 3.60317908,
+  "einsatz_sol_p90": 21.27959408,
+  "einstieg_mcap_usd_median": 20256.104385592378,
+  "einstieg_mcap_verteilung": {
+    "< $10K": 553,
+    "$10K–100K": 1497,
+    "$100K–1M": 343,
+    "> $1M": 56
+  },
+  "kaeufe_pro_token_median": 1,
+  "verkaeufe_pro_token_median": 1,
+  "haltedauer_min_median": 1.9,
+  "haltedauer_min_p90": 69.4,
+  "gewinn_pct_median": -17.018541215648774,
+  "gewinn_pct_p25": -33.437088258291524,
+  "gewinn_pct_p75": -1.4469389698334778,
+  "verlauf_pro_monat": {
+    "2026-04": {
+      "trades": 732,
+      "pnl_sol": 78.164,
+      "wins": 196
+    },
+    "2026-05": {
+      "trades": 757,
+      "pnl_sol": 425.392,
+      "wins": 181
+    },
+    "2026-06": {
+      "trades": 299,
+      "pnl_sol": 40.29,
+      "wins": 83
+    },
+    "2026-07": {
+      "trades": 19,
+      "pnl_sol": -43.378,
+      "wins": 2
+    },
+    "2026-08": {
+      "trades": 164,
+      "pnl_sol": -185.158,
+      "wins": 36
+    },
+    "2026-09": {
+      "trades": 199,
+      "pnl_sol": -93.306,
+      "wins": 28
+    },
+    "2026-10": {
+      "trades": 143,
+      "pnl_sol": 80.965,
+      "wins": 15
+    },
+    "2026-11": {
+      "trades": 106,
+      "pnl_sol": -9.473,
+      "wins": 17
+    }
+  },
+  "tx_geladen": 17510,
+  "eigene_tx": 11941,
+  "typen_eigene": [
+    [
+      "SWAP",
+      8827
+    ],
+    [
+      "TRANSFER",
+      2711
+    ],
+    [
+      "UNKNOWN",
+      192
+    ],
+    [
+      "CLOSE_ACCOUNT",
+      185
+    ],
+    [
+      "INITIALIZE_ACCOUNT",
+      20
+    ],
+    [
+      "TOKEN_MINT",
+      4
+    ],
+    [
+      "DEPOSIT",
+      2
+    ]
+  ],
+  "creates": 4,
+  "token_eingaenge_per_transfer": 5661,
+  "top_token_absender": [
+    [
+      "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
+      327
+    ],
+    [
+      "2LAYGGSiF3QfyQEG1Gb3UGAsuzvD21zjHEW88v2XZ7cW",
+      318
+    ],
+    [
+      "FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM",
+      303
+    ]
+  ]
+}

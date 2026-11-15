@@ -1,0 +1,96 @@
+{
+  "wallet": "DZAa55HwXgv5hStwaTEJGXZz1DhHejvpb7Yr762urXam",
+  "zeitraum_tage": 82.9,
+  "swaps": 5600,
+  "tokens_gehandelt": 1154,
+  "trades_pro_tag": 67.5,
+  "trefferquote_pct": 25.9,
+  "realisierter_pnl_sol": -500.75,
+  "pnl_ohne_top5_sol": -654.63,
+  "einsatz_sol_median": 3.147419393,
+  "einsatz_sol_p90": 11.344901418,
+  "einstieg_mcap_usd_median": 23556.767121432087,
+  "einstieg_mcap_verteilung": {
+    "< $10K": 171,
+    "$10K–100K": 763,
+    "$100K–1M": 183,
+    "> $1M": 37
+  },
+  "kaeufe_pro_token_median": 2,
+  "verkaeufe_pro_token_median": 1,
+  "haltedauer_min_median": 0.6,
+  "haltedauer_min_p90": 21.6,
+  "gewinn_pct_median": -16.215578913789585,
+  "gewinn_pct_p25": -33.17464552455189,
+  "gewinn_pct_p75": 0.6558559012031839,
+  "verlauf_pro_monat": {
+    "2026-08": {
+      "trades": 146,
+      "pnl_sol": -46.975,
+      "wins": 24
+    },
+    "2026-09": {
+      "trades": 393,
+      "pnl_sol": -288.578,
+      "wins": 112
+    },
+    "2026-10": {
+      "trades": 283,
+      "pnl_sol": -127.306,
+      "wins": 76
+    },
+    "2026-11": {
+      "trades": 85,
+      "pnl_sol": -37.894,
+      "wins": 23
+    }
+  },
+  "tx_geladen": 20000,
+  "eigene_tx": 7616,
+  "typen_eigene": [
+    [
+      "TRANSFER",
+      3773
+    ],
+    [
+      "SWAP",
+      3624
+    ],
+    [
+      "UNKNOWN",
+      150
+    ],
+    [
+      "CLOSE_ACCOUNT",
+      38
+    ],
+    [
+      "BURN",
+      18
+    ],
+    [
+      "TOKEN_MINT",
+      11
+    ],
+    [
+      "INITIALIZE_ACCOUNT",
+      2
+    ]
+  ],
+  "creates": 11,
+  "token_eingaenge_per_transfer": 7131,
+  "top_token_absender": [
+    [
+      "2LAYGGSiF3QfyQEG1Gb3UGAsuzvD21zjHEW88v2XZ7cW",
+      745
+    ],
+    [
+      "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
+      501
+    ],
+    [
+      "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1",
+      472
+    ]
+  ]
+}
