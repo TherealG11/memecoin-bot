@@ -3,15 +3,15 @@
 solana:
   theo: Bi4rd5FH5bYEN8scZ7wevxNZyNmKHdaBcvewdPFxYdLt        # @theonomix, Momentum-Trader, ~274 SOL
   motioncat: timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn     # @timeworn_svm, Launch-Sniper (Vanity-Adresse)
-  beny: AXgzGEvbgaFeb1xhdXkQc5D5CehZUa89ci2F9ugQPLaA          # @Benytradez, geprüft 15.11.: +1.942 SOL in 60 Tagen, jeder Monat im Plus, hält ~6 Sekunden
+  beny: AXgzGEvbgaFeb1xhdXkQc5D5CehZUa89ci2F9ugQPLaA          # @Benytradez, korrigiert 15.11.: ~+275 SOL Geldfluss in 60 Tagen (realisiert +653), Nov. leicht im Minus, hält ~6 Sekunden
   hubz: 7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL          # @hubzify
   ogantd: 215nhcAHjQQGgwpQSJQ7zR26etbjjtVdW74NLzwEgQjP        # @OGAntD (von Amen, 13.11.2026)
   antpositions: 81yQpWq1eAQ3X6aRNo34WEa9uCQLc2hWdGvFTYEG2bTF  # @antpositions (von Amen, 13.11.2026)
   # Neu gefunden und mit Helius geprüft (15.11.2026), siehe reports/neue_trader_2026-11-15.md
-  rayan: BNahnx13rLru9zxuWNGBD7vVv1pGQXB11Q7qeTyupdWf         # @traderayann, +6.557 SOL in 80 Tagen, ohne Top 5 noch +1.594, kein Coin erstellt
-  decu: 4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9          # @notdecu, Scalper, Juni/Juli je ~+180 SOL, 53 % Treffer; ab Aug. kaum messbar (Spam)
-  trunoest: ardinRsN1mNYVeoJWTBsWeYeXvuR9UUDGMsCDKpb6AT       # @trunoest, Scalper, Juni/Juli je ~+190 SOL, 47 % Treffer; ab Aug. kaum messbar (Spam)
-  cented: CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o        # @Cented7, Juni/Juli +254/+289 SOL; Gerüchte über Launch-Beteiligung, nicht bestätigt
+  rayan: BNahnx13rLru9zxuWNGBD7vVv1pGQXB11Q7qeTyupdWf         # @traderayann, korrigiert: realisiert +3.046 SOL, Geldfluss nur +976 in 80 Tagen; nutzt Nebenwallets, Zahlen unsicher
+  decu: 4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9          # @notdecu, Scalper, Stichprobe Juni/Juli +225/+197 SOL, 53 % Treffer; ab Aug. kaum messbar (Spam)
+  trunoest: ardinRsN1mNYVeoJWTBsWeYeXvuR9UUDGMsCDKpb6AT       # @trunoest, Scalper, Stichprobe Juni/Juli +224/+196 SOL, 47 % Treffer; ab Aug. kaum messbar (Spam)
+  cented: CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o        # @Cented7, Stichprobe Juni/Juli +267/+311 SOL; Gerüchte über Launch-Beteiligung, nicht bestätigt
 # Geprüft und NICHT vertrauenswürdig (nicht nachhandeln):
 #   cupsey 2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f   Bubblemaps (Nov. 2026): ~30 Nebenwallets verkaufen in seine Calls
 #   pain   J6TDXvarvpBdPXTaTU8eJbtso1PUCYKGkVtMKUUY8iEa   erstellt eigene pump.fun-Coins, Gewinn fast nur aus Juli

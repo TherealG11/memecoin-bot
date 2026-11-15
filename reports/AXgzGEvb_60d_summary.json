@@ -1,83 +1,43 @@
 {
   "wallet": "AXgzGEvbgaFeb1xhdXkQc5D5CehZUa89ci2F9ugQPLaA",
   "zeitraum_tage": 59.9,
-  "swaps": 16717,
-  "tokens_gehandelt": 4579,
-  "trades_pro_tag": 279.1,
-  "trefferquote_pct": 48.7,
-  "realisierter_pnl_sol": 1941.65,
-  "pnl_ohne_top5_sol": 1763.73,
-  "einsatz_sol_median": 6.008518840000001,
-  "einsatz_sol_p90": 16.033991880000002,
-  "einstieg_mcap_usd_median": 45165.56448816029,
+  "swaps": 17768,
+  "tokens_gehandelt": 5212,
+  "trades_pro_tag": 296.6,
+  "trefferquote_pct": 44.3,
+  "realisierter_pnl_sol": 653.2,
+  "pnl_ohne_top5_sol": 558.5,
+  "einsatz_sol_median": 3.03851884,
+  "einsatz_sol_p90": 9.03450344,
+  "einstieg_mcap_usd_median": 27252.66245111866,
   "einstieg_mcap_verteilung": {
-    "< $10K": 304,
-    "$10K–100K": 2962,
-    "$100K–1M": 1073,
-    "> $1M": 240
+    "< $10K": 826,
+    "$10K–100K": 3568,
+    "$100K–1M": 640,
+    "> $1M": 178
   },
   "kaeufe_pro_token_median": 1,
   "verkaeufe_pro_token_median": 1,
   "haltedauer_min_median": 0.1,
-  "haltedauer_min_p90": 10.9,
-  "gewinn_pct_median": -0.2040141756193714,
-  "gewinn_pct_p25": -8.709214486884665,
-  "gewinn_pct_p75": 13.151270207474909,
+  "haltedauer_min_p90": 10.0,
+  "gewinn_pct_median": -2.406539302761157,
+  "gewinn_pct_p25": -10.9973601333896,
+  "gewinn_pct_p75": 10.70101981503293,
   "verlauf_pro_monat": {
     "2026-09": {
-      "trades": 1441,
-      "pnl_sol": 590.567,
-      "wins": 708
+      "trades": 1600,
+      "pnl_sol": 215.383,
+      "wins": 719
     },
     "2026-10": {
-      "trades": 2224,
-      "pnl_sol": 974.497,
-      "wins": 1070
+      "trades": 2595,
+      "pnl_sol": 323.895,
+      "wins": 1142
     },
     "2026-11": {
-      "trades": 819,
-      "pnl_sol": 376.54,
-      "wins": 404
+      "trades": 933,
+      "pnl_sol": 113.94,
+      "wins": 413
     }
-  },
-  "tx_geladen": 20000,
-  "eigene_tx": 18739,
-  "typen_eigene": [
-    [
-      "TRANSFER",
-      12083
-    ],
-    [
-      "SWAP",
-      6215
-    ],
-    [
-      "UNKNOWN",
-      404
-    ],
-    [
-      "TOKEN_MINT",
-      19
-    ],
-    [
-      "BURN",
-      18
-    ]
-  ],
-  "creates": 19,
-  "token_eingaenge_per_transfer": 18416,
-  "top_token_absender": [
-    [
-      "FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM",
-      4267
-    ],
-    [
-      "2LAYGGSiF3QfyQEG1Gb3UGAsuzvD21zjHEW88v2XZ7cW",
-      2091
-    ],
-    [
-      "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
-      1928
-    ]
-  ]
+  }
 }
