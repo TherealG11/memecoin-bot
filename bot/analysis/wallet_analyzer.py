@@ -51,17 +51,28 @@ def to_fills(address: str, txs: list[dict]) -> list[dict]:
         if tx.get("transactionError"):
             continue
         sol = 0.0
+        # Bevorzugt echte Kontostandsänderungen (tokenBalanceChanges). Die Transfer-Liste zählt
+        # SOL doppelt, wenn der Swap über ein kurzlebiges WSOL-Konto läuft: einmal als
+        # nativeBalanceChange und noch einmal als WSOL-Transfer.
+        tokens = defaultdict(float)
+        have_balances = False
         for a in tx.get("accountData", []):
             if a.get("account") == address:
                 sol += a.get("nativeBalanceChange", 0) / 1e9
-        tokens = defaultdict(float)
-        for t in tx.get("tokenTransfers", []):
-            amt = float(t.get("tokenAmount") or 0)
-            m = t.get("mint")
-            if t.get("toUserAccount") == address:
-                tokens[m] += amt
-            if t.get("fromUserAccount") == address:
-                tokens[m] -= amt
+            for c in a.get("tokenBalanceChanges") or []:
+                if c.get("userAccount") != address:
+                    continue
+                raw = c.get("rawTokenAmount") or {}
+                have_balances = True
+                tokens[c.get("mint")] += int(raw.get("tokenAmount") or 0) / 10 ** int(raw.get("decimals") or 0)
+        if not have_balances:
+            for t in tx.get("tokenTransfers", []):
+                amt = float(t.get("tokenAmount") or 0)
+                m = t.get("mint")
+                if t.get("toUserAccount") == address:
+                    tokens[m] += amt
+                if t.get("fromUserAccount") == address:
+                    tokens[m] -= amt
         sol += tokens.pop(WSOL, 0.0)
         for s in STABLES:
             tokens.pop(s, None)

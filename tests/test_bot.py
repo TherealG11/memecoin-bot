@@ -171,6 +171,27 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(s["trefferquote_pct"], 100.0)
         self.assertAlmostEqual(s["haltedauer_min_median"], 5.0)
 
+    def test_wsol_wrap_not_double_counted(self):
+        # Swap über ein kurzlebiges WSOL-Konto: SOL darf nur einmal zählen.
+        me, wsol = "ME", "So11111111111111111111111111111111111111112"
+        tbc = lambda amt: [{"account": "ATA", "nativeBalanceChange": 0, "tokenBalanceChanges": [
+            {"userAccount": me, "tokenAccount": "ATA", "mint": "TOK",
+             "rawTokenAmount": {"tokenAmount": str(int(amt * 1e6)), "decimals": 6}}]}]
+        txs = [
+            {"timestamp": 100, "signature": "a",
+             "accountData": [{"account": me, "nativeBalanceChange": -3_000_000_000, "tokenBalanceChanges": []}] + tbc(4e6),
+             "tokenTransfers": [{"fromUserAccount": me, "toUserAccount": "POOL", "mint": wsol, "tokenAmount": 2.97},
+                                {"fromUserAccount": "POOL", "toUserAccount": me, "mint": "TOK", "tokenAmount": 4e6}]},
+            {"timestamp": 110, "signature": "b",
+             "accountData": [{"account": me, "nativeBalanceChange": 3_300_000_000, "tokenBalanceChanges": []}] + tbc(-4e6),
+             "tokenTransfers": [{"fromUserAccount": "POOL", "toUserAccount": me, "mint": wsol, "tokenAmount": 3.3},
+                                {"fromUserAccount": me, "toUserAccount": "POOL", "mint": "TOK", "tokenAmount": 4e6}]},
+        ]
+        fills = to_fills(me, txs)
+        self.assertEqual([f["side"] for f in fills], ["buy", "sell"])
+        self.assertAlmostEqual(fills[0]["sol"], 3.0)
+        self.assertAlmostEqual(fills[1]["sol"], 3.3)
+
 
 if __name__ == "__main__":
     unittest.main()

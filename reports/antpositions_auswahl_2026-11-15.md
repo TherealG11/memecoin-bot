@@ -1,5 +1,7 @@
 # Welche Coins kauft AntPositions? (15.11.2026)
 
+> **Korrektur vom selben Abend:** Die Gewinnzahlen von AntPositions stammen aus einer fehlerhaften Auswertung (SOL bei manchen Swaps doppelt gezählt). Aus den Kontoständen nachgerechnet hat er auf dieser Wallet in 300 Tagen **rund −641 SOL** verloren, und die 305 Coins dieser Studie liegen bei **−49 SOL** statt +79,6 SOL. Der Unterschied "Verkaufsanteil ab 65 %" bleibt sichtbar (−2,9 gegen −46,4 SOL), aber beide Gruppen sind im Minus. Die Vergleiche seiner Coins mit dem Durchschnitt (Abschnitt 2) und der Filtertest auf unseren Daten (Abschnitt 4) sind davon nicht betroffen.
+
 Alles hier ist Auswertung und Paper-Rechnung. Es wurde kein echtes Geld bewegt.
 
 ## Kurzfassung

@@ -1,5 +1,7 @@
 # Wallet-Auswertung mit Helius (13.11.2026)
 
+> **Korrektur vom 15.11.2026:** Die Gewinnzahlen in diesem Bericht sind zu hoch. Die Auswertung hat bei Swaps über ein kurzlebiges WSOL-Konto den SOL-Betrag doppelt gezählt. Direkt aus den Kontoständen nachgerechnet ergibt sich: **AntPositions −641 SOL** in 300 Tagen (jeder Monat im Minus, statt +1.067 SOL) und **OGAntD +2.902 SOL** in 110 Tagen (statt +6.572 SOL, Oktober +155, November bisher −89). Der Fehler ist im Code behoben. Details in `beny_strategie_2026-11-15.md`.
+
 Quelle: Helius, jeweils die letzten 20.000 Transaktionen der Solana-Wallet. Gewinn und Verlust sind aus den SOL-Flüssen der Wallet berechnet. Trades gegen Stablecoins fehlen, und Coins, die vor dem Zeitraum gekauft wurden, können das Ergebnis verzerren. Die Zahlen sind also eine gute Näherung, kein Kontoauszug.
 
 | | OGAntD | AntPositions |
