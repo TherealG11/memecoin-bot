@@ -16,6 +16,7 @@ from bot.models import Event
 
 PUMP_PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
 TRADE_EVENT_PREFIX = "Program data: vdt/007mYe"   # base64 des Anchor-Diskriminators von TradeEvent
+STANDARD_K = 30_000_000_000 * 1_073_000_000_000_000   # virtuelle SOL × virtuelle Token der normalen Kurve
 _B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
@@ -42,6 +43,11 @@ def decode_trade_log(line: str, now: float) -> Event | None:
     except (ValueError, struct.error, IndexError):
         return None
     if vsol == 0 or vtok == 0:
+        return None
+    # Nur die normale SOL-Kurve: dort ist das Produkt der virtuellen Reserven fest
+    # (30 SOL × 1,073 Mrd. Token). Viele neue Coins laufen auf anderen Kurven, z. B. in
+    # einem anderen Token notiert. Deren "SOL"-Werte sind keine SOL, also ignorieren.
+    if abs(vsol * vtok / STANDARD_K - 1) > 0.001:
         return None
     mcap_sol = vsol / vtok * 1e6          # (vsol/1e9 SOL) / (vtok/1e6 Token) × 1e9 Supply
     return Event(now, "buy" if is_buy else "sell", mint, user, sol / 1e9, tok / 1e6, mcap_sol)
