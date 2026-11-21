@@ -15,7 +15,7 @@ Regel (identisch zum Backtest in reports/neue_perps_short_2026-11-20.md):
   Binance die Monatsdatei veröffentlicht hat (Anfang des Folgemonats), vorher zählt es als 0.
   Fehlt bei Binance die Tagesdatei des ersten Handelstags, ist der Einstieg vorläufig einen Tag zu spät.
   Sobald die Monatsdatei erscheint, wird der Trade automatisch mit dem richtigen Tag neu gerechnet.
-  Neue Einstiege vom 22.11.2026 bis 21.02.2027. Paper-Einsatz 200 $ pro Bein.
+  Neue Einstiege vom 22.11.2026 bis 07.02.2027, damit am 21.02.2027 alle Trades abgeschlossen sind. Paper-Einsatz 200 $ pro Bein.
 
 Variante "einzeln": dieselbe Regel, aber ein neuer Trade wird nur eröffnet, wenn gerade keiner offen ist.
 
@@ -26,7 +26,7 @@ import argparse, csv, datetime as dt, io, json, os, re, time, urllib.error, urll
 S3 = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
 H, D = 3600_000, 86400_000
 START = 1795305600000      # 22.11.2026 00:00 UTC, frühester Einstieg
-END = 1803168000000        # 21.02.2027 00:00 UTC, letzter möglicher Einstieg
+END = 1801958400000        # 07.02.2027 00:00 UTC, letzter Einstieg (alle Trades sind bis 21.02.2027 zu)
 FIRST_LISTING_DAY = START - D
 P = dict(hold_days=14, stop=0.5, stop_slip=0.002, fee=0.001, stake=200.0)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -242,7 +242,7 @@ def write(state_dir, trades, now):
         "",
         "Kein echtes Geld. Regel und Daten: `forward/listing_short_forward.py`.",
         "",
-        f"Stand: {ts_date(now).strftime('%d.%m.%Y %H:%M')} UTC. Test läuft vom 22.11.2026 bis 21.02.2027 (letzter Einstieg).",
+        f"Stand: {ts_date(now).strftime('%d.%m.%Y %H:%M')} UTC. Einstiege vom 22.11.2026 bis 07.02.2027, Schlussauswertung am 22.02.2027.",
         "",
         f"- **Alle neuen Perps:** {summary(trades)}",
         f"- **Nur ein Trade gleichzeitig:** {summary([t for t in trades if t['einzeln']])}",
