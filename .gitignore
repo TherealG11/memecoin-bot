@@ -8,3 +8,4 @@ data/*.jsonl
 __pycache__/
 *.pyc
 .venv/
+forward/listing_state/
