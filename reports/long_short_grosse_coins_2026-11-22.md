@@ -167,3 +167,54 @@ Was das heisst:
 - Mit 200 sind das bei grossen Coins etwa +16 bis +27 im Jahr, also rund 1.50 bis 2 pro Monat. Bei Memecoins weniger.
 - Die zwei guten Jahre waren 2023 und 2024. 2025 und 2026 waren leicht im Minus. Es ist eine Wette darauf, dass wieder grosse Aufwärtstrends kommen.
 - Memecoins bringen hier nicht mehr als grosse Coins, weil man sie wegen der starken Schwankung viel kleiner halten muss.
+
+## Nachtrag 2: kleine Coins, die schnell steigen, Ziel +15 %, Stop −5 %
+
+Amens Regel: kleine Coins kaufen, die gerade schnell steigen, mit Gewinnziel +15 % und Stop −5 %. Ich kaufe nach einem starken Sprung (z.B. +10 % in 1 Stunde oder +30 % in 24 Stunden) zum Stundenschluss. Verkauft wird bei +15 %, bei −5 % oder nach 24 bzw. 72 Stunden.
+
+Wie oft muss das Ziel getroffen werden, damit es sich lohnt? Ohne Kosten reichen 25 %. Mit Kosten:
+
+| Ort | Kosten pro Seite | nötige Trefferquote |
+|---|---|---|
+| Binance | 0,05 % Gebühr + 0,15 % Slippage, am Stop 0,3 % mehr | 28 % |
+| On-Chain über GMGN, knapp gerechnet | 0,8 % GMGN + 0,25 % Pool-Gebühr + 0,2 % Slippage, am Stop 1 % mehr | 40 % |
+| On-Chain über GMGN, realistisch | 0,8 % GMGN + 0,25 % Pool-Gebühr + 0,5 % Slippage, am Stop 2 % mehr | 46 % |
+
+Die Netzwerkgebühr (Priority Fee 0,00001 SOL) ist praktisch null, wie Amen sagt. Teuer sind die 0,8 % GMGN pro Kauf und pro Verkauf und die Pool-Gebühr. Ein ganzer Trade kostet so 2,5 bis 3 %, schon bevor sich der Kurs bewegt.
+
+**Binance, 44 kleine Coins und Memecoins (PEPE, BONK, WIF, NEIRO, TURBO, PNUT, MEME, ...), Stundenkurse seit 2023:**
+
+| Einstieg | Trades | Ziel erreicht | Stop | Ergebnis pro Trade |
+|---|---|---|---|---|
+| +5 % in 1 h | 4.051 | 18 % | 61 % | −0,5 % |
+| +10 % in 1 h | 636 | 23 % | 73 % | −0,8 % |
+| +20 % in 1 h | 90 | 19 % | 80 % | −1,7 % |
+| +10 % in 4 h | 2.779 | 19 % | 64 % | −0,5 % |
+| +20 % in 4 h | 503 | 20 % | 78 % | −1,5 % |
+| +30 % in 24 h | 1.088 | 23 % | 74 % | −0,7 % |
+| Zufälliger Einstieg (Vergleich) | 6.600 | 12 % | 57 % | −0,8 % |
+
+Jede Variante ist in fast jedem Jahr im Minus. Nach einem Sprung wird das Ziel etwas öfter erreicht als bei zufälligem Einstieg, aber der Stop wird noch öfter getroffen. Die 28 % werden nie erreicht.
+
+**On-Chain, 236 Solana- und 81 BNB-Chain-Coins (rund 40 Tage), max. 24 h halten:**
+
+| Einstieg | Trades | Ziel erreicht | ohne Kosten | GMGN knapp | GMGN realistisch | nur Coins mit gesunden Holdern |
+|---|---|---|---|---|---|---|
+| +10 % in 1 h | 1.220 | 19 % | −1,2 % | −4,4 % | −5,8 % | −5,6 % (96 Trades) |
+| +20 % in 4 h | 939 | 18 % | −1,3 % | −4,5 % | −5,9 % | −5,6 % (74) |
+| +30 % in 24 h | 1.420 | 22 % | −0,4 % | −3,6 % | −5,0 % | −4,0 % (127) |
+| +50 % in 24 h | 859 | 22 % | −0,4 % | −3,7 % | −5,0 % | −4,4 % (74) |
+
+Schon ohne Kosten bleibt nichts übrig. Mit den GMGN-Kosten verliert man 4 bis 6 % pro Trade. Bei 5 Trades am Tag mit je 40 $ sind das rund 10 $ Verlust pro Tag. Coins mit gesunden Holdern (wenig Top-10-Anteil, viele Holder) treffen das Ziel etwas öfter (bis 28 %), aber weit weg von den nötigen 40 bis 46 %.
+
+Einschränkungen: Mit Stundenkerzen weiss ich nicht, ob innerhalb der Stunde zuerst das Ziel oder der Stop kam. Ich zähle dann den Stop, das ist vorsichtig. Auf Minutenebene könnte die Trefferquote ein paar Punkte höher sein, das reicht aber nicht für 40 %. GMGN selbst konnte ich nicht abfragen, die Seite sperrt Zugriffe von Servern. Die Kurse kommen von GeckoTerminal, das dieselben Pools zeigt.
+
+## Nachtrag 3: Paper-Vorwärtstest grosse Coins
+
+Für die grossen Coins läuft ab 23.11.2026 00:00 UTC ein Paper-Test der Regel "Ausbruch über das 7-Tage-Hoch, Grösse nach Schwankung" (`forward/breakout_forward.py`): 13 Coins, 200 $ Paper-Geld, Faktor 0,74, Verkauf nach 7 Tagen, 0,08 % Kosten pro Seite plus Funding. Das Skript rechnet bei jedem Start alles seit dem Start lückenlos nach:
+
+```
+python3 forward/breakout_forward.py --state-dir forward/breakout_state
+```
+
+Gegenprobe: Mit derselben Regel ab Januar 2023 nachgerechnet ergibt das Skript +129 $ auf 200 $ (ohne Zinseszins). Das passt zum Backtest.
