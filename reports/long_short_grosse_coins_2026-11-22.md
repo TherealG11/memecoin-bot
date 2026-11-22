@@ -143,3 +143,27 @@ Ein Bot, der wie ein Mensch "Long oder Short für ein paar Stunden" handelt, zah
 
 `research/longshort/`: Daten holen (`fetch.py`, `fetchm.py`), Backtest-Motor (`eng.py`), Regeln (`rules.py`), alle Varianten (`grid.py`, Ergebnisse in `res_big.csv` und `res_meme.csv`), Detailauswertung (`deep.py`).
 `research/onchain_holder/`: BNB-Chain-Coins und Holder-Daten holen, Backtest (`oc_bt.py`), Holder-Daten (`holders.jsonl`).
+
+## Nachtrag: langsam, nur Long, höchstens 15 % Verlust
+
+Amen: Es muss nicht schnell sein, aber höchstens 15 % Verlust. Ich habe langsame Regeln (Tage bis Wochen, nur Long, mit Trendfilter) so klein eingestellt, dass der grösste Rückschlag in der Lernzeit genau 15 % war. Den Rest des Geldes hält der Bot als USDT. Dann habe ich geprüft, was in der Prüfzeit passiert. Variante "nach Schwankung": Coins, die gerade stark schwanken, bekommen weniger Geld (Ziel 50 % Jahresschwankung pro Coin).
+
+| Regel (grosse Coins) | investiert im Schnitt | pro Jahr 2023–2026 | grösster Rückschlag | aus 200 wurden | 2025 | 2026 |
+|---|---|---|---|---|---|---|
+| Ausbruch 7 Tage, nach Schwankung | bis 74 % | +13,5 % | −20 % | 327 | −3 % | −2 % |
+| Trend 2 Tage / 2 Wochen, nach Schwankung | bis 64 % | +13,4 % | −19 % | 326 | −6 % | 0 % |
+| Ausbruch 7 Tage, fest | 45 % | +11,3 % | −18 % | 303 | −4 % | −3 % |
+| Trend 3 Tage / 3 Wochen, fest | 29 % | +8,2 % | −15 % | 272 | −6 % | −2 % |
+
+| Regel (Binance-Memecoins) | pro Jahr ab Juli 2024 | grösster Rückschlag | aus 200 wurden |
+|---|---|---|---|
+| Ausbruch 7 Tage, nach Schwankung | +7,4 % | −13 % | 237 |
+| Ausbruch 14 Tage, nach Schwankung | +6,6 % | −11 % | 233 |
+| Trend 1 Tag / 1 Woche, nach Schwankung | +5,6 % | −12 % | 228 |
+
+Was das heisst:
+
+- Die 15-%-Grenze hält nur ungefähr. In der Prüfzeit waren die Rückschläge 15 bis 24 %, weil die Zukunft nie genau wie die Vergangenheit ist. Wer sicher unter 15 % bleiben will, nimmt etwa zwei Drittel dieser Grössen und hat dann auch nur zwei Drittel der Rendite.
+- Mit 200 sind das bei grossen Coins etwa +16 bis +27 im Jahr, also rund 1.50 bis 2 pro Monat. Bei Memecoins weniger.
+- Die zwei guten Jahre waren 2023 und 2024. 2025 und 2026 waren leicht im Minus. Es ist eine Wette darauf, dass wieder grosse Aufwärtstrends kommen.
+- Memecoins bringen hier nicht mehr als grosse Coins, weil man sie wegen der starken Schwankung viel kleiner halten muss.
