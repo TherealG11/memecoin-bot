@@ -42,6 +42,11 @@ STALE_S = 1800
 REFRESH_S = 6 * 3600
 LIVE_TOP = 100
 VARIANTS = ("naechster_block", "sofort")
+TRADE_CHF = 70.0                      # Amens Einsatz pro Trade
+SOL_CHF = 57.0                        # ~70 $ je SOL x 0,81 CHF/$ (Stand 23.11.2026, grob)
+TRADE_SOL = TRADE_CHF / SOL_CHF       # ~1,2 SOL
+CURVE_K = 30.0 * 1.073e9              # virtuelle SOL x virtuelle Token der pump.fun-Kurve
+FEE_70 = 0.0125 + 0.005               # Gebühr + Tip pro Seite; Slippage kommt aus der Kurve selbst
 
 FIELDS = ["variante", "mint", "wallet", "quelle", "signal_ts", "entry_ts", "entry_px", "exit_ts", "exit_px",
           "grund", "brutto_pct", "netto_pct", "netto_sol"]
@@ -241,11 +246,42 @@ class SmartCopy:
                 else:
                     out.append(f"| {d} | {up / 3600:.1f} h | 0 | – | – | – | – |")
             out.append("")
+        out += [f"## Mit {TRADE_CHF:.0f} CHF pro Trade", "",
+                f"{TRADE_CHF:.0f} CHF = etwa {TRADE_SOL:.2f} SOL. Bei dieser Grösse verschiebt unser eigener Kauf und Verkauf den Kurs auf der "
+                "pump.fun-Kurve. Das ist hier genau eingerechnet (Kurvenformel), dazu 1,75 % Gebühr und Tip pro Seite.", "",
+                "| Variante | Trades | Treffer | Ø pro Trade | Gewinn/Verlust | höchstens gleichzeitig offen |", "|---|---|---|---|---|---|"]
+        for v in VARIANTS:
+            rr = [r for r in rows if r["variante"] == v]
+            if not rr:
+                out.append(f"| {v} | 0 | – | – | – | – |"); continue
+            rets = [ret_70chf(float(r["entry_px"]), float(r["exit_px"])) for r in rr]
+            out.append(f"| {v} | {len(rr)} | {sum(x > 0 for x in rets) / len(rets) * 100:.0f} % | {sum(rets) / len(rets) * 100:+.1f} % | "
+                       f"{sum(rets) * TRADE_CHF:+.2f} CHF | {max_open(rr)} (= {max_open(rr) * TRADE_CHF:.0f} CHF gebunden) |")
+        out.append("")
         opn = [p for p in self.open.values()]
         out.append(f"Offen: {len(opn)} Positionen. Trades gesehen in diesem Lauf: {self.trades_seen}, Signale: {self.signals}.")
         tmp = os.path.join(self.dir, "STATUS.md.tmp")
         open(tmp, "w").write("\n".join(out) + "\n")
         os.replace(tmp, os.path.join(self.dir, "STATUS.md"))
+
+
+def ret_70chf(entry_px, exit_px, size_sol=None):
+    """Rendite eines Trades mit TRADE_SOL Einsatz, inkl. eigener Kursbewegung auf der Kurve."""
+    size_sol = size_sol or TRADE_SOL
+    vs = (CURVE_K * entry_px) ** 0.5; vt = CURVE_K / vs
+    tokens = vt - CURVE_K / (vs + size_sol * (1 - FEE_70))
+    # Kurve beim Ausstieg = beobachteter Stand plus unser eigener Kauf, der noch drin steckt
+    vs2 = (CURVE_K * exit_px) ** 0.5 + size_sol * (1 - FEE_70); vt2 = CURVE_K / vs2
+    sol_out = (vs2 - CURVE_K / (vt2 + tokens)) * (1 - FEE_70)
+    return sol_out / size_sol - 1
+
+
+def max_open(rows):
+    ev = sorted([(r["entry_ts"], 1) for r in rows] + [(r["exit_ts"], -1) for r in rows], key=lambda x: (x[0], x[1]))
+    cur = best = 0
+    for _, d in ev:
+        cur += d; best = max(best, cur)
+    return best
 
 
 async def run(state_dir, seed_file, hours, rpc_ws):
