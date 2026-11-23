@@ -41,7 +41,17 @@ MAX_HOLD_S = 3600
 STALE_S = 1800
 REFRESH_S = 6 * 3600
 LIVE_TOP = 100
-VARIANTS = ("naechster_block", "sofort")
+VARIANTS = ("naechster_block", "sofort", "halten", "filter_halten")
+COPY_EXIT = ("naechster_block", "sofort")   # verkaufen, wenn die Wallet verkauft
+# Eigener Ausstieg (Amens Idee: nicht sofort mitverkaufen, länger halten)
+STOP = 0.30            # Stop bei -30 %
+TRAIL_START = 0.30     # ab +30 % ...
+TRAIL = 0.25           # ... raus, wenn 25 % vom Hoch gefallen
+# Coin-Filter für filter_halten: frisch, Hype, mehrere Smart-Wallets
+F_MAX_AGE = 1800; F_MIN_BUYERS = 10; F_MIN_BUY_SOL = 3.0; F_BUY_SELL = 1.5
+F_MCAP = (30.0, 400.0); F_MIN_SMART = 2
+# Grösser setzen nur bei starkem Signal (Amen: "riskieren, aber nur wenn es Potenzial gibt")
+STRONG_SMART = 3; STRONG_BUYERS = 20; STRONG_CHF = 140.0
 TRADE_CHF = 70.0                      # Amens Einsatz pro Trade
 SOL_CHF = 57.0                        # ~70 $ je SOL x 0,81 CHF/$ (Stand 23.11.2026, grob)
 TRADE_SOL = TRADE_CHF / SOL_CHF       # ~1,2 SOL
@@ -49,7 +59,7 @@ CURVE_K = 30.0 * 1.073e9              # virtuelle SOL x virtuelle Token der pump
 FEE_70 = 0.0125 + 0.005               # Gebühr + Tip pro Seite; Slippage kommt aus der Kurve selbst
 
 FIELDS = ["variante", "mint", "wallet", "quelle", "signal_ts", "entry_ts", "entry_px", "exit_ts", "exit_px",
-          "grund", "brutto_pct", "netto_pct", "netto_sol"]
+          "grund", "brutto_pct", "netto_pct", "netto_sol", "filter", "einsatz_chf"]
 
 
 def utc(ts: float) -> str:
@@ -70,9 +80,13 @@ class SmartCopy:
         self.price: dict = {}                                # mint -> (ts, px)
         self.first_buyer: dict = {}                          # mint -> erste gesehene Käufer-Wallet (meist Dev)
         self.pending: list = []                              # Fills, die auf den nächsten Trade warten
+        self.hist: dict = {}                                 # mint -> deque (ts, wallet, buy, sol), letzte 60 s
+        self.first_seen: dict = {}
+        self.smart_buys: dict = {}                           # mint -> {wallet: ts}
         self.pnl = collections.defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])   # (w,m) -> in, out, tok, ts
         self.trades_seen = 0
         self.signals = 0
+        self._strong = False
 
     # ---------- Dateien ----------
     def _load(self, name, default):
@@ -106,6 +120,11 @@ class SmartCopy:
         px = mcap / 1e9
         self.price[mint] = (ts, px)
         self.first_buyer.setdefault(mint, wallet if is_buy else "")
+        self.first_seen.setdefault(mint, ts)
+        h = self.hist.setdefault(mint, collections.deque())
+        h.append((ts, wallet, is_buy, sol))
+        while h and h[0][0] < ts - 60:
+            h.popleft()
         p = self.pnl[(wallet, mint)]
         if is_buy:
             p[0] += sol; p[2] += tok
@@ -120,6 +139,7 @@ class SmartCopy:
             else:
                 still.append(f)
         self.pending = still
+        self._own_exits(ts, mint, px)
 
         if wallet not in self.smart:
             return
@@ -127,19 +147,24 @@ class SmartCopy:
         if is_buy:
             if self.first_buyer.get(mint) == wallet:
                 return                                   # erster Käufer = fast immer der Dev selbst
+            self.smart_buys.setdefault(mint, {})[wallet] = ts
+            ok, why = self._filter(ts, mint, px)
             for v in VARIANTS:
                 key = f"{v}|{mint}"
                 if key in self.open or any(f["key"] == key for f in self.pending):
                     continue
+                if v == "filter_halten" and not ok:
+                    continue
                 self.signals += 1
                 f = {"key": key, "variante": v, "mint": mint, "wallet": wallet, "quelle": src, "side": "buy",
-                     "signal_ts": ts, "due": ts + (LAG_S if v == "naechster_block" else 0)}
+                     "signal_ts": ts, "due": ts + (0 if v == "sofort" else LAG_S), "filter": why,
+                     "einsatz_chf": STRONG_CHF if (v == "filter_halten" and self._strong) else TRADE_CHF}
                 if v == "sofort":
                     self._fill(f, ts, px)
                 else:
                     self.pending.append(f)
         else:
-            for v in VARIANTS:
+            for v in COPY_EXIT:
                 key = f"{v}|{mint}"
                 pos = self.open.get(key)
                 if pos and pos["wallet"] == wallet and not pos.get("closing"):
@@ -151,11 +176,51 @@ class SmartCopy:
                     else:
                         self.pending.append(f)
 
+    def _filter(self, ts, mint, px):
+        """Lohnt sich der Coin? Frisch, Hype (viele Käufer, mehr Kauf als Verkauf), mehrere Smart-Wallets."""
+        h = self.hist.get(mint, ())
+        buyers = {w for t, w, b, _ in h if b}
+        buy = sum(x for _, _, b, x in h if b); sell = sum(x for _, _, b, x in h if not b)
+        smart_n = sum(1 for t in self.smart_buys.get(mint, {}).values() if t >= ts - 300)
+        age = ts - self.first_seen.get(mint, ts)
+        mcap = px * 1e9
+        why = f"Alter {age / 60:.0f} Min, {len(buyers)} Käufer/60s, Kauf {buy:.1f} / Verkauf {sell:.1f} SOL, {smart_n} Smart, MC {mcap:.0f} SOL"
+        self._strong = smart_n >= STRONG_SMART and len(buyers) >= STRONG_BUYERS
+        ok = (age <= F_MAX_AGE and len(buyers) >= F_MIN_BUYERS and buy >= F_MIN_BUY_SOL
+              and buy >= F_BUY_SELL * max(sell, 1e-9) and F_MCAP[0] <= mcap <= F_MCAP[1] and smart_n >= F_MIN_SMART)
+        return ok, why
+
+    def _own_exits(self, ts, mint, px):
+        for v in VARIANTS:
+            if v in COPY_EXIT:
+                continue
+            key = f"{v}|{mint}"
+            pos = self.open.get(key)
+            if not pos or pos.get("closing") or pos["entry_px"] <= 0:
+                continue
+            pos["peak"] = max(pos.get("peak", pos["entry_px"]), px)
+            r = px / pos["entry_px"] - 1
+            peak_r = pos["peak"] / pos["entry_px"] - 1
+            h = self.hist.get(mint, ())
+            buy = sum(x for _, _, b, x in h if b); sell = sum(x for _, _, b, x in h if not b)
+            grund = None
+            if r <= -STOP:
+                grund = "Stop -30 %"
+            elif peak_r >= TRAIL_START and px <= pos["peak"] * (1 - TRAIL):
+                grund = "Trailing 25 % vom Hoch"
+            elif ts - pos["entry_ts"] > 120 and r < 0 and sell > 2 * buy and sell > 1:
+                grund = "Hype vorbei (Verkäufe überwiegen)"
+            if grund:
+                pos["closing"] = True
+                self.pending.append({"key": key, "variante": v, "mint": mint, "side": "sell", "grund": grund,
+                                     "due": ts + LAG_S})
+
     def _fill(self, f, ts, px):
         if f["side"] == "buy":
             self.open[f["key"]] = {"variante": f["variante"], "mint": f["mint"], "wallet": f["wallet"],
                                    "quelle": f["quelle"], "signal_ts": f["signal_ts"], "entry_ts": ts,
-                                   "entry_px": px}
+                                   "entry_px": px, "filter": f.get("filter", ""),
+                                   "einsatz_chf": f.get("einsatz_chf", TRADE_CHF)}
         else:
             self._close(f["key"], ts, px, f["grund"])
 
@@ -170,7 +235,8 @@ class SmartCopy:
                            "entry_ts": utc(pos["entry_ts"]), "entry_px": f"{pos['entry_px']:.6e}",
                            "exit_ts": utc(ts), "exit_px": f"{px:.6e}", "grund": grund,
                            "brutto_pct": f"{gross * 100:.2f}", "netto_pct": f"{net * 100:.2f}",
-                           "netto_sol": f"{net * SIZE_SOL:.5f}"})
+                           "netto_sol": f"{net * SIZE_SOL:.5f}", "filter": pos.get("filter", ""),
+                           "einsatz_chf": f"{pos.get('einsatz_chf', TRADE_CHF):.0f}"})
 
     def tick(self, now):
         # wartende Fills ohne neuen Trade: zum letzten bekannten Preis ausführen
@@ -229,7 +295,15 @@ class SmartCopy:
                f"Start: {utc(self.started)} UTC. Stand: {utc(now)} UTC. "
                f"Smart-Wallets: {len(self.seed)} aus der Start-Liste + {len(self.live_smart)} live gelernt.", "",
                "**naechster_block** = realistisch (Fill im ersten Trade 0,4 s nach dem Signal). "
-               "**sofort** = schneller geht es nicht (Preis direkt nach dem Trade der Wallet).", ""]
+               "**sofort** = schneller geht es nicht (Preis direkt nach dem Trade der Wallet). "
+               "Beide verkaufen, sobald die Wallet verkauft.", "",
+               "**halten** = kauft mit wie naechster_block, verkauft aber NICHT mit der Wallet, sondern selbst: "
+               "Stop -30 %, ab +30 % raus bei 25 % unter dem Hoch, raus wenn der Hype vorbei ist (Verkäufe > 2x Käufe "
+               "in 60 s und im Minus), spätestens nach 60 Min.", "",
+               "**filter_halten** = wie halten, kauft aber nur, wenn der Coin passt: höchstens 30 Min alt, in den letzten "
+               "60 s mind. 10 Käufer und 3 SOL Kaufvolumen, 1,5x mehr Kauf als Verkauf, Market Cap 30–400 SOL, "
+               "und mind. 2 Smart-Wallets in 5 Min gekauft. Starkes Signal (mind. 3 Smart-Wallets und 20 Käufer in 60 s): "
+               "140 CHF statt 70 CHF Einsatz.", ""]
         for v in VARIANTS:
             out += [f"## {v}", "", "| Tag (UTC) | Bot lief | Trades | Treffer netto | Ø brutto | Ø netto | Summe netto |",
                     "|---|---|---|---|---|---|---|"]
@@ -254,9 +328,12 @@ class SmartCopy:
             rr = [r for r in rows if r["variante"] == v]
             if not rr:
                 out.append(f"| {v} | 0 | – | – | – | – |"); continue
-            rets = [ret_70chf(float(r["entry_px"]), float(r["exit_px"])) for r in rr]
-            out.append(f"| {v} | {len(rr)} | {sum(x > 0 for x in rets) / len(rets) * 100:.0f} % | {sum(rets) / len(rets) * 100:+.1f} % | "
-                       f"{sum(rets) * TRADE_CHF:+.2f} CHF | {max_open(rr)} (= {max_open(rr) * TRADE_CHF:.0f} CHF gebunden) |")
+            stakes = [float(r.get("einsatz_chf") or TRADE_CHF) for r in rr]
+            rets = [ret_70chf(float(r["entry_px"]), float(r["exit_px"]), st / SOL_CHF) for r, st in zip(rr, stakes)]
+            chf = sum(x * st for x, st in zip(rets, stakes))
+            big = sum(1 for st in stakes if st > TRADE_CHF)
+            out.append(f"| {v} | {len(rr)}{f' ({big} mit {STRONG_CHF:.0f} CHF)' if big else ''} | {sum(x > 0 for x in rets) / len(rets) * 100:.0f} % | "
+                       f"{sum(rets) / len(rets) * 100:+.1f} % | {chf:+.2f} CHF | {max_open(rr)} |")
         out.append("")
         opn = [p for p in self.open.values()]
         out.append(f"Offen: {len(opn)} Positionen. Trades gesehen in diesem Lauf: {self.trades_seen}, Signale: {self.signals}.")
@@ -330,6 +407,9 @@ async def run(state_dir, seed_file, hours, rpc_ws):
                             cut = sorted(t for t, _ in bot.price.values())[len(bot.price) // 2]
                             bot.price = {m: v for m, v in bot.price.items() if v[0] >= cut or any(p["mint"] == m for p in bot.open.values())}
                             bot.first_buyer = {m: w for m, w in bot.first_buyer.items() if m in bot.price}
+                            bot.first_seen = {m: t for m, t in bot.first_seen.items() if m in bot.price}
+                            bot.hist = {m: h for m, h in bot.hist.items() if m in bot.price}
+                            bot.smart_buys = {m: d for m, d in bot.smart_buys.items() if m in bot.price}
                     if now - last_status >= 60:
                         bot.save()
                         bot.write_status(now)
