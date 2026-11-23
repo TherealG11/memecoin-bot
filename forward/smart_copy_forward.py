@@ -41,8 +41,8 @@ MAX_HOLD_S = 3600
 STALE_S = 1800
 REFRESH_S = 6 * 3600
 LIVE_TOP = 100
-VARIANTS = ("naechster_block", "sofort", "halten", "filter_halten", "hype_frisch")
-ENTRY_ACTIVE = ("hype_frisch",)     # Smart-Copy-Varianten seit 23.11. 23:00 (CH) gestoppt: klar im Minus
+VARIANTS = ("naechster_block", "sofort", "halten", "filter_halten", "hype_frisch", "hype_echt")
+ENTRY_ACTIVE = ("hype_frisch", "hype_echt")     # Smart-Copy-Varianten seit 23.11. 23:00 (CH) gestoppt: klar im Minus
 # hype_frisch (Amens Strategie): frische Coins mit echtem Hype früh kaufen (4-7k $ MC) und den Boom abwarten
 H_MAX_AGE = 900                       # höchstens 15 Min alt
 H_MCAP = (57.0, 100.0)                # ~4'000-7'000 $ bei ~70 $/SOL
@@ -54,6 +54,13 @@ H_STOP = 0.35                         # Stop -35 % bis zum ersten Ziel
 H_TPS = ((2.0, 1 / 3), (4.0, 1 / 3))  # bei 2x und 4x je ein Drittel verkaufen
 H_TRAIL = 0.40                        # Rest: raus bei 40 % unter dem Hoch
 H_MAX_HOLD = 6 * 3600
+HYPE = ("hype_frisch", "hype_echt")
+# hype_echt (ab 23.11. 23:45 CH): wie hype_frisch, aber gegen Launch-Bundles: hype_frisch kaufte fast nur Coins
+# in der ersten Sekunde (15 Wallets kaufen gleichzeitig = Bundle des Devs) und verlor 34 % pro Trade.
+E_MIN_AGE = 90                        # frühestens 90 s nach dem Launch
+E_SKIP_FIRST_S = 5                    # Käufe der ersten 5 s zählen nicht (Bundles)
+E_MIN_SECONDS = 15                    # Käufe verteilt auf mind. 15 verschiedene Sekunden
+E_RECENT_BUYERS = 8                   # mind. 8 Käufer in den letzten 20 s (Hype läuft noch)
 COPY_EXIT = ("naechster_block", "sofort")   # verkaufen, wenn die Wallet verkauft
 # Eigener Ausstieg (Amens Idee: nicht sofort mitverkaufen, länger halten)
 STOP = 0.30            # Stop bei -30 %
@@ -158,8 +165,9 @@ class SmartCopy:
             self.dev_sold.add(mint)
         self._own_exits(ts, mint, px)
         self._hype_exits(ts, mint, px)
-        if mint not in self.hype_done:
-            self._hype_entry(ts, mint, px)
+        for v in HYPE:
+            if (mint if v == "hype_frisch" else f"{v}|{mint}") not in self.hype_done:
+                self._hype_entry(ts, mint, px, v)
 
         if wallet not in self.smart:
             return
@@ -173,7 +181,7 @@ class SmartCopy:
                 key = f"{v}|{mint}"
                 if key in self.open or any(f["key"] == key for f in self.pending):
                     continue
-                if v not in ENTRY_ACTIVE or v == "hype_frisch":
+                if v not in ENTRY_ACTIVE or v in HYPE:
                     continue
                 if v == "filter_halten" and not ok:
                     continue
@@ -212,16 +220,26 @@ class SmartCopy:
               and buy >= F_BUY_SELL * max(sell, 1e-9) and F_MCAP[0] <= mcap <= F_MCAP[1] and smart_n >= F_MIN_SMART)
         return ok, why
 
-    def _hype_entry(self, ts, mint, px):
+    def _hype_entry(self, ts, mint, px, v="hype_frisch"):
         """Echter Hype auf einem frischen Coin? Dann früh rein."""
-        age = ts - self.first_seen.get(mint, ts)
+        done_key = mint if v == "hype_frisch" else f"{v}|{mint}"
+        t0 = self.first_seen.get(mint, ts)
+        age = ts - t0
         if age > H_MAX_AGE:
-            self.hype_done.add(mint)
+            self.hype_done.add(done_key)
+            return
+        if v == "hype_echt" and age < E_MIN_AGE:
             return
         mcap = px * 1e9
         if not (H_MCAP[0] <= mcap <= (H_MCAP_EARLY if age <= 300 else H_MCAP[1])) or mint in self.dev_sold:
             return
         h = self.hist.get(mint, ())
+        if v == "hype_echt":
+            h = [e for e in h if e[0] > t0 + E_SKIP_FIRST_S]
+            secs = {int(e[0]) for e in h if e[2]}
+            recent = {e[1] for e in h if e[2] and e[0] >= ts - 20}
+            if len(secs) < E_MIN_SECONDS or len(recent) < E_RECENT_BUYERS:
+                return
         per = collections.defaultdict(float); nbuys = 0
         sell = 0.0
         for _, w, b, x in h:
@@ -234,16 +252,20 @@ class SmartCopy:
             return
         if max(per.values()) > H_MAX_TOP_SHARE * buy or nbuys / len(per) > H_MAX_BUYS_PER_BUYER:
             return
-        self.hype_done.add(mint)
+        self.hype_done.add(done_key)
         self.signals += 1
         why = (f"Alter {age / 60:.1f} Min, MC {mcap:.0f} SOL (~{mcap * SOL_CHF / 0.81 / 1000:.1f}k $), {len(per)} Käufer/60s, "
                f"Kauf {buy:.1f} / Verkauf {sell:.1f} SOL, grösster Käufer {max(per.values()) / buy * 100:.0f} %")
-        self.pending.append({"key": f"hype_frisch|{mint}", "variante": "hype_frisch", "mint": mint, "wallet": "",
+        self.pending.append({"key": f"{v}|{mint}", "variante": v, "mint": mint, "wallet": "",
                              "quelle": "hype", "side": "buy", "signal_ts": ts, "due": ts + LAG_S, "filter": why,
                              "einsatz_chf": TRADE_CHF})
 
     def _hype_exits(self, ts, mint, px):
-        key = f"hype_frisch|{mint}"
+        for v in HYPE:
+            self._hype_exit(ts, mint, px, v)
+
+    def _hype_exit(self, ts, mint, px, v):
+        key = f"{v}|{mint}"
         pos = self.open.get(key)
         if not pos or pos.get("closing") or pos["entry_px"] <= 0:
             return
@@ -264,12 +286,12 @@ class SmartCopy:
             grund, frac = sell
             if frac is None:
                 pos["closing"] = True
-            self.pending.append({"key": key, "variante": "hype_frisch", "mint": mint, "side": "sell",
+            self.pending.append({"key": key, "variante": v, "mint": mint, "side": "sell",
                                  "grund": grund, "due": ts + LAG_S, "frac": frac})
 
     def _own_exits(self, ts, mint, px):
         for v in VARIANTS:
-            if v in COPY_EXIT or v == "hype_frisch":
+            if v in COPY_EXIT or v in HYPE:
                 continue
             key = f"{v}|{mint}"
             pos = self.open.get(key)
@@ -342,11 +364,11 @@ class SmartCopy:
             lp = self.price.get(pos["mint"])
             last_ts = lp[0] if lp else pos["entry_ts"]
             last_px = lp[1] if lp else pos["entry_px"]
-            hold = H_MAX_HOLD if pos["variante"] == "hype_frisch" else MAX_HOLD_S
+            hold = H_MAX_HOLD if pos["variante"] in HYPE else MAX_HOLD_S
             if pos.get("realized"):
                 last_px = pos["realized"] + pos.get("rest", 1.0) * last_px
             if now - pos["entry_ts"] > hold:
-                self._close(key, now, last_px, "6 Std gehalten" if pos["variante"] == "hype_frisch" else "60 Min gehalten")
+                self._close(key, now, last_px, "6 Std gehalten" if pos["variante"] in HYPE else "60 Min gehalten")
             elif now - max(last_ts, pos["entry_ts"]) > STALE_S:
                 self._close(key, now, last_px, "keine Trades mehr")
         if now - self.last_refresh > REFRESH_S and now - self.started > REFRESH_S:
@@ -404,6 +426,9 @@ class SmartCopy:
                "Ausstieg: bei 2x und 4x je ein Drittel verkaufen, Rest raus bei 40 % unter dem Hoch oder zurück auf Einstieg; "
                "vorher Stop -35 %; Dev verkauft = alles raus; spätestens nach 6 Std. Wechselt der Coin auf PumpSwap, "
                "sieht der Bot keine Kurse mehr und schliesst nach 30 Min zum letzten Kurs.", "",
+               "**hype_echt** (seit 23.11. 23:45 CH): wie hype_frisch, aber gegen Launch-Bundles: frühestens 90 s nach "
+               "dem Launch, Käufe der ersten 5 s zählen nicht, Käufe verteilt auf mind. 15 verschiedene Sekunden, "
+               "und mind. 8 Käufer in den letzten 20 s.", "",
                "Die Smart-Copy-Varianten (die ersten vier) machen seit 23.11. 23:00 (CH) keine neuen Trades mehr, "
                "weil sie nach Tausenden Trades klar im Minus sind.", ""]
         for v in VARIANTS:
