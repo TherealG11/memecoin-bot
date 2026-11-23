@@ -284,8 +284,9 @@ class SmartCopy:
     def write_status(self, now):
         rows = []
         try:
-            rows = list(csv.DictReader(open(os.path.join(self.dir, "trades.csv"))))
-        except OSError:
+            rows = [r for r in csv.DictReader(open(os.path.join(self.dir, "trades.csv")))
+                    if r.get("variante") in VARIANTS and r.get("exit_ts") and r.get("netto_pct")]
+        except (OSError, csv.Error):
             pass
         days = sorted({r["exit_ts"][:10] for r in rows} | set(self.uptime))
         out = ["# Live-Paper-Test: Smart-Wallets kopieren", "",
