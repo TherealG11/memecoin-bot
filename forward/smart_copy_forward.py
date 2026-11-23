@@ -1,0 +1,320 @@
+"""Live-Paper-Test: Smart-Wallets kopieren (kein echtes Geld).
+
+Regel (so wie Amen es will):
+  * Eine Smart-Wallet kauft einen pump.fun-Coin -> wir kaufen sofort mit (0,1 SOL Paper).
+  * Dieselbe Wallet verkauft (auch nur einen Teil) -> wir verkaufen sofort alles.
+  * Notbremse: nach 60 Min ohne Verkauf der Wallet, oder wenn der Coin 30 Min keinen Trade mehr hat
+    (z. B. Wechsel auf PumpSwap), schliessen wir zum letzten bekannten Preis.
+
+Preise: echte Live-Trades aus den pump.fun-Programm-Logs (Solana-RPC). Unser Fill ist der Kurvenpreis
+nach dem ersten Trade, der mindestens LAG Sekunden nach dem Signal kommt (realistisch: nächster Block).
+Zum Vergleich läuft parallel die Variante "sofort" (Kurvenpreis direkt nach dem Trade der Wallet,
+schneller geht es nicht).
+
+Kosten pro Seite: pump.fun-Gebühr + Tip/Priority Fee + Slippage (siehe FEE_SIDE). Brutto und netto werden
+beide gespeichert.
+
+Smart-Wallets: Start-Liste forward/smart_wallets.json (an beiden Testtagen im Plus). Zusätzlich lernt der
+Bot live mit: Alle 6 Stunden kommen die Wallets dazu, die in den letzten 24 Stunden am meisten verdient
+haben (>= 5 Coins, >= 50 % im Plus) – so wie GMGN & Co. ihre Listen bauen.
+
+Aufruf: python3 -m forward.smart_copy_forward --state-dir <ordner> [--hours 168]
+Der Lauf lässt sich jederzeit neu starten, offene Positionen und Ergebnisse liegen im state-dir.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import collections
+import csv
+import datetime as dt
+import json
+import os
+import time
+
+from bot.data.feed import PUMP_PROGRAM, decode_trade_log
+
+SIZE_SOL = 0.1
+FEE_SIDE = 0.0125 + 0.005 + 0.005     # pump.fun-Gebühr 1,25 % + Tip/Priority ~0,5 % + Slippage ~0,5 %
+LAG_S = 0.4                           # etwa ein Block
+MAX_HOLD_S = 3600
+STALE_S = 1800
+REFRESH_S = 6 * 3600
+LIVE_TOP = 100
+VARIANTS = ("naechster_block", "sofort")
+
+FIELDS = ["variante", "mint", "wallet", "quelle", "signal_ts", "entry_ts", "entry_px", "exit_ts", "exit_px",
+          "grund", "brutto_pct", "netto_pct", "netto_sol"]
+
+
+def utc(ts: float) -> str:
+    return dt.datetime.fromtimestamp(ts, dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+class SmartCopy:
+    def __init__(self, state_dir: str, seed_file: str):
+        self.dir = state_dir
+        os.makedirs(state_dir, exist_ok=True)
+        self.seed = {w["wallet"] for w in json.load(open(seed_file))}
+        st = self._load("state.json", {})
+        self.live_smart: set = set(st.get("live_smart", []))
+        self.open: dict = st.get("open", {})                 # key variante|mint -> position
+        self.uptime: dict = st.get("uptime", {})             # Tag -> Sekunden gelaufen
+        self.last_refresh = st.get("last_refresh", 0.0)
+        self.started = st.get("started", time.time())
+        self.price: dict = {}                                # mint -> (ts, px)
+        self.first_buyer: dict = {}                          # mint -> erste gesehene Käufer-Wallet (meist Dev)
+        self.pending: list = []                              # Fills, die auf den nächsten Trade warten
+        self.pnl = collections.defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])   # (w,m) -> in, out, tok, ts
+        self.trades_seen = 0
+        self.signals = 0
+
+    # ---------- Dateien ----------
+    def _load(self, name, default):
+        try:
+            return json.load(open(os.path.join(self.dir, name)))
+        except (OSError, ValueError):
+            return default
+
+    def save(self):
+        tmp = os.path.join(self.dir, "state.json.tmp")
+        json.dump({"live_smart": sorted(self.live_smart), "open": self.open, "uptime": self.uptime,
+                   "last_refresh": self.last_refresh, "started": self.started}, open(tmp, "w"))
+        os.replace(tmp, os.path.join(self.dir, "state.json"))
+
+    def _write_trade(self, row):
+        path = os.path.join(self.dir, "trades.csv")
+        new = not os.path.exists(path)
+        with open(path, "a", newline="") as f:
+            w = csv.DictWriter(f, FIELDS)
+            if new:
+                w.writeheader()
+            w.writerow(row)
+
+    @property
+    def smart(self):
+        return self.seed | self.live_smart
+
+    # ---------- Handel ----------
+    def on_trade(self, ts, mint, wallet, is_buy, sol, tok, mcap):
+        self.trades_seen += 1
+        px = mcap / 1e9
+        self.price[mint] = (ts, px)
+        self.first_buyer.setdefault(mint, wallet if is_buy else "")
+        p = self.pnl[(wallet, mint)]
+        if is_buy:
+            p[0] += sol; p[2] += tok
+        else:
+            p[1] += sol; p[2] -= tok
+        p[3] = ts
+        # Fills, die auf diesen Zeitpunkt gewartet haben
+        still = []
+        for f in self.pending:
+            if f["mint"] == mint and ts >= f["due"]:
+                self._fill(f, ts, px)
+            else:
+                still.append(f)
+        self.pending = still
+
+        if wallet not in self.smart:
+            return
+        src = "start" if wallet in self.seed else "live"
+        if is_buy:
+            if self.first_buyer.get(mint) == wallet:
+                return                                   # erster Käufer = fast immer der Dev selbst
+            for v in VARIANTS:
+                key = f"{v}|{mint}"
+                if key in self.open or any(f["key"] == key for f in self.pending):
+                    continue
+                self.signals += 1
+                f = {"key": key, "variante": v, "mint": mint, "wallet": wallet, "quelle": src, "side": "buy",
+                     "signal_ts": ts, "due": ts + (LAG_S if v == "naechster_block" else 0)}
+                if v == "sofort":
+                    self._fill(f, ts, px)
+                else:
+                    self.pending.append(f)
+        else:
+            for v in VARIANTS:
+                key = f"{v}|{mint}"
+                pos = self.open.get(key)
+                if pos and pos["wallet"] == wallet and not pos.get("closing"):
+                    pos["closing"] = True
+                    f = {"key": key, "variante": v, "mint": mint, "side": "sell", "grund": "Wallet verkauft",
+                         "due": ts + (LAG_S if v == "naechster_block" else 0)}
+                    if v == "sofort":
+                        self._fill(f, ts, px)
+                    else:
+                        self.pending.append(f)
+
+    def _fill(self, f, ts, px):
+        if f["side"] == "buy":
+            self.open[f["key"]] = {"variante": f["variante"], "mint": f["mint"], "wallet": f["wallet"],
+                                   "quelle": f["quelle"], "signal_ts": f["signal_ts"], "entry_ts": ts,
+                                   "entry_px": px}
+        else:
+            self._close(f["key"], ts, px, f["grund"])
+
+    def _close(self, key, ts, px, grund):
+        pos = self.open.pop(key, None)
+        if not pos or pos["entry_px"] <= 0:
+            return
+        gross = px / pos["entry_px"] - 1
+        net = (1 + gross) * (1 - FEE_SIDE) ** 2 - 1
+        self._write_trade({"variante": pos["variante"], "mint": pos["mint"], "wallet": pos["wallet"],
+                           "quelle": pos["quelle"], "signal_ts": utc(pos["signal_ts"]),
+                           "entry_ts": utc(pos["entry_ts"]), "entry_px": f"{pos['entry_px']:.6e}",
+                           "exit_ts": utc(ts), "exit_px": f"{px:.6e}", "grund": grund,
+                           "brutto_pct": f"{gross * 100:.2f}", "netto_pct": f"{net * 100:.2f}",
+                           "netto_sol": f"{net * SIZE_SOL:.5f}"})
+
+    def tick(self, now):
+        # wartende Fills ohne neuen Trade: zum letzten bekannten Preis ausführen
+        still = []
+        for f in self.pending:
+            if now >= f["due"] + 2:
+                lp = self.price.get(f["mint"])
+                if lp:
+                    self._fill(f, now, lp[1])
+            else:
+                still.append(f)
+        self.pending = still
+        for key, pos in list(self.open.items()):
+            lp = self.price.get(pos["mint"])
+            last_ts = lp[0] if lp else pos["entry_ts"]
+            last_px = lp[1] if lp else pos["entry_px"]
+            if now - pos["entry_ts"] > MAX_HOLD_S:
+                self._close(key, now, last_px, "60 Min gehalten")
+            elif now - max(last_ts, pos["entry_ts"]) > STALE_S:
+                self._close(key, now, last_px, "keine Trades mehr")
+        if now - self.last_refresh > REFRESH_S and now - self.started > REFRESH_S:
+            self.refresh(now)
+
+    def refresh(self, now):
+        """Live-Smart-Money: beste Wallets der letzten 24 h (wie die Tracker)."""
+        per = collections.defaultdict(list)
+        for (w, m), (si, so, tk, ts) in list(self.pnl.items()):
+            if ts < now - 86400:
+                del self.pnl[(w, m)]
+                continue
+            if si <= 0 or self.first_buyer.get(m) == w:
+                continue
+            val = so + max(tk, 0) * self.price.get(m, (0, 0))[1] - si
+            per[w].append(val)
+        rows = []
+        for w, vals in per.items():
+            if 5 <= len(vals) <= 1000 and sum(v > 0 for v in vals) / len(vals) >= 0.5 and sum(vals) > 0:
+                rows.append((sum(vals), w))
+        rows.sort(reverse=True)
+        self.live_smart = {w for _, w in rows[:LIVE_TOP]}
+        self.last_refresh = now
+        print(f"[smart] Live-Liste neu: {len(self.live_smart)} Wallets (aus {len(per)} aktiven)", flush=True)
+
+    # ---------- Status ----------
+    def write_status(self, now):
+        rows = []
+        try:
+            rows = list(csv.DictReader(open(os.path.join(self.dir, "trades.csv"))))
+        except OSError:
+            pass
+        days = sorted({r["exit_ts"][:10] for r in rows} | set(self.uptime))
+        out = ["# Live-Paper-Test: Smart-Wallets kopieren", "",
+               "Kein echtes Geld. Regel: Smart-Wallet kauft -> wir kaufen sofort, sie verkauft -> wir verkaufen sofort. "
+               f"Einsatz {SIZE_SOL} SOL pro Trade, Kosten {FEE_SIDE * 100:.2f} % pro Seite "
+               "(pump.fun-Gebühr, Tip/Priority, Slippage).", "",
+               f"Start: {utc(self.started)} UTC. Stand: {utc(now)} UTC. "
+               f"Smart-Wallets: {len(self.seed)} aus der Start-Liste + {len(self.live_smart)} live gelernt.", "",
+               "**naechster_block** = realistisch (Fill im ersten Trade 0,4 s nach dem Signal). "
+               "**sofort** = schneller geht es nicht (Preis direkt nach dem Trade der Wallet).", ""]
+        for v in VARIANTS:
+            out += [f"## {v}", "", "| Tag (UTC) | Bot lief | Trades | Treffer netto | Ø brutto | Ø netto | Summe netto |",
+                    "|---|---|---|---|---|---|---|"]
+            allr = [r for r in rows if r["variante"] == v]
+            for d in days + ["Gesamt"]:
+                rr = allr if d == "Gesamt" else [r for r in allr if r["exit_ts"].startswith(d)]
+                up = sum(self.uptime.values()) if d == "Gesamt" else self.uptime.get(d, 0)
+                if rr:
+                    g = [float(r["brutto_pct"]) for r in rr]
+                    n = [float(r["netto_pct"]) for r in rr]
+                    s = sum(float(r["netto_sol"]) for r in rr)
+                    out.append(f"| {d} | {up / 3600:.1f} h | {len(rr)} | {sum(x > 0 for x in n) / len(n) * 100:.0f} % | "
+                               f"{sum(g) / len(g):+.1f} % | {sum(n) / len(n):+.1f} % | {s:+.3f} SOL |")
+                else:
+                    out.append(f"| {d} | {up / 3600:.1f} h | 0 | – | – | – | – |")
+            out.append("")
+        opn = [p for p in self.open.values()]
+        out.append(f"Offen: {len(opn)} Positionen. Trades gesehen in diesem Lauf: {self.trades_seen}, Signale: {self.signals}.")
+        tmp = os.path.join(self.dir, "STATUS.md.tmp")
+        open(tmp, "w").write("\n".join(out) + "\n")
+        os.replace(tmp, os.path.join(self.dir, "STATUS.md"))
+
+
+async def run(state_dir, seed_file, hours, rpc_ws):
+    import websockets
+    bot = SmartCopy(state_dir, seed_file)
+    end = time.time() + hours * 3600
+    sub = {"jsonrpc": "2.0", "id": 1, "method": "logsSubscribe",
+           "params": [{"mentions": [PUMP_PROGRAM]}, {"commitment": "processed"}]}
+    recent: dict = {}
+    last_tick = last_status = last_up = time.time()
+    print(f"[start] {len(bot.smart)} Smart-Wallets, {len(bot.open)} offene Positionen aus dem letzten Lauf", flush=True)
+    while time.time() < end:
+        try:
+            async with websockets.connect(rpc_ws, ping_interval=20, max_size=2 ** 24) as ws:
+                await ws.send(json.dumps(sub))
+                print(f"[feed] verbunden {utc(time.time())}", flush=True)
+                last_up = time.time()
+                while time.time() < end:
+                    try:
+                        raw = await asyncio.wait_for(ws.recv(), timeout=1.0)
+                    except asyncio.TimeoutError:
+                        raw = None
+                    now = time.time()
+                    if raw:
+                        val = json.loads(raw).get("params", {}).get("result", {}).get("value", {})
+                        if val and not val.get("err"):
+                            for line in val.get("logs", []):
+                                ev = decode_trade_log(line, now)
+                                if not ev:
+                                    continue
+                                k = (ev.kind, ev.mint, ev.trader, round(ev.sol_amount, 9), round(ev.token_amount, 6))
+                                if now - recent.get(k, 0) < 3:
+                                    continue
+                                recent[k] = now
+                                bot.on_trade(now, ev.mint, ev.trader, ev.kind == "buy", ev.sol_amount,
+                                             ev.token_amount, ev.mcap_sol)
+                    if now - last_tick >= 1:
+                        bot.tick(now)
+                        day = utc(now)[:10]
+                        bot.uptime[day] = bot.uptime.get(day, 0) + (now - last_up)
+                        last_up = now
+                        last_tick = now
+                        if len(recent) > 200000:
+                            recent = {k: t for k, t in recent.items() if t > now - 10}
+                        if len(bot.price) > 300000:
+                            cut = sorted(t for t, _ in bot.price.values())[len(bot.price) // 2]
+                            bot.price = {m: v for m, v in bot.price.items() if v[0] >= cut or any(p["mint"] == m for p in bot.open.values())}
+                            bot.first_buyer = {m: w for m, w in bot.first_buyer.items() if m in bot.price}
+                    if now - last_status >= 60:
+                        bot.save()
+                        bot.write_status(now)
+                        print(f"[status] {utc(now)} Trades {bot.trades_seen}, Signale {bot.signals}, offen {len(bot.open)}", flush=True)
+                        last_status = now
+        except (OSError, ValueError, websockets.WebSocketException) as e:
+            print(f"[feed] getrennt ({e}), neuer Versuch in 5 s", flush=True)
+            await asyncio.sleep(5)
+    bot.save()
+    bot.write_status(time.time())
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--state-dir", required=True)
+    ap.add_argument("--seed", default=os.path.join(os.path.dirname(__file__), "smart_wallets.json"))
+    ap.add_argument("--hours", type=float, default=168)
+    ap.add_argument("--rpc-ws", default=os.environ.get("SOLANA_WS_URL", "wss://api.mainnet-beta.solana.com"))
+    a = ap.parse_args()
+    asyncio.run(run(a.state_dir, a.seed, a.hours, a.rpc_ws))
+
+
+if __name__ == "__main__":
+    main()

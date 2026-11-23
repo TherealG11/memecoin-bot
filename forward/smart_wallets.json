@@ -1,0 +1,752 @@
+[
+ {
+  "wallet": "H2nsBdjFjqvDYv4dE2kqoc2naLmT9VWoW1Vd7PJmBqjp",
+  "pnl_sol_2tage": 425.65,
+  "coins": 11
+ },
+ {
+  "wallet": "7ThMFKUFGepEZvYRByZJ7J4TGqnXoPv3EgLu6BQNxBnY",
+  "pnl_sol_2tage": 389.2,
+  "coins": 11
+ },
+ {
+  "wallet": "6hFo8UYXErFxfcGWUMzrgq4WueRArfFMULHb6a4uvfg1",
+  "pnl_sol_2tage": 350.59,
+  "coins": 11
+ },
+ {
+  "wallet": "7zvP2xFFmEv2V4ep5GzyaeoT7mhLtUFEXnxWgmyjNtYf",
+  "pnl_sol_2tage": 331.26,
+  "coins": 11
+ },
+ {
+  "wallet": "4qi7ncHwMY3VjrCmsNnSvVhbvKzSwtcVBtCRQJUn8gNC",
+  "pnl_sol_2tage": 315.91,
+  "coins": 11
+ },
+ {
+  "wallet": "3nZ2BgeV4K3P4eM2o2NxNzrGVfMroPdYQAhatejC75QS",
+  "pnl_sol_2tage": 243.98,
+  "coins": 11
+ },
+ {
+  "wallet": "91Wu2yN6gzmhJfPxLXUqWUPJZXc5pRjU6MQPZwfMfDPC",
+  "pnl_sol_2tage": 226.16,
+  "coins": 10
+ },
+ {
+  "wallet": "DL6mnB95KXPX9jiaA3H5y1sV6EP6DoNgfP9eEZFcLfMt",
+  "pnl_sol_2tage": 208.54,
+  "coins": 10
+ },
+ {
+  "wallet": "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d",
+  "pnl_sol_2tage": 206.68,
+  "coins": 336
+ },
+ {
+  "wallet": "dKMjeGJ4Mk9S3hxdfTThvZ7exks2xMwWqSM5NvN2CTK",
+  "pnl_sol_2tage": 192.46,
+  "coins": 96
+ },
+ {
+  "wallet": "ARu4n5mFdZogZAravu7CcizaojWnS6oqka37gdLT5SZn",
+  "pnl_sol_2tage": 190.2,
+  "coins": 521
+ },
+ {
+  "wallet": "BUkpShoEWRiPckdFs3kzYGjBPfUhL6G39ufo84QeogPP",
+  "pnl_sol_2tage": 189.14,
+  "coins": 468
+ },
+ {
+  "wallet": "5Ly2UTefJTM958wY9hbpZySsy4gv524ujW5hSDB2JvH9",
+  "pnl_sol_2tage": 175.52,
+  "coins": 10
+ },
+ {
+  "wallet": "G2oZrd1kAUrWE1E4YPZoMi9euBeGgvtKVj5CHSdwazx",
+  "pnl_sol_2tage": 175.45,
+  "coins": 57
+ },
+ {
+  "wallet": "EMKY7r6UekmmR1hREwCaPy835tCDGXGCw8fqibybgqzc",
+  "pnl_sol_2tage": 152.89,
+  "coins": 807
+ },
+ {
+  "wallet": "STorreSu8X6yPLmiEScNHSGDinqV7j84hWjmvH9SPwk",
+  "pnl_sol_2tage": 152.5,
+  "coins": 398
+ },
+ {
+  "wallet": "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E",
+  "pnl_sol_2tage": 140.01,
+  "coins": 510
+ },
+ {
+  "wallet": "nnnLxEzVBJNaC7ZFCDeQTjFv4gCVGq1sS9Q6u6oPSUA",
+  "pnl_sol_2tage": 137.77,
+  "coins": 717
+ },
+ {
+  "wallet": "77USDsx1LJp44KzVTyDNWMx8LMEJSaFYviV2itbtXSHA",
+  "pnl_sol_2tage": 136.21,
+  "coins": 11
+ },
+ {
+  "wallet": "9pQQc1xyqwPzYdHztDHEYkgNucYWSQsZTrzNRzdCrRdN",
+  "pnl_sol_2tage": 120.48,
+  "coins": 648
+ },
+ {
+  "wallet": "6L3fPsEZz3LXY1EQ9MkThnMJHzkf7YSHwazu1UyG4TfS",
+  "pnl_sol_2tage": 112.16,
+  "coins": 10
+ },
+ {
+  "wallet": "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq",
+  "pnl_sol_2tage": 110.81,
+  "coins": 265
+ },
+ {
+  "wallet": "E2x1ewwXUwxABtFcssgxQLY6PrcRQuhLJRWPCR3WyeJb",
+  "pnl_sol_2tage": 110.15,
+  "coins": 608
+ },
+ {
+  "wallet": "3qvuM3U5UZPVagL1spxmgVgUvzT3h49gyJZyagxRtqKr",
+  "pnl_sol_2tage": 97.25,
+  "coins": 924
+ },
+ {
+  "wallet": "haqq6qnVBCZt97amh9VUFZRFCkD6NJxoYifacCuqqqq",
+  "pnl_sol_2tage": 87.48,
+  "coins": 830
+ },
+ {
+  "wallet": "7PedQZmcjFdgTxA2L94JhY9r6swfRrysCxpnPeJ1SwR7",
+  "pnl_sol_2tage": 86.89,
+  "coins": 182
+ },
+ {
+  "wallet": "HLU8QbLdvHDSWiQtyc8SGsTTdSdwZ3UKt8cEkG2wv4qk",
+  "pnl_sol_2tage": 83.19,
+  "coins": 302
+ },
+ {
+  "wallet": "8PgC4ngpx6zUG3KFQAQHqSeePDFA7kGyEaA2yMoZ4HUk",
+  "pnl_sol_2tage": 82.77,
+  "coins": 450
+ },
+ {
+  "wallet": "GKd5EMzRhbprZXZfsbJczo4SrfF99XZWQA82bazaQr14",
+  "pnl_sol_2tage": 69.72,
+  "coins": 383
+ },
+ {
+  "wallet": "5tztZwcg3z3Cdri7AA63tFR2XNBt9UwBtY6CCmMW68vz",
+  "pnl_sol_2tage": 66.35,
+  "coins": 494
+ },
+ {
+  "wallet": "5ZtzVYRuF7sEhot31S68xHRCKDMkDdFtTp1iujTRjowV",
+  "pnl_sol_2tage": 61.07,
+  "coins": 407
+ },
+ {
+  "wallet": "3aSQPKFKsjPYK175yPqzGVkriaB3zW5Ah1UCntp339pU",
+  "pnl_sol_2tage": 60.06,
+  "coins": 99
+ },
+ {
+  "wallet": "H9kuqGKNYgPFYCA17uUTkaqXGum7MK8y1GwbS7cxsjDg",
+  "pnl_sol_2tage": 59.79,
+  "coins": 407
+ },
+ {
+  "wallet": "DF7eRXHnvRQ9QeVCrdfS56a7RpBD6se6mgPvzApHPNr9",
+  "pnl_sol_2tage": 56.8,
+  "coins": 530
+ },
+ {
+  "wallet": "GveDodNSMrnkbsSedx7nVewUmHw6fUcstq5rrgWb3h1s",
+  "pnl_sol_2tage": 55.9,
+  "coins": 242
+ },
+ {
+  "wallet": "6Z91Dgiz9E44bMW11rQuMBjt1NwwPoQGXFNZieGfVtAb",
+  "pnl_sol_2tage": 55.42,
+  "coins": 177
+ },
+ {
+  "wallet": "13bEQbWhZsrTmiY9Gg6jbasoyXNq1LxCoysraVcrKK6",
+  "pnl_sol_2tage": 54.75,
+  "coins": 489
+ },
+ {
+  "wallet": "J6YEG5cmN3jbDy2BhMmvE59h9Ar8t84A9uYa5R5icKix",
+  "pnl_sol_2tage": 54.12,
+  "coins": 366
+ },
+ {
+  "wallet": "Grozoe2Lk9yu7kWPcCMuWEbrnuBYseBExkYAuHPRJUdJ",
+  "pnl_sol_2tage": 53.87,
+  "coins": 309
+ },
+ {
+  "wallet": "77wS9zZHJ57AXR2QvkX8Fu8iqUPBbYvUnJ2irb36QyTG",
+  "pnl_sol_2tage": 46.16,
+  "coins": 299
+ },
+ {
+  "wallet": "EprLoV21A4BfU1KgP7AY6ELNmgLXRSpK1uCnhYWECZBQ",
+  "pnl_sol_2tage": 41.66,
+  "coins": 173
+ },
+ {
+  "wallet": "4A1AVd1mZmRWTGMsznTsMDWgjr8MUGBW68EnPK7dRfdR",
+  "pnl_sol_2tage": 40.41,
+  "coins": 178
+ },
+ {
+  "wallet": "4oN18efpHpmaStKe759haW5EBqNYiga9qYF8vPkXNT2z",
+  "pnl_sol_2tage": 36.18,
+  "coins": 153
+ },
+ {
+  "wallet": "2Dd3TRSdNwVzPQHR7tKSxq3ABg9QiQsF1EL4Zqi5aegn",
+  "pnl_sol_2tage": 33.12,
+  "coins": 359
+ },
+ {
+  "wallet": "EJX629cpqnoa7jNRUBsFeevfPLxFWoa4KWWfsX7teLHr",
+  "pnl_sol_2tage": 32.42,
+  "coins": 187
+ },
+ {
+  "wallet": "Go9BEhJGCpbXFzky6SWcofqQyuiKrtE1m9Knx1aiZCc8",
+  "pnl_sol_2tage": 28.39,
+  "coins": 35
+ },
+ {
+  "wallet": "8aVtKg9GwjSreHE4ZzDmEmSxtPaE7LbJZYBtVKgxyo4k",
+  "pnl_sol_2tage": 28.09,
+  "coins": 59
+ },
+ {
+  "wallet": "FfW5e8gKJfgaZPog6DiJoW6Kif6Fb23CokWprRhHVjV1",
+  "pnl_sol_2tage": 27.59,
+  "coins": 103
+ },
+ {
+  "wallet": "CaAEN3Mbmd6i3h79FiMHfFYHeqrNZbKgaMZAYUgNrmGJ",
+  "pnl_sol_2tage": 27.17,
+  "coins": 150
+ },
+ {
+  "wallet": "Bpv3GFKY93Q5c5b2q6X2zCKayRYi3aKpqZteWonxnixD",
+  "pnl_sol_2tage": 26.69,
+  "coins": 168
+ },
+ {
+  "wallet": "4GCtzCQb6XDWQ7XHhhxjQjHhJz7NeKFL3YcsAsHgFtJq",
+  "pnl_sol_2tage": 26.05,
+  "coins": 68
+ },
+ {
+  "wallet": "6EGJV7xvNh8cNpCi7kfpNmjyNRb3NDBdm7JcJHvu1tW8",
+  "pnl_sol_2tage": 25.02,
+  "coins": 181
+ },
+ {
+  "wallet": "retAumPGyn3U2jjpgRtMLkJR6YnYugSWQiMo9sdBard",
+  "pnl_sol_2tage": 23.71,
+  "coins": 55
+ },
+ {
+  "wallet": "9XPMCaxtvywvKQjtaPtK1prruGPiH4CdMRjUVpkB2dM8",
+  "pnl_sol_2tage": 23.48,
+  "coins": 19
+ },
+ {
+  "wallet": "HNwEoMmVS3rSNWLT4omZ4D7VqNpD9TaDy2yN3MTpEm9H",
+  "pnl_sol_2tage": 21.06,
+  "coins": 35
+ },
+ {
+  "wallet": "Dxm74DtsrTmgdQXMrffzrRdaRhxpbWVhLcFVgwBbeTLN",
+  "pnl_sol_2tage": 21.02,
+  "coins": 239
+ },
+ {
+  "wallet": "FQWpoApboysJZqC7AhopQHMwaGVtMtnGHGdPwpBC9yBp",
+  "pnl_sol_2tage": 19.57,
+  "coins": 105
+ },
+ {
+  "wallet": "G7kU6H4Y6hczJrbXEikgNLHA8YJxDM1vhw2AfhZjEWHp",
+  "pnl_sol_2tage": 19.05,
+  "coins": 46
+ },
+ {
+  "wallet": "bVXSGLb26tcECrQzc4QGgFSMJthMe4TTb4MfVrnY28R",
+  "pnl_sol_2tage": 18.87,
+  "coins": 20
+ },
+ {
+  "wallet": "6enRhKAnmv1Npe4LfDa2FB7rffVkzL1oaPXLdNc9jL3u",
+  "pnl_sol_2tage": 18.79,
+  "coins": 170
+ },
+ {
+  "wallet": "5DyGkPySpi869VSgYnZCGDpP3kxivbizD2hhbioCr52S",
+  "pnl_sol_2tage": 18.71,
+  "coins": 77
+ },
+ {
+  "wallet": "DADDY96nGXz3unXJhBzWRFgmB5kwGkEi6e7VEodneZoy",
+  "pnl_sol_2tage": 18.56,
+  "coins": 18
+ },
+ {
+  "wallet": "7whuGgGShi5MDXa5y5VdMJVTbiSr2w3bWTMpvGdjnyVB",
+  "pnl_sol_2tage": 18.34,
+  "coins": 35
+ },
+ {
+  "wallet": "GRiQVZPbsikDFa5gkurYtCP91TDYkY6qF4vsFh4LohPj",
+  "pnl_sol_2tage": 18.17,
+  "coins": 142
+ },
+ {
+  "wallet": "8yYMhuYo1LzgCmeeg3vRkhRtJ8xFC7v7S4ufABtQXjS3",
+  "pnl_sol_2tage": 18.0,
+  "coins": 197
+ },
+ {
+  "wallet": "D4zstmB4o7c7TPbukGg2eP3BYooWppeX85eXZhso1NbN",
+  "pnl_sol_2tage": 17.55,
+  "coins": 31
+ },
+ {
+  "wallet": "2dj7S4JYMwPYjTCVJDUZnymT6iqZ1ASgc1vpHSJsJxpT",
+  "pnl_sol_2tage": 16.1,
+  "coins": 46
+ },
+ {
+  "wallet": "AnHnjfGJZ9Gt25QEDhx1yedN3hQaw52H52wTWMg9oZTp",
+  "pnl_sol_2tage": 16.07,
+  "coins": 87
+ },
+ {
+  "wallet": "7QBQLNXfCHNhuCsvzBWH3kMMh6NAiKyZSfb1NYjfVXNi",
+  "pnl_sol_2tage": 15.92,
+  "coins": 18
+ },
+ {
+  "wallet": "SQHK48QT8SY1vYN44iXji7wQ6CJek8AjfX6mBp47TZq",
+  "pnl_sol_2tage": 15.82,
+  "coins": 74
+ },
+ {
+  "wallet": "BBYmAj5wNU9VCL6pqzeE1xzWmp5y2ANxWsEGbM83gZCF",
+  "pnl_sol_2tage": 15.79,
+  "coins": 18
+ },
+ {
+  "wallet": "5Ah8Lg6VZwNxVS4Sr8mYxk25V8PL8JTs79GQXfP2Kh8Y",
+  "pnl_sol_2tage": 15.69,
+  "coins": 29
+ },
+ {
+  "wallet": "6gRWkuSvGbVJbkBs7pVDqQU8nK6dcSsskKmUuEtqvJ7m",
+  "pnl_sol_2tage": 15.28,
+  "coins": 29
+ },
+ {
+  "wallet": "E8jLeB1YCX33xjtvg426dxm2ERxiwoVBUawZCovnzKkX",
+  "pnl_sol_2tage": 14.32,
+  "coins": 51
+ },
+ {
+  "wallet": "G67wdkxeWWtNKYCA1wtQB1h1bEeRjN4Hd7V7ykd9mSmU",
+  "pnl_sol_2tage": 14.22,
+  "coins": 13
+ },
+ {
+  "wallet": "4Yy3xBZnJfhkmFAcV6hgdjWgkkc9oCoWEtcUiXNq5AeY",
+  "pnl_sol_2tage": 14.2,
+  "coins": 85
+ },
+ {
+  "wallet": "FZU56d9iPqohXM5XBrYYBZLi2UoUnZT4V5Qf2631tEzb",
+  "pnl_sol_2tage": 14.15,
+  "coins": 65
+ },
+ {
+  "wallet": "GydP1i2nX57f8LY4De9JFd1rtdfdNfh3k5b2c9KkwCWU",
+  "pnl_sol_2tage": 14.11,
+  "coins": 66
+ },
+ {
+  "wallet": "4URud8wUAj3oaho6GwKkcpysHTLx7xy1Ux4z4BbBGFJZ",
+  "pnl_sol_2tage": 14.11,
+  "coins": 26
+ },
+ {
+  "wallet": "4iPkDj7pmt1XC8DAsH1LzsWzfyXWs16doAND4PReFtZg",
+  "pnl_sol_2tage": 13.94,
+  "coins": 259
+ },
+ {
+  "wallet": "FvHwFeRcGUU14qsi2a5Zbu1b5MMWQvgjJ8CwXpsndZkW",
+  "pnl_sol_2tage": 13.78,
+  "coins": 28
+ },
+ {
+  "wallet": "BD22y8ANmvjx3CUwyh2KvCyvpLD3Mvz1oatxGKCZMwAt",
+  "pnl_sol_2tage": 13.69,
+  "coins": 18
+ },
+ {
+  "wallet": "G6x5HsD7sXAaJ4hgCA1uFSttPgojikjnsSGUYXKSwMkm",
+  "pnl_sol_2tage": 13.5,
+  "coins": 21
+ },
+ {
+  "wallet": "2D8RhdA5brEVNBdiLGa9q4SPQN3NWbWafU5RLQJguwx9",
+  "pnl_sol_2tage": 13.46,
+  "coins": 41
+ },
+ {
+  "wallet": "TuRkPe8DxkegArs8sCh7fN6wdDz1n5R2d6zCtKMSrEq",
+  "pnl_sol_2tage": 13.37,
+  "coins": 33
+ },
+ {
+  "wallet": "EkXxonwVB27DoBqSEnYYjNPmF83trANHNZkq6ffkRA62",
+  "pnl_sol_2tage": 13.37,
+  "coins": 29
+ },
+ {
+  "wallet": "2fqTBPyXstDZ37dQGivcDRZRSuCRjc2NzbbcnQGnkdpW",
+  "pnl_sol_2tage": 13.19,
+  "coins": 177
+ },
+ {
+  "wallet": "2CzXSZe8577hmjo1Xi1WQBtSBJc93fD4U2dt7jnJ313Y",
+  "pnl_sol_2tage": 12.9,
+  "coins": 40
+ },
+ {
+  "wallet": "HZv4n7pbjJjZJkXzmhS6sS2N2Z4msEeEAy2P3Mr4yJ5V",
+  "pnl_sol_2tage": 12.41,
+  "coins": 45
+ },
+ {
+  "wallet": "CXmpSPogAJ1QcLWU57TwS6RtBVEk3U37wVS53AutyR18",
+  "pnl_sol_2tage": 12.32,
+  "coins": 17
+ },
+ {
+  "wallet": "CYRcfEvnconGwiweeE7pNuT9L3g6dJLALd1iMyuwEUoD",
+  "pnl_sol_2tage": 12.17,
+  "coins": 28
+ },
+ {
+  "wallet": "8TPkrBcRayR3EJzaxXb87XGmJs9k1U8tdc7wX3GJgw1z",
+  "pnl_sol_2tage": 11.59,
+  "coins": 30
+ },
+ {
+  "wallet": "BaAyxedGtC5qKRpKbhnP5d2Eh4ymCAXN5FNTq56713VG",
+  "pnl_sol_2tage": 11.46,
+  "coins": 156
+ },
+ {
+  "wallet": "3PpgE1PkUoftrPkZ5TcYzqaVHJs27baJsd4WathmNkuP",
+  "pnl_sol_2tage": 10.87,
+  "coins": 29
+ },
+ {
+  "wallet": "45qFxiYuCWQNPqh6btmbnrbAvgbDhpfFiD5rPwA6dBxC",
+  "pnl_sol_2tage": 10.65,
+  "coins": 16
+ },
+ {
+  "wallet": "C4ff3LWPWy5WfeWmD1DAK1JzERwic6ZquHjY185X21ox",
+  "pnl_sol_2tage": 10.5,
+  "coins": 35
+ },
+ {
+  "wallet": "EorGEbt18851FJJTMCC9zhBaDHweftzyvH9SjaFFUsG6",
+  "pnl_sol_2tage": 10.12,
+  "coins": 23
+ },
+ {
+  "wallet": "EWdAgcTdywcj5JxK4PEB4wN9zW2vtJDDrZcjbCUo3QaL",
+  "pnl_sol_2tage": 10.01,
+  "coins": 33
+ },
+ {
+  "wallet": "2EsRiaPazhbDCEsx8pztTfRPSkVG4TU8UpmGSYrWAnHJ",
+  "pnl_sol_2tage": 9.88,
+  "coins": 17
+ },
+ {
+  "wallet": "7eYVJnGAEWQySSTJZU8TfSSG3epVdiw8Q22r3eqARcZu",
+  "pnl_sol_2tage": 9.56,
+  "coins": 70
+ },
+ {
+  "wallet": "EZbw9MrMwGKE3PCYDos7Y7cQsaqoRAby9i18MjGjzxMk",
+  "pnl_sol_2tage": 9.4,
+  "coins": 229
+ },
+ {
+  "wallet": "AT6FsbUy1jNR2AHE35WCVh3nSdDtYADtdhA2KitQXmL5",
+  "pnl_sol_2tage": 9.15,
+  "coins": 13
+ },
+ {
+  "wallet": "G9sQPg9Eimkwe72w1xH1tPUc9RFNuK6Ufw5AyWy6j7ob",
+  "pnl_sol_2tage": 9.05,
+  "coins": 49
+ },
+ {
+  "wallet": "BXwUzgDRPXABnWfEpMsS6BAe1tMZ6bah6kwhN6JNtdos",
+  "pnl_sol_2tage": 8.92,
+  "coins": 13
+ },
+ {
+  "wallet": "2NUMEzNh4mFjZpzMwBqyyzoQLimbPZvpo3ksrJLM2rk3",
+  "pnl_sol_2tage": 8.77,
+  "coins": 138
+ },
+ {
+  "wallet": "q2jJy82z7ogMeeq1ZNv2VDiCG7awi8U3tmppfaWG5T3",
+  "pnl_sol_2tage": 8.62,
+  "coins": 245
+ },
+ {
+  "wallet": "DVaB3GfMjGMYRSLXnuWMTNYFQ4jMsdxr2KjZkxgD3EJH",
+  "pnl_sol_2tage": 8.61,
+  "coins": 192
+ },
+ {
+  "wallet": "71eD3bS22DoN9amrWVyLXcGmwSt7NuuDAMBstJdPqBQf",
+  "pnl_sol_2tage": 8.57,
+  "coins": 17
+ },
+ {
+  "wallet": "66hAs81sJjwpxMGmWgN6EbrEFtH8h733PHTsh5r1MPtN",
+  "pnl_sol_2tage": 8.57,
+  "coins": 71
+ },
+ {
+  "wallet": "8xeZXEPcDDYTLWySHXVKLf3iBiZZTsrvjXk5yMnRQQmG",
+  "pnl_sol_2tage": 8.38,
+  "coins": 101
+ },
+ {
+  "wallet": "9xsVm9hRy7EvgNp3NkzSpSAVJSqfg31p2iahqHRFnyr7",
+  "pnl_sol_2tage": 8.37,
+  "coins": 16
+ },
+ {
+  "wallet": "5bNHRarkFMmcEWvHbpKGqNupk2EpJSbevHBTLrySujsn",
+  "pnl_sol_2tage": 8.32,
+  "coins": 22
+ },
+ {
+  "wallet": "6ydRqYRaPa6WsyLRkJAvLJntocrpLXAzTABqKMuhSxZr",
+  "pnl_sol_2tage": 8.01,
+  "coins": 22
+ },
+ {
+  "wallet": "3axMAeeJtHNpAh9xGZokySCNSo5Ax7ogsQhPZDLLivMH",
+  "pnl_sol_2tage": 7.73,
+  "coins": 64
+ },
+ {
+  "wallet": "8CZjFG1EV3FduGV918QWUh7fevUoZSTffVY8bK6M3wbu",
+  "pnl_sol_2tage": 7.72,
+  "coins": 13
+ },
+ {
+  "wallet": "ERwFALCBpbgvxcd3Veq2hWtVvKqDK7LKwfBxyGCNBgX9",
+  "pnl_sol_2tage": 7.69,
+  "coins": 107
+ },
+ {
+  "wallet": "79xz9xG6wKULeVcTohzocbXNV21dKUt6DtMtJQ7EF6HQ",
+  "pnl_sol_2tage": 7.65,
+  "coins": 15
+ },
+ {
+  "wallet": "H6V5ZjDfjKQPEeXUK1vm11R3kh6NzmEf4vYSjvsR5MsJ",
+  "pnl_sol_2tage": 7.58,
+  "coins": 90
+ },
+ {
+  "wallet": "Eqm4pdRd3kLSfie5mNHrVQgdaz3zLGVXmCT1qWsaaaJB",
+  "pnl_sol_2tage": 7.57,
+  "coins": 13
+ },
+ {
+  "wallet": "Bq8mZek4gC86zAP65d83aBixwpd7ZDFHqJUi4aJDXEvP",
+  "pnl_sol_2tage": 7.55,
+  "coins": 80
+ },
+ {
+  "wallet": "PDY8vXgJ8RLWNgmcM31Y4EU1iL6XYSZ5cAyMdrTttF6",
+  "pnl_sol_2tage": 7.53,
+  "coins": 86
+ },
+ {
+  "wallet": "DydLvkt4fsgqtdBUtQrQqwjaDgdsv3F8a6kVYa2VQ4gv",
+  "pnl_sol_2tage": 7.4,
+  "coins": 16
+ },
+ {
+  "wallet": "s8JpJYAYgocSpKG2fyGEMrxvx9oKVvW3XyUKPukjJJF",
+  "pnl_sol_2tage": 7.39,
+  "coins": 22
+ },
+ {
+  "wallet": "3vKC1m1CgNL3AU27NTYZ93zfpPeFV9JSAV9k9oMuD4HW",
+  "pnl_sol_2tage": 7.22,
+  "coins": 202
+ },
+ {
+  "wallet": "DVCAZxEEx8SHKzxULCeEXt8uUELNsZVdfao5WjhrWqeE",
+  "pnl_sol_2tage": 7.15,
+  "coins": 17
+ },
+ {
+  "wallet": "D1QuMgpvKjaaEMbyFRpSwzLgec8CgqEeNiMsMQ3zSDb3",
+  "pnl_sol_2tage": 6.98,
+  "coins": 20
+ },
+ {
+  "wallet": "5g7MJT9RHt59oi5XVoW5Ks7iFyvhnFowV38xaZxjnDQp",
+  "pnl_sol_2tage": 6.97,
+  "coins": 898
+ },
+ {
+  "wallet": "FSz6mptAxKrjDjaJYQiGiCGGwsxL4WgWjsh9sGhw4BZX",
+  "pnl_sol_2tage": 6.96,
+  "coins": 39
+ },
+ {
+  "wallet": "BV66b15pZ8vUJV86MVopcDW5uY26mnvnkFnQ8XyUpiHv",
+  "pnl_sol_2tage": 6.92,
+  "coins": 291
+ },
+ {
+  "wallet": "4H3Z6KPsP54eeRF2EmaM4TBqDLLdh558uoziqDivkw8F",
+  "pnl_sol_2tage": 6.86,
+  "coins": 37
+ },
+ {
+  "wallet": "6ejT3iUNdR6aCyAKS76Y6NKHaupLZNeYtae9XeQaJNm8",
+  "pnl_sol_2tage": 6.85,
+  "coins": 22
+ },
+ {
+  "wallet": "4EZyPzhEPpz7N2Vv9wftqyTn2eXsWgwDov3kbQ8Hf3VQ",
+  "pnl_sol_2tage": 6.83,
+  "coins": 186
+ },
+ {
+  "wallet": "Cup7zixzKoJkt9U2P61p4Jhao54y5ekT3NTf8qU4guYj",
+  "pnl_sol_2tage": 6.82,
+  "coins": 420
+ },
+ {
+  "wallet": "CiueJwuBw1cZVz4YzY4TpPtyaEQJEpmYZmxkLAuXurDC",
+  "pnl_sol_2tage": 6.72,
+  "coins": 39
+ },
+ {
+  "wallet": "HHJaweKns2RAgdyNfWM9X2bxn3zGVo7qQCeoseWnHSqS",
+  "pnl_sol_2tage": 6.65,
+  "coins": 27
+ },
+ {
+  "wallet": "un9fMLmvj7W4icCqY5iGAu7qQXWpp1enGHNjtd6gfNN",
+  "pnl_sol_2tage": 6.64,
+  "coins": 90
+ },
+ {
+  "wallet": "4N3cWstarP9qVnDj6UD74Vc8jLDFJ6UBzAgZHNYRznxq",
+  "pnl_sol_2tage": 6.58,
+  "coins": 14
+ },
+ {
+  "wallet": "88UqCRfa4yQyRCmTvw8UbFsALnn32ducJF9csEbUwqPD",
+  "pnl_sol_2tage": 6.57,
+  "coins": 10
+ },
+ {
+  "wallet": "GpFgPBsbCJ2g9ZQXBK86py6ap6jATMeV9LdUoi2PAUYD",
+  "pnl_sol_2tage": 6.43,
+  "coins": 113
+ },
+ {
+  "wallet": "EaaCfVxVboPx1wht6Xvqcmq6LVhDW5ouyCBMiu2tafBG",
+  "pnl_sol_2tage": 6.25,
+  "coins": 30
+ },
+ {
+  "wallet": "9uzdVVMN3VW5dNqK39SrjFP3HcXCZVw4y9xx9RGMdkKw",
+  "pnl_sol_2tage": 6.23,
+  "coins": 31
+ },
+ {
+  "wallet": "Gc5dvK7VxFxdtNwhmg5NR3RUQRR9FiBxWzcck9LVyK7u",
+  "pnl_sol_2tage": 6.18,
+  "coins": 14
+ },
+ {
+  "wallet": "FvysZGzSHGQnfrcsangfq3m7v1a9DsntKmoHqPo7ZgDF",
+  "pnl_sol_2tage": 6.17,
+  "coins": 15
+ },
+ {
+  "wallet": "A75rmp59VumYWPp3MPdBtVpiBFomkFZqjZyjUppNWgaz",
+  "pnl_sol_2tage": 6.14,
+  "coins": 176
+ },
+ {
+  "wallet": "EpMze7XdLF7cPZa5jo6692R1XS9zUrWiy3Cd2vzHsnPY",
+  "pnl_sol_2tage": 6.11,
+  "coins": 19
+ },
+ {
+  "wallet": "Fot4MNpHfQMDyPShDDEzb4sidCxAWDQoxPUTah5c6orj",
+  "pnl_sol_2tage": 5.96,
+  "coins": 181
+ },
+ {
+  "wallet": "FkniKnrg2oWY96JuKC1C75awbJ7CfLx1Y6jC5qsi2KuX",
+  "pnl_sol_2tage": 5.85,
+  "coins": 687
+ },
+ {
+  "wallet": "CRjYEJowq4YaPUSkJsJResF6Hu5ko4GiB4PX9jmX7CrE",
+  "pnl_sol_2tage": 5.83,
+  "coins": 26
+ },
+ {
+  "wallet": "6pJph9v6nRTAnCocVimDs9vq6xsL7Y678i6pxL4mDbKE",
+  "pnl_sol_2tage": 5.8,
+  "coins": 309
+ },
+ {
+  "wallet": "sagiiWi9RADqXxHtEwTjFxQNA7CeFyDtgu9iWj3zAPH",
+  "pnl_sol_2tage": 5.78,
+  "coins": 94
+ }
+]
