@@ -41,8 +41,8 @@ MAX_HOLD_S = 3600
 STALE_S = 1800
 REFRESH_S = 6 * 3600
 LIVE_TOP = 100
-VARIANTS = ("naechster_block", "sofort", "halten", "filter_halten", "hype_frisch", "hype_echt")
-ENTRY_ACTIVE = ("hype_frisch", "hype_echt")     # Smart-Copy-Varianten seit 23.11. 23:00 (CH) gestoppt: klar im Minus
+VARIANTS = ("naechster_block", "sofort", "halten", "filter_halten", "hype_frisch", "hype_echt", "ausgesucht")
+ENTRY_ACTIVE = ("hype_frisch", "hype_echt", "ausgesucht")     # Smart-Copy-Varianten seit 23.11. 23:00 (CH) gestoppt: klar im Minus
 # hype_frisch (Amens Strategie): frische Coins mit echtem Hype früh kaufen (4-7k $ MC) und den Boom abwarten
 H_MAX_AGE = 900                       # höchstens 15 Min alt
 H_MCAP = (57.0, 100.0)                # ~4'000-7'000 $ bei ~70 $/SOL
@@ -54,7 +54,14 @@ H_STOP = 0.35                         # Stop -35 % bis zum ersten Ziel
 H_TPS = ((2.0, 1 / 3), (4.0, 1 / 3))  # bei 2x und 4x je ein Drittel verkaufen
 H_TRAIL = 0.40                        # Rest: raus bei 40 % unter dem Hoch
 H_MAX_HOLD = 6 * 3600
-HYPE = ("hype_frisch", "hype_echt")
+HYPE = ("hype_frisch", "hype_echt", "ausgesucht")
+# ausgesucht (ab 24.11. CH): jeder Kandidat von hype_frisch wird einzeln geprüft (Steckbrief in pruefberichte.csv),
+# gekauft wird nur, wenn alles passt, und höchstens 5 Coins pro Tag.
+A_MAX_BUNDLE = 0          # keine fremden Wallets, die in den ersten 2 s gekauft haben
+A_MAX_SELLERS = 2         # bisher höchstens 2 Verkäufer
+A_MAX_DEV_PCT = 5.0       # Dev hält höchstens 5 %
+A_MAX_TOP10 = 45.0        # Top 10 Holder höchstens 45 %
+A_PER_DAY = 5
 # hype_echt (ab 23.11. 23:45 CH): wie hype_frisch, aber gegen Launch-Bundles: hype_frisch kaufte fast nur Coins
 # in der ersten Sekunde (15 Wallets kaufen gleichzeitig = Bundle des Devs) und verlor 34 % pro Trade.
 E_MIN_AGE = 90                        # frühestens 90 s nach dem Launch
@@ -107,6 +114,9 @@ class SmartCopy:
         self.signals = 0
         self.dev_sold: set = set()
         self.hype_done: set = set(st.get("hype_done", []))
+        self.coin: dict = {}                                 # junge Coins: Holder, Käufer, Verkäufer seit Launch
+        self.names: dict = {}
+        self.picked_day: dict = st.get("picked_day", {})
         self._strong = False
 
     # ---------- Dateien ----------
@@ -120,7 +130,8 @@ class SmartCopy:
         tmp = os.path.join(self.dir, "state.json.tmp")
         json.dump({"live_smart": sorted(self.live_smart), "open": self.open, "uptime": self.uptime,
                    "last_refresh": self.last_refresh, "started": self.started,
-                   "hype_done": sorted(self.hype_done)[-50000:]}, open(tmp, "w"))
+                   "hype_done": sorted(self.hype_done)[-50000:],
+                   "picked_day": self.picked_day}, open(tmp, "w"))
         os.replace(tmp, os.path.join(self.dir, "state.json"))
 
     def _write_trade(self, row):
@@ -143,6 +154,18 @@ class SmartCopy:
         self.price[mint] = (ts, px)
         self.first_buyer.setdefault(mint, wallet if is_buy else "")
         self.first_seen.setdefault(mint, ts)
+        c = self.coin.get(mint)
+        if c is None and ts - self.first_seen[mint] < 5:
+            c = self.coin[mint] = {"t0": self.first_seen[mint], "dev": wallet if is_buy else "", "bal": collections.defaultdict(float),
+                                   "first_buy": {}, "sellers": set()}
+        if c is not None and ts - c["t0"] < 1200:
+            c["bal"][wallet] += tok if is_buy else -tok
+            if is_buy:
+                c["first_buy"].setdefault(wallet, ts)
+            else:
+                c["sellers"].add(wallet)
+        elif c is not None:
+            del self.coin[mint]
         h = self.hist.setdefault(mint, collections.deque())
         h.append((ts, wallet, is_buy, sol))
         while h and h[0][0] < ts - 60:
@@ -252,6 +275,10 @@ class SmartCopy:
             return
         if max(per.values()) > H_MAX_TOP_SHARE * buy or nbuys / len(per) > H_MAX_BUYS_PER_BUYER:
             return
+        if v == "ausgesucht":
+            self.hype_done.add(done_key)
+            if not self._pruefen(ts, mint, mcap, len(per), buy, sell):
+                return
         self.hype_done.add(done_key)
         self.signals += 1
         why = (f"Alter {age / 60:.1f} Min, MC {mcap:.0f} SOL (~{mcap * SOL_CHF / 0.81 / 1000:.1f}k $), {len(per)} Käufer/60s, "
@@ -259,6 +286,44 @@ class SmartCopy:
         self.pending.append({"key": f"{v}|{mint}", "variante": v, "mint": mint, "wallet": "",
                              "quelle": "hype", "side": "buy", "signal_ts": ts, "due": ts + LAG_S, "filter": why,
                              "einsatz_chf": TRADE_CHF})
+
+    def _pruefen(self, ts, mint, mcap, buyers60, buy60, sell60):
+        """Coin einzeln anschauen: Steckbrief schreiben, dann entscheiden."""
+        c = self.coin.get(mint)
+        day = utc(ts)[:10]
+        sb = {"zeit": utc(ts), "mint": mint, "name": self.names.get(mint, ("", ""))[0],
+              "symbol": self.names.get(mint, ("", ""))[1], "alter_s": round(ts - self.first_seen.get(mint, ts)),
+              "mc_dollar": round(mcap * SOL_CHF / 0.81), "kaeufer_60s": buyers60, "kauf_sol_60s": round(buy60, 1),
+              "verkauf_sol_60s": round(sell60, 1)}
+        gruende = []
+        if c is None:
+            gruende.append("Launch nicht gesehen")
+        else:
+            holders = {w: v for w, v in c["bal"].items() if v > 1}
+            top = sorted(holders.values(), reverse=True)
+            bundle = [w for w, t in c["first_buy"].items() if t - c["t0"] <= 2 and w != c["dev"]]
+            sb.update({"dev_haelt_pct": round(holders.get(c["dev"], 0) / 1e7, 1), "bundle_wallets": len(bundle),
+                       "top10_pct": round(sum(top[:10]) / 1e7, 1), "holder": len(holders),
+                       "verkaeufer": len(c["sellers"]), "kaeufer_total": len(c["first_buy"])})
+            if len(bundle) > A_MAX_BUNDLE: gruende.append(f"{len(bundle)} Bundle-Wallets")
+            if len(c["sellers"]) > A_MAX_SELLERS: gruende.append(f"schon {len(c['sellers'])} Verkäufer")
+            if sb["dev_haelt_pct"] > A_MAX_DEV_PCT: gruende.append(f"Dev hält {sb['dev_haelt_pct']} %")
+            if sb["top10_pct"] > A_MAX_TOP10: gruende.append(f"Top 10 halten {sb['top10_pct']} %")
+        if not gruende and self.picked_day.get(day, 0) >= A_PER_DAY:
+            gruende.append("schon 5 Coins heute")
+        sb["entscheid"] = "GEKAUFT" if not gruende else "abgelehnt: " + ", ".join(gruende)
+        path = os.path.join(self.dir, "pruefberichte.csv")
+        cols = ["zeit", "mint", "name", "symbol", "alter_s", "mc_dollar", "kaeufer_60s", "kauf_sol_60s", "verkauf_sol_60s",
+                "dev_haelt_pct", "bundle_wallets", "top10_pct", "holder", "verkaeufer", "kaeufer_total", "entscheid"]
+        new = not os.path.exists(path)
+        with open(path, "a", newline="") as f:
+            w = csv.DictWriter(f, cols, extrasaction="ignore")
+            if new: w.writeheader()
+            w.writerow(sb)
+        if gruende:
+            return False
+        self.picked_day[day] = self.picked_day.get(day, 0) + 1
+        return True
 
     def _hype_exits(self, ts, mint, px):
         for v in HYPE:
@@ -429,6 +494,9 @@ class SmartCopy:
                "**hype_echt** (seit 23.11. 23:45 CH): wie hype_frisch, aber gegen Launch-Bundles: frühestens 90 s nach "
                "dem Launch, Käufe der ersten 5 s zählen nicht, Käufe verteilt auf mind. 15 verschiedene Sekunden, "
                "und mind. 8 Käufer in den letzten 20 s.", "",
+               "**ausgesucht** (seit 24.11. CH): jeder Kandidat von hype_frisch wird einzeln angeschaut und bekommt einen "
+               "Steckbrief in pruefberichte.csv (Dev-Anteil, Bundle-Wallets, Top-10-Holder, Verkäufer, Holder). Gekauft wird nur, "
+               "wenn keine Bundle-Wallets, höchstens 2 Verkäufer, Dev höchstens 5 %, Top 10 höchstens 45 %, und höchstens 5 Coins pro Tag.", "",
                "Die Smart-Copy-Varianten (die ersten vier) machen seit 23.11. 23:00 (CH) keine neuen Trades mehr, "
                "weil sie nach Tausenden Trades klar im Minus sind.", ""]
         for v in VARIANTS:
@@ -467,6 +535,20 @@ class SmartCopy:
         tmp = os.path.join(self.dir, "STATUS.md.tmp")
         open(tmp, "w").write("\n".join(out) + "\n")
         os.replace(tmp, os.path.join(self.dir, "STATUS.md"))
+
+
+def decode_create_log(line):
+    """pump.fun CreateEvent: Name, Symbol, Mint."""
+    import base64, struct
+    from bot.data.feed import b58encode
+    try:
+        d = base64.b64decode(line[len("Program data: "):]); o = 8; out = []
+        for _ in range(3):
+            n = struct.unpack_from("<I", d, o)[0]; o += 4
+            out.append(d[o:o + n].decode("utf-8", "replace")); o += n
+        return b58encode(d[o:o + 32]), out[0][:40], out[1][:15]
+    except Exception:
+        return None
 
 
 def ret_70chf(entry_px, exit_px, size_sol=None):
@@ -513,6 +595,13 @@ async def run(state_dir, seed_file, hours, rpc_ws):
                         val = json.loads(raw).get("params", {}).get("result", {}).get("value", {})
                         if val and not val.get("err"):
                             for line in val.get("logs", []):
+                                if line.startswith("Program data: G3KpTd7rY3Y"):
+                                    nm = decode_create_log(line)
+                                    if nm:
+                                        bot.names[nm[0]] = nm[1:]
+                                        if len(bot.names) > 200000:
+                                            bot.names = dict(list(bot.names.items())[-100000:])
+                                    continue
                                 ev = decode_trade_log(line, now)
                                 if not ev:
                                     continue
