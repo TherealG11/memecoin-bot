@@ -63,7 +63,11 @@ A_MAX_DEV_PCT = 5.0       # Dev hält höchstens 5 %
 A_MAX_TOP10 = 45.0        # Top 10 Holder höchstens 45 %
 A_LINK_WALLETS = 3        # 3+ Top-Holder mit derselben Geldquelle = eine Person mit Bots
 A_LINK_PCT = 8.0          # oder 2+ verknüpfte Wallets, die zusammen mind. 8 % halten
-A_PER_DAY = 50                       # Amen 24.11.: heute ~50 Coins, damit es vielfältiger ist
+A_PER_DAY = 50
+# Teilverkauf bei Unsicherheit (Amen 24.11.): 25 % raus, wenn ein Warnzeichen kommt, höchstens 2-mal, mind. 60 s Abstand
+W_FRAC = 0.25; W_MAX = 2; W_COOLDOWN = 60
+W_SELL_RATIO = 1.5        # in 30 s 1,5x mehr verkauft als gekauft
+W_DROP = 0.20             # 20 % unter dem Hoch                       # Amen 24.11.: heute ~50 Coins, damit es vielfältiger ist
 # hype_echt (ab 23.11. 23:45 CH): wie hype_frisch, aber gegen Launch-Bundles: hype_frisch kaufte fast nur Coins
 # in der ersten Sekunde (15 Wallets kaufen gleichzeitig = Bundle des Devs) und verlor 34 % pro Trade.
 E_MIN_AGE = 90                        # frühestens 90 s nach dem Launch
@@ -193,7 +197,7 @@ class SmartCopy:
         if not is_buy and wallet and wallet == self.first_buyer.get(mint):
             self.dev_sold.add(mint)
         self._own_exits(ts, mint, px)
-        self._hype_exits(ts, mint, px)
+        self._hype_exits(ts, mint, px, wallet, is_buy, tok)
         for v in HYPE:
             if (mint if v == "hype_frisch" else f"{v}|{mint}") not in self.hype_done:
                 self._hype_entry(ts, mint, px, v)
@@ -337,6 +341,7 @@ class SmartCopy:
         # Sekunden (Solana-RPC), läuft im Hintergrund; gekauft wird erst danach, zum dann aktuellen Kurs.
         holders = {w: v for w, v in c["bal"].items() if v > 1}
         top = sorted(holders.items(), key=lambda x: -x[1])[:10]
+        sb["_top"] = dict(top); sb["_buyers"] = buyers60
         self.checks[mint] = (self.pool.submit(linked_wallets, top), sb, ts)
         return False
 
@@ -382,11 +387,41 @@ class SmartCopy:
             self.pending.append({"key": f"ausgesucht|{mint}", "variante": "ausgesucht", "mint": mint, "wallet": "",
                                  "quelle": "hype", "side": "buy", "signal_ts": ts, "due": now + LAG_S,
                                  "filter": f"{sb.get('name', '')} | MC {sb['mc_dollar']} $ | Top10 {sb.get('top10_pct')} % | {sb['verknuepft']}",
-                                 "einsatz_chf": TRADE_CHF})
+                                 "einsatz_chf": TRADE_CHF, "top_holders": sb.get("_top", {}),
+                                 "buyers_entry": sb.get("_buyers", 0)})
 
-    def _hype_exits(self, ts, mint, px):
+    def _hype_exits(self, ts, mint, px, wallet="", is_buy=True, tok=0.0):
         for v in HYPE:
+            if v == "ausgesucht":
+                self._warn_sell(ts, mint, px, wallet, is_buy, tok)
             self._hype_exit(ts, mint, px, v)
+
+    def _warn_sell(self, ts, mint, px, wallet, is_buy, tok):
+        """Bei Unsicherheit schon vor dem Stop einen Teil (25 %) verkaufen. Der Bot entscheidet anhand von Warnzeichen."""
+        key = f"ausgesucht|{mint}"
+        pos = self.open.get(key)
+        if not pos or pos.get("closing") or pos["entry_px"] <= 0 or pos.get("warn_n", 0) >= W_MAX:
+            return
+        if ts - pos.get("warn_ts", 0) < W_COOLDOWN or ts - pos["entry_ts"] < 10:
+            return
+        h = [e for e in self.hist.get(mint, ()) if e[0] >= ts - 30]
+        buy = sum(e[3] for e in h if e[2]); sell = sum(e[3] for e in h if not e[2])
+        buyers60 = len({e[1] for e in self.hist.get(mint, ()) if e[2]})
+        peak = max(pos.get("peak", pos["entry_px"]), px)
+        top = pos.get("top_holders", {})
+        warn = None
+        if not is_buy and wallet in top and tok >= 0.5 * top[wallet]:
+            warn = "grosser Holder verkauft"
+        elif sell >= 1.0 and sell > W_SELL_RATIO * buy:
+            warn = "Verkäufe überwiegen (30 s)"
+        elif px <= peak * (1 - W_DROP) and px > pos["entry_px"] * (1 - H_STOP):
+            warn = f"{W_DROP * 100:.0f} % unter dem Hoch"
+        elif pos.get("buyers_entry") and buyers60 < 0.5 * pos["buyers_entry"] and ts - pos["entry_ts"] > 60:
+            warn = "Käufer werden weniger"
+        if warn:
+            pos["warn_n"] = pos.get("warn_n", 0) + 1; pos["warn_ts"] = ts
+            self.pending.append({"key": key, "variante": "ausgesucht", "mint": mint, "side": "sell",
+                                 "grund": f"Warnung: {warn} (25 % verkauft)", "due": ts + LAG_S, "frac": W_FRAC})
 
     def _hype_exit(self, ts, mint, px, v):
         key = f"{v}|{mint}"
@@ -444,6 +479,9 @@ class SmartCopy:
                                    "quelle": f["quelle"], "signal_ts": f["signal_ts"], "entry_ts": ts,
                                    "entry_px": px, "filter": f.get("filter", ""),
                                    "einsatz_chf": f.get("einsatz_chf", TRADE_CHF)}
+            for k in ("top_holders", "buyers_entry"):
+                if k in f:
+                    self.open[f["key"]][k] = f[k]
         else:
             pos = self.open.get(f["key"])
             if pos and f.get("frac"):
@@ -560,7 +598,9 @@ class SmartCopy:
                "(Meme-Check: Name bekannt, mind. 3 Buchstaben; trend_treffer = wie viele Launches der letzten 2 Std dasselbe Wort "
                "im Namen haben). Zum Schluss werden die Top-10-Holder auf verknüpfte Wallets geprüft (wer hat sie mit SOL "
                "aufgeladen?): 3 oder mehr Wallets mit derselben Geldquelle, oder 2 mit zusammen mind. 8 %, gelten als eine Person "
-               "mit Bots = kein Kauf. Höchstens 50 Coins pro Tag.", "",
+               "mit Bots = kein Kauf. Höchstens 50 Coins pro Tag. Bei Unsicherheit verkauft ausgesucht schon vor dem Stop 25 % "
+               "(höchstens 2-mal, mind. 60 s Abstand): wenn ein Top-10-Holder die Hälfte verkauft, in 30 s 1,5x mehr verkauft als "
+               "gekauft wird, der Kurs 20 % unter dem Hoch liegt, oder nur noch halb so viele Käufer wie beim Einstieg da sind.", "",
                "Die Smart-Copy-Varianten (die ersten vier) machen seit 23.11. 23:00 (CH) keine neuen Trades mehr, "
                "weil sie nach Tausenden Trades klar im Minus sind.", ""]
         for v in VARIANTS:
