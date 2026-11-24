@@ -292,6 +292,10 @@ class SmartCopy:
         """Coin einzeln anschauen: Steckbrief schreiben, dann entscheiden."""
         c = self.coin.get(mint)
         day = utc(ts)[:10]
+        if mint not in self.names:
+            nm = fetch_name(mint)
+            if nm:
+                self.names[mint] = nm
         sb = {"zeit": utc(ts), "mint": mint, "name": self.names.get(mint, ("", ""))[0],
               "symbol": self.names.get(mint, ("", ""))[1], "alter_s": round(ts - self.first_seen.get(mint, ts)),
               "mc_dollar": round(mcap * SOL_CHF / 0.81), "kaeufer_60s": buyers60, "kauf_sol_60s": round(buy60, 1),
@@ -546,6 +550,21 @@ class SmartCopy:
         tmp = os.path.join(self.dir, "STATUS.md.tmp")
         open(tmp, "w").write("\n".join(out) + "\n")
         os.replace(tmp, os.path.join(self.dir, "STATUS.md"))
+
+
+def fetch_name(mint, rpc="https://api.mainnet-beta.solana.com"):
+    """Name und Symbol aus dem Token-2022-Metadaten des Mints (pump.fun-Coins), per Solana-RPC."""
+    import urllib.request
+    try:
+        req = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "getAccountInfo",
+                          "params": [mint, {"encoding": "jsonParsed"}]}).encode()
+        r = json.load(urllib.request.urlopen(urllib.request.Request(rpc, req, {"Content-Type": "application/json"}), timeout=4))
+        for e in r["result"]["value"]["data"]["parsed"]["info"].get("extensions", []):
+            if e.get("extension") == "tokenMetadata":
+                return e["state"]["name"][:40], e["state"]["symbol"][:15]
+    except Exception:
+        return None
+    return None
 
 
 def decode_create_log(line):
