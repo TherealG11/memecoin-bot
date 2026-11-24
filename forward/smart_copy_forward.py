@@ -61,7 +61,7 @@ A_MAX_BUNDLE = 0          # keine fremden Wallets, die in den ersten 2 s gekauft
 A_MAX_SELLERS = 2         # bisher höchstens 2 Verkäufer
 A_MAX_DEV_PCT = 5.0       # Dev hält höchstens 5 %
 A_MAX_TOP10 = 45.0        # Top 10 Holder höchstens 45 %
-A_PER_DAY = 5
+A_PER_DAY = 50                       # Amen 24.11.: heute ~50 Coins, damit es vielfältiger ist
 # hype_echt (ab 23.11. 23:45 CH): wie hype_frisch, aber gegen Launch-Bundles: hype_frisch kaufte fast nur Coins
 # in der ersten Sekunde (15 Wallets kaufen gleichzeitig = Bundle des Devs) und verlor 34 % pro Trade.
 E_MIN_AGE = 90                        # frühestens 90 s nach dem Launch
@@ -116,6 +116,7 @@ class SmartCopy:
         self.hype_done: set = set(st.get("hype_done", []))
         self.coin: dict = {}                                 # junge Coins: Holder, Käufer, Verkäufer seit Launch
         self.names: dict = {}
+        self.recent_names = collections.deque()              # (ts, Wörter) aller Launches, für den Trend-Check
         self.picked_day: dict = st.get("picked_day", {})
         self._strong = False
 
@@ -309,12 +310,20 @@ class SmartCopy:
             if len(c["sellers"]) > A_MAX_SELLERS: gruende.append(f"schon {len(c['sellers'])} Verkäufer")
             if sb["dev_haelt_pct"] > A_MAX_DEV_PCT: gruende.append(f"Dev hält {sb['dev_haelt_pct']} %")
             if sb["top10_pct"] > A_MAX_TOP10: gruende.append(f"Top 10 halten {sb['top10_pct']} %")
+        # Meme-Check: nur Name und Symbol sind lesbar (Bild und Socials liegen auf Seiten, die von hier gesperrt sind)
+        name, sym = sb["name"], sb["symbol"]
+        letters = sum(ch.isalpha() for ch in name + sym)
+        words = {w.lower() for w in (name + " " + sym).replace("$", " ").split() if len(w) >= 3}
+        recent = [n for t, n in self.recent_names if t >= ts - 7200]
+        sb["trend_treffer"] = sum(1 for n in recent if words & n)
+        if name and letters < 3:
+            gruende.append("Name ohne Sinn")
         if not gruende and self.picked_day.get(day, 0) >= A_PER_DAY:
-            gruende.append("schon 5 Coins heute")
+            gruende.append(f"schon {A_PER_DAY} Coins heute")
         sb["entscheid"] = "GEKAUFT" if not gruende else "abgelehnt: " + ", ".join(gruende)
         path = os.path.join(self.dir, "pruefberichte.csv")
         cols = ["zeit", "mint", "name", "symbol", "alter_s", "mc_dollar", "kaeufer_60s", "kauf_sol_60s", "verkauf_sol_60s",
-                "dev_haelt_pct", "bundle_wallets", "top10_pct", "holder", "verkaeufer", "kaeufer_total", "entscheid"]
+                "dev_haelt_pct", "bundle_wallets", "top10_pct", "holder", "verkaeufer", "kaeufer_total", "trend_treffer", "entscheid"]
         new = not os.path.exists(path)
         with open(path, "a", newline="") as f:
             w = csv.DictWriter(f, cols, extrasaction="ignore")
@@ -496,7 +505,9 @@ class SmartCopy:
                "und mind. 8 Käufer in den letzten 20 s.", "",
                "**ausgesucht** (seit 24.11. CH): jeder Kandidat von hype_frisch wird einzeln angeschaut und bekommt einen "
                "Steckbrief in pruefberichte.csv (Dev-Anteil, Bundle-Wallets, Top-10-Holder, Verkäufer, Holder). Gekauft wird nur, "
-               "wenn keine Bundle-Wallets, höchstens 2 Verkäufer, Dev höchstens 5 %, Top 10 höchstens 45 %, und höchstens 5 Coins pro Tag.", "",
+               "wenn keine Bundle-Wallets, höchstens 2 Verkäufer, Dev höchstens 5 %, Top 10 höchstens 45 %, der Name Sinn macht "
+               "(Meme-Check: Name bekannt, mind. 3 Buchstaben; trend_treffer = wie viele Launches der letzten 2 Std dasselbe Wort "
+               "im Namen haben), und höchstens 50 Coins pro Tag.", "",
                "Die Smart-Copy-Varianten (die ersten vier) machen seit 23.11. 23:00 (CH) keine neuen Trades mehr, "
                "weil sie nach Tausenden Trades klar im Minus sind.", ""]
         for v in VARIANTS:
@@ -599,6 +610,9 @@ async def run(state_dir, seed_file, hours, rpc_ws):
                                     nm = decode_create_log(line)
                                     if nm:
                                         bot.names[nm[0]] = nm[1:]
+                                        bot.recent_names.append((now, {w.lower() for w in (nm[1] + " " + nm[2]).replace("$", " ").split() if len(w) >= 3}))
+                                        while bot.recent_names and bot.recent_names[0][0] < now - 7200:
+                                            bot.recent_names.popleft()
                                         if len(bot.names) > 200000:
                                             bot.names = dict(list(bot.names.items())[-100000:])
                                     continue
