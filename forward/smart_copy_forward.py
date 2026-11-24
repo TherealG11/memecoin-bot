@@ -61,6 +61,8 @@ A_MAX_BUNDLE = 0          # keine fremden Wallets, die in den ersten 2 s gekauft
 A_MAX_SELLERS = 2         # bisher höchstens 2 Verkäufer
 A_MAX_DEV_PCT = 5.0       # Dev hält höchstens 5 %
 A_MAX_TOP10 = 45.0        # Top 10 Holder höchstens 45 %
+A_LINK_WALLETS = 3        # 3+ Top-Holder mit derselben Geldquelle = eine Person mit Bots
+A_LINK_PCT = 8.0          # oder 2+ verknüpfte Wallets, die zusammen mind. 8 % halten
 A_PER_DAY = 50                       # Amen 24.11.: heute ~50 Coins, damit es vielfältiger ist
 # hype_echt (ab 23.11. 23:45 CH): wie hype_frisch, aber gegen Launch-Bundles: hype_frisch kaufte fast nur Coins
 # in der ersten Sekunde (15 Wallets kaufen gleichzeitig = Bundle des Devs) und verlor 34 % pro Trade.
@@ -116,6 +118,9 @@ class SmartCopy:
         self.hype_done: set = set(st.get("hype_done", []))
         self.coin: dict = {}                                 # junge Coins: Holder, Käufer, Verkäufer seit Launch
         self.names: dict = {}
+        import concurrent.futures
+        self.pool = concurrent.futures.ThreadPoolExecutor(max_workers=2)
+        self.checks: dict = {}
         self.recent_names = collections.deque()              # (ts, Wörter) aller Launches, für den Trend-Check
         self.picked_day: dict = st.get("picked_day", {})
         self._strong = False
@@ -324,19 +329,60 @@ class SmartCopy:
             gruende.append("Name ohne Sinn")
         if not gruende and self.picked_day.get(day, 0) >= A_PER_DAY:
             gruende.append(f"schon {A_PER_DAY} Coins heute")
-        sb["entscheid"] = "GEKAUFT" if not gruende else "abgelehnt: " + ", ".join(gruende)
+        if gruende:
+            sb["entscheid"] = "abgelehnt: " + ", ".join(gruende)
+            self._write_report(sb)
+            return False
+        # Letzter Schritt: verknüpfte Wallets (gleiche Geldquelle) unter den Top-10-Holdern suchen. Das dauert ein paar
+        # Sekunden (Solana-RPC), läuft im Hintergrund; gekauft wird erst danach, zum dann aktuellen Kurs.
+        holders = {w: v for w, v in c["bal"].items() if v > 1}
+        top = sorted(holders.items(), key=lambda x: -x[1])[:10]
+        self.checks[mint] = (self.pool.submit(linked_wallets, top), sb, ts)
+        return False
+
+    def _write_report(self, sb):
         path = os.path.join(self.dir, "pruefberichte.csv")
         cols = ["zeit", "mint", "name", "symbol", "alter_s", "mc_dollar", "kaeufer_60s", "kauf_sol_60s", "verkauf_sol_60s",
-                "dev_haelt_pct", "bundle_wallets", "top10_pct", "holder", "verkaeufer", "kaeufer_total", "trend_treffer", "entscheid"]
+                "dev_haelt_pct", "bundle_wallets", "top10_pct", "holder", "verkaeufer", "kaeufer_total", "trend_treffer",
+                "verknuepft", "entscheid"]
         new = not os.path.exists(path)
         with open(path, "a", newline="") as f:
             w = csv.DictWriter(f, cols, extrasaction="ignore")
             if new: w.writeheader()
             w.writerow(sb)
-        if gruende:
-            return False
-        self.picked_day[day] = self.picked_day.get(day, 0) + 1
-        return True
+
+    def poll_checks(self, now):
+        for mint, (fut, sb, ts) in list(self.checks.items()):
+            if not fut.done() and now - ts < 60:
+                continue
+            del self.checks[mint]
+            try:
+                res = fut.result(timeout=0)
+            except Exception:
+                res = None
+            day = utc(now)[:10]
+            if res is None:
+                sb["verknuepft"] = "Prüfung fehlgeschlagen"
+                ok = False
+            else:
+                size, pct, n_checked = res
+                sb["verknuepft"] = f"grösste Gruppe {size} Wallets mit {pct:.1f} % (von {n_checked} geprüft)"
+                ok = not (size >= A_LINK_WALLETS or (size >= 2 and pct >= A_LINK_PCT))
+            if ok and self.picked_day.get(day, 0) >= A_PER_DAY:
+                ok = False; sb["entscheid"] = f"abgelehnt: schon {A_PER_DAY} Coins heute"
+            elif ok:
+                sb["entscheid"] = "GEKAUFT"
+            else:
+                sb.setdefault("entscheid", "abgelehnt: verknüpfte Wallets (eine Person mit mehreren Wallets)")
+            self._write_report(sb)
+            if not ok or f"ausgesucht|{mint}" in self.open:
+                continue
+            self.picked_day[day] = self.picked_day.get(day, 0) + 1
+            self.signals += 1
+            self.pending.append({"key": f"ausgesucht|{mint}", "variante": "ausgesucht", "mint": mint, "wallet": "",
+                                 "quelle": "hype", "side": "buy", "signal_ts": ts, "due": now + LAG_S,
+                                 "filter": f"{sb.get('name', '')} | MC {sb['mc_dollar']} $ | Top10 {sb.get('top10_pct')} % | {sb['verknuepft']}",
+                                 "einsatz_chf": TRADE_CHF})
 
     def _hype_exits(self, ts, mint, px):
         for v in HYPE:
@@ -428,6 +474,7 @@ class SmartCopy:
                            "einsatz_chf": f"{pos.get('einsatz_chf', TRADE_CHF):.0f}"})
 
     def tick(self, now):
+        self.poll_checks(now)
         # wartende Fills ohne neuen Trade: zum letzten bekannten Preis ausführen
         still = []
         for f in self.pending:
@@ -511,7 +558,9 @@ class SmartCopy:
                "Steckbrief in pruefberichte.csv (Dev-Anteil, Bundle-Wallets, Top-10-Holder, Verkäufer, Holder). Gekauft wird nur, "
                "wenn keine Bundle-Wallets, höchstens 2 Verkäufer, Dev höchstens 5 %, Top 10 höchstens 45 %, der Name Sinn macht "
                "(Meme-Check: Name bekannt, mind. 3 Buchstaben; trend_treffer = wie viele Launches der letzten 2 Std dasselbe Wort "
-               "im Namen haben), und höchstens 50 Coins pro Tag.", "",
+               "im Namen haben). Zum Schluss werden die Top-10-Holder auf verknüpfte Wallets geprüft (wer hat sie mit SOL "
+               "aufgeladen?): 3 oder mehr Wallets mit derselben Geldquelle, oder 2 mit zusammen mind. 8 %, gelten als eine Person "
+               "mit Bots = kein Kauf. Höchstens 50 Coins pro Tag.", "",
                "Die Smart-Copy-Varianten (die ersten vier) machen seit 23.11. 23:00 (CH) keine neuen Trades mehr, "
                "weil sie nach Tausenden Trades klar im Minus sind.", ""]
         for v in VARIANTS:
@@ -550,6 +599,59 @@ class SmartCopy:
         tmp = os.path.join(self.dir, "STATUS.md.tmp")
         open(tmp, "w").write("\n".join(out) + "\n")
         os.replace(tmp, os.path.join(self.dir, "STATUS.md"))
+
+
+def _rpc(method, params, rpc=None, timeout=8):
+    rpc = rpc or (f"https://mainnet.helius-rpc.com/?api-key={os.environ['HELIUS_API_KEY']}" if os.environ.get("HELIUS_API_KEY") else "https://api.mainnet-beta.solana.com")
+    import urllib.request
+    req = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    return json.load(urllib.request.urlopen(urllib.request.Request(rpc, req, {"Content-Type": "application/json"}),
+                                            timeout=timeout)).get("result")
+
+
+def funder(wallet):
+    """Wer hat diese Wallet zuerst mit SOL aufgeladen? (None = alte Wallet oder unbekannt)"""
+    sigs = _rpc("getSignaturesForAddress", [wallet, {"limit": 1000}]) or []
+    for _ in range(4):                       # bis 5000 Transaktionen zurück
+        if len(sigs) % 1000 or not sigs:
+            break
+        more = _rpc("getSignaturesForAddress", [wallet, {"limit": 1000, "before": sigs[-1]["signature"]}]) or []
+        if not more:
+            break
+        sigs += more
+    if not sigs or len(sigs) >= 5000:
+        return None
+    tx = _rpc("getTransaction", [sigs[-1]["signature"], {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 0}])
+    if not tx:
+        return None
+    ins = list(tx["transaction"]["message"]["instructions"])
+    for inner in (tx.get("meta") or {}).get("innerInstructions") or []:
+        ins += inner["instructions"]
+    for i in ins:
+        p = i.get("parsed")
+        if isinstance(p, dict) and p.get("type") in ("transfer", "createAccount", "transferWithSeed"):
+            info = p.get("info", {})
+            if info.get("destination") == wallet or info.get("newAccount") == wallet:
+                return info.get("source")
+    return None
+
+
+def linked_wallets(top):
+    """Top-Holder nach Geldquelle gruppieren. Antwort: (grösste Gruppe, deren Anteil in %, geprüfte Wallets)."""
+    groups = collections.defaultdict(list); checked = 0
+    for w, bal in top:
+        try:
+            f = funder(w)
+        except Exception:
+            f = None
+        checked += 1
+        if f:
+            groups[f].append((w, bal))
+        time.sleep(0.2)
+    if not groups:
+        return 1, 0.0, checked
+    best = max(groups.values(), key=lambda g: (len(g), sum(b for _, b in g)))
+    return len(best), sum(b for _, b in best) / 1e7, checked
 
 
 def fetch_name(mint, rpc="https://api.mainnet-beta.solana.com"):
