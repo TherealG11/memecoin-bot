@@ -368,6 +368,9 @@ class SmartCopy:
             if not alarm:
                 sb["entscheid"] = "abgelehnt: " + ", ".join(gruende)
                 self._write_report(sb)
+            else:
+                sb["entscheid"] = "abgelehnt: " + ", ".join(gruende)
+                self._write_alarm_check(sb)
             return False
         # Letzter Schritt: verknüpfte Wallets (gleiche Geldquelle) unter den Top-10-Holdern suchen. Das dauert ein paar
         # Sekunden (Solana-RPC), läuft im Hintergrund; gekauft wird erst danach, zum dann aktuellen Kurs.
@@ -378,6 +381,11 @@ class SmartCopy:
             sb["_alarm"] = True
         self.checks[mint] = (self.pool.submit(linked_wallets, top), sb, ts)
         return False
+
+    def _write_alarm_check(self, sb):
+        """Abgelehnte Alarm-Kandidaten (Coin erreichte 12-20k $ mit Hype, fiel aber durch die Prüfung)."""
+        with open(os.path.join(self.dir, "alarm_abgelehnt.jsonl"), "a") as f:
+            f.write(json.dumps({k: v for k, v in sb.items() if not k.startswith("_")}, ensure_ascii=False) + "\n")
 
     def _write_alert(self, sb):
         """Meldung für Amen: eine Zeile pro Coin in alerts.jsonl (wird beobachtet)."""
@@ -421,6 +429,9 @@ class SmartCopy:
             if sb.get("_alarm"):
                 if ok:
                     self._write_alert(sb)
+                else:
+                    sb["entscheid"] = "abgelehnt: verknüpfte Wallets / Prüfung fehlgeschlagen"
+                    self._write_alarm_check(sb)
                 continue
             if ok and self.picked_day.get(day, 0) >= A_PER_DAY:
                 ok = False; sb["entscheid"] = f"abgelehnt: schon {A_PER_DAY} Coins heute"
