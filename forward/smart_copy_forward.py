@@ -46,7 +46,8 @@ ENTRY_ACTIVE = ("hype_frisch", "hype_echt", "ausgesucht")     # Smart-Copy-Varia
 # hype_frisch (Amens Strategie): frische Coins mit echtem Hype früh kaufen (4-7k $ MC) und den Boom abwarten
 H_MAX_AGE = 900                       # höchstens 15 Min alt
 H_MCAP = (57.0, 100.0)                # ~4'000-7'000 $ bei ~70 $/SOL
-H_MCAP_EARLY = 140.0                  # bis ~10'000 $, wenn der Coin höchstens 5 Min alt ist
+ALARM_USD = (12000.0, 20000.0)        # Alarm für Amen: Market Cap ca. 12-20k $ (Ziel ~15k $)
+H_MCAP_EARLY = 140.0                 # bis ~10'000 $, wenn der Coin höchstens 5 Min alt ist
 H_MIN_BUYERS = 15; H_MIN_BUY_SOL = 5.0; H_BUY_SELL = 2.0
 H_MAX_TOP_SHARE = 0.25                # kein einzelner Käufer > 25 % des Kaufvolumens (gegen Bundles)
 H_MAX_BUYS_PER_BUYER = 2.0            # gegen Wash-Trading (immer dieselben Wallets)
@@ -127,6 +128,7 @@ class SmartCopy:
         self.checks: dict = {}
         self.recent_names = collections.deque()              # (ts, Wörter) aller Launches, für den Trend-Check
         self.picked_day: dict = st.get("picked_day", {})
+        self.alarm_done: set = set()
         self._strong = False
 
     # ---------- Dateien ----------
@@ -201,6 +203,7 @@ class SmartCopy:
         for v in HYPE:
             if (mint if v == "hype_frisch" else f"{v}|{mint}") not in self.hype_done:
                 self._hype_entry(ts, mint, px, v)
+        self._alarm_check(ts, mint, px)
 
         if wallet not in self.smart:
             return
@@ -297,7 +300,35 @@ class SmartCopy:
                              "quelle": "hype", "side": "buy", "signal_ts": ts, "due": ts + LAG_S, "filter": why,
                              "einsatz_chf": TRADE_CHF})
 
-    def _pruefen(self, ts, mint, mcap, buyers60, buy60, sell60):
+    def _alarm_check(self, ts, mint, px):
+        """Alarm für Amen: ein richtig guter Coin bei ca. 12-20k $ Market Cap (kein Handel, nur Meldung in alerts.jsonl).
+        Gleiche Prüfung wie 'ausgesucht' (keine Bundles, Dev/Top-10 ok, keine verknüpften Wallets) plus echter Hype."""
+        if mint in self.alarm_done or mint in self.dev_sold or mint in self.checks:
+            return
+        mcap = px * 1e9
+        usd = mcap * SOL_CHF / 0.81
+        age = ts - self.first_seen.get(mint, ts)
+        if age > 1100:
+            self.alarm_done.add(mint)
+            return
+        if not (ALARM_USD[0] <= usd <= ALARM_USD[1]):
+            return
+        h = self.hist.get(mint, ())
+        per = collections.defaultdict(float); nbuys = 0; sell = 0.0
+        for _, w, b, x in h:
+            if b:
+                per[w] += x; nbuys += 1
+            else:
+                sell += x
+        buy = sum(per.values())
+        if len(per) < H_MIN_BUYERS or buy < H_MIN_BUY_SOL or buy < H_BUY_SELL * sell:
+            return
+        if max(per.values()) > H_MAX_TOP_SHARE * buy or nbuys / len(per) > H_MAX_BUYS_PER_BUYER:
+            return
+        self.alarm_done.add(mint)
+        self._pruefen(ts, mint, mcap, len(per), buy, sell, alarm=True)
+
+    def _pruefen(self, ts, mint, mcap, buyers60, buy60, sell60, alarm=False):
         """Coin einzeln anschauen: Steckbrief schreiben, dann entscheiden."""
         c = self.coin.get(mint)
         day = utc(ts)[:10]
@@ -331,19 +362,33 @@ class SmartCopy:
         sb["trend_treffer"] = sum(1 for n in recent if words & n)
         if name and letters < 3:
             gruende.append("Name ohne Sinn")
-        if not gruende and self.picked_day.get(day, 0) >= A_PER_DAY:
+        if not alarm and not gruende and self.picked_day.get(day, 0) >= A_PER_DAY:
             gruende.append(f"schon {A_PER_DAY} Coins heute")
         if gruende:
-            sb["entscheid"] = "abgelehnt: " + ", ".join(gruende)
-            self._write_report(sb)
+            if not alarm:
+                sb["entscheid"] = "abgelehnt: " + ", ".join(gruende)
+                self._write_report(sb)
             return False
         # Letzter Schritt: verknüpfte Wallets (gleiche Geldquelle) unter den Top-10-Holdern suchen. Das dauert ein paar
         # Sekunden (Solana-RPC), läuft im Hintergrund; gekauft wird erst danach, zum dann aktuellen Kurs.
         holders = {w: v for w, v in c["bal"].items() if v > 1}
         top = sorted(holders.items(), key=lambda x: -x[1])[:10]
         sb["_top"] = dict(top); sb["_buyers"] = buyers60
+        if alarm:
+            sb["_alarm"] = True
         self.checks[mint] = (self.pool.submit(linked_wallets, top), sb, ts)
         return False
+
+    def _write_alert(self, sb):
+        """Meldung für Amen: eine Zeile pro Coin in alerts.jsonl (wird beobachtet)."""
+        a = {k: v for k, v in sb.items() if not k.startswith("_")}
+        a["link"] = f"https://pump.fun/coin/{sb['mint']}"
+        a["text"] = (f"{sb.get('name', '')} ({sb.get('symbol', '')}) MC ~{sb['mc_dollar']} $, Alter {sb['alter_s']} s, "
+                     f"{sb['kaeufer_60s']} Käufer/60s, Kauf {sb['kauf_sol_60s']} / Verkauf {sb['verkauf_sol_60s']} SOL, "
+                     f"Dev {sb.get('dev_haelt_pct')} %, Bundles {sb.get('bundle_wallets')}, Top10 {sb.get('top10_pct')} %, "
+                     f"Holder {sb.get('holder')}, {sb.get('verknuepft')}")
+        with open(os.path.join(self.dir, "alerts.jsonl"), "a") as f:
+            f.write(json.dumps(a, ensure_ascii=False) + "\n")
 
     def _write_report(self, sb):
         path = os.path.join(self.dir, "pruefberichte.csv")
@@ -373,6 +418,10 @@ class SmartCopy:
                 size, pct, n_checked = res
                 sb["verknuepft"] = f"grösste Gruppe {size} Wallets mit {pct:.1f} % (von {n_checked} geprüft)"
                 ok = not (size >= A_LINK_WALLETS or (size >= 2 and pct >= A_LINK_PCT))
+            if sb.get("_alarm"):
+                if ok:
+                    self._write_alert(sb)
+                continue
             if ok and self.picked_day.get(day, 0) >= A_PER_DAY:
                 ok = False; sb["entscheid"] = f"abgelehnt: schon {A_PER_DAY} Coins heute"
             elif ok:
