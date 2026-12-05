@@ -46,10 +46,11 @@ ENTRY_ACTIVE = ("hype_frisch", "hype_echt", "ausgesucht")     # Smart-Copy-Varia
 # hype_frisch (Amens Strategie): frische Coins mit echtem Hype früh kaufen (4-7k $ MC) und den Boom abwarten
 H_MAX_AGE = 900                       # höchstens 15 Min alt
 H_MCAP = (57.0, 100.0)                # ~4'000-7'000 $ bei ~70 $/SOL
-ALARM_USD = (12000.0, 20000.0)        # Alarm für Amen: Market Cap ca. 12-20k $ (Ziel ~15k $)
+ALARM_USD = (10000.0, 20000.0)        # Alarm für Amen: Market Cap ca. 12-20k $ (Ziel ~15k $)
 H_MCAP_EARLY = 140.0                 # bis ~10'000 $, wenn der Coin höchstens 5 Min alt ist
 H_MIN_BUYERS = 15; H_MIN_BUY_SOL = 5.0; H_BUY_SELL = 2.0
 H_MAX_TOP_SHARE = 0.25                # kein einzelner Käufer > 25 % des Kaufvolumens (gegen Bundles)
+H_MAX_RETAIL_AVG = 1.5               # Einzelhändler-Check: Ø Kauf pro Käufer höchstens 1.5 SOL (Bots kaufen gross und gleichmässig)
 H_MAX_BUYS_PER_BUYER = 2.0            # gegen Wash-Trading (immer dieselben Wallets)
 H_STOP = 0.35                         # Stop -35 % bis zum ersten Ziel
 H_TPS = ((2.0, 1 / 3), (4.0, 1 / 3))  # bei 2x und 4x je ein Drittel verkaufen
@@ -325,6 +326,9 @@ class SmartCopy:
         if len(per) < H_MIN_BUYERS or buy < H_MIN_BUY_SOL or buy < H_BUY_SELL * sell:
             return
         if max(per.values()) > H_MAX_TOP_SHARE * buy or nbuys / len(per) > H_MAX_BUYS_PER_BUYER:
+            return
+        sizes = sorted(per.values())
+        if buy / len(per) > H_MAX_RETAIL_AVG or sizes[len(sizes) // 2] > 1.0:
             return
         self.alarm_done.add(mint)
         self._pruefen(ts, mint, mcap, len(per), buy, sell, alarm=True)
