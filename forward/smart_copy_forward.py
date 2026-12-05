@@ -63,6 +63,7 @@ A_MAX_SELLERS = 2         # bisher höchstens 2 Verkäufer
 A_MAX_DEV_PCT = 5.0       # Dev hält höchstens 5 %
 A_MAX_TOP10 = 45.0        # Top 10 Holder höchstens 45 %
 A_LINK_WALLETS = 3        # 3+ Top-Holder mit derselben Geldquelle = eine Person mit Bots
+A_MAX_PAIRS = 2           # 2+ kleine 2er-Paare mit gleicher Geldquelle = Bot-Muster
 A_LINK_PCT = 8.0          # oder 2+ verknüpfte Wallets, die zusammen mind. 8 % halten
 A_PER_DAY = 50
 # Teilverkauf bei Unsicherheit (Amen 24.11.): 25 % raus, wenn ein Warnzeichen kommt, höchstens 2-mal, mind. 60 s Abstand
@@ -423,9 +424,9 @@ class SmartCopy:
                 sb["verknuepft"] = "Prüfung fehlgeschlagen"
                 ok = False
             else:
-                size, pct, n_checked = res
-                sb["verknuepft"] = f"grösste Gruppe {size} Wallets mit {pct:.1f} % (von {n_checked} geprüft)"
-                ok = not (size >= A_LINK_WALLETS or (size >= 2 and pct >= A_LINK_PCT))
+                size, pct, n_checked, pairs = res
+                sb["verknuepft"] = f"grösste Gruppe {size} Wallets mit {pct:.1f} %, {pairs} verknüpfte Paare/Gruppen (von {n_checked} geprüft)"
+                ok = not (size >= A_LINK_WALLETS or (size >= 2 and pct >= A_LINK_PCT) or pairs >= A_MAX_PAIRS)
             if sb.get("_alarm"):
                 if ok:
                     self._write_alert(sb)
@@ -749,9 +750,10 @@ def linked_wallets(top):
             groups[f].append((w, bal))
         time.sleep(0.2)
     if not groups:
-        return 1, 0.0, checked
+        return 1, 0.0, checked, 0
     best = max(groups.values(), key=lambda g: (len(g), sum(b for _, b in g)))
-    return len(best), sum(b for _, b in best) / 1e7, checked
+    pairs = sum(1 for g in groups.values() if len(g) >= 2)      # Gruppen mit 2+ Wallets (auch kleine 2er-Paare)
+    return len(best), sum(b for _, b in best) / 1e7, checked, pairs
 
 
 def fetch_name(mint, rpc="https://api.mainnet-beta.solana.com"):
