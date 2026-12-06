@@ -17,4 +17,4 @@ for d in sorted(rows,key=lambda d:d['zeit']):
     if ok(d) and d['mint'] not in seen:
         seen.add(d['mint']);out.append(d)
 for d in out:
-    print(f"{d['name'].strip()} ({d['symbol']}) {d['zeit']} UTC MC ~{d['mc_dollar']}$ Alter {d['alter_s']}s Käufer {d['kaeufer_total']} Verk {d['verkaeufer']} Bundle {d['bundle_wallets']} Top10 {d['top10_pct']}% Dev {d['dev_haelt_pct']}% https://pump.fun/coin/{d['mint']}")
+    print(f"{d['name'].strip()} ({d['symbol']}) {d['zeit']} UTC MC ~{d['mc_dollar']}$ Alter {d['alter_s']}s Käufer {d['kaeufer_total']} Verk {d['verkaeufer']} Bundle {d['bundle_wallets']} Top10 {d['top10_pct']}% Dev {d['dev_haelt_pct']}% https://gmgn.ai/sol/token/{d['mint']}")

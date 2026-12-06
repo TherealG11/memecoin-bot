@@ -395,7 +395,7 @@ class SmartCopy:
     def _write_alert(self, sb):
         """Meldung für Amen: eine Zeile pro Coin in alerts.jsonl (wird beobachtet)."""
         a = {k: v for k, v in sb.items() if not k.startswith("_")}
-        a["link"] = f"https://pump.fun/coin/{sb['mint']}"
+        a["link"] = f"https://gmgn.ai/sol/token/{sb['mint']}"
         a["text"] = (f"{sb.get('name', '')} ({sb.get('symbol', '')}) MC ~{sb['mc_dollar']} $, Alter {sb['alter_s']} s, "
                      f"{sb['kaeufer_60s']} Käufer/60s, Kauf {sb['kauf_sol_60s']} / Verkauf {sb['verkauf_sol_60s']} SOL, "
                      f"Dev {sb.get('dev_haelt_pct')} %, Bundles {sb.get('bundle_wallets')}, Top10 {sb.get('top10_pct')} %, "
