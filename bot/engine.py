@@ -10,6 +10,7 @@ from bot.models import Event, Order, Position, TokenState
 from bot.risk import RiskManager
 from bot.strategies.copy import CopyStrategy
 from bot.strategies.flash import FlashStrategy
+from bot.strategies.flip import FlipStrategy
 from bot.strategies.momentum import MomentumStrategy
 from bot.strategies.sniper import SniperStrategy
 
@@ -34,6 +35,8 @@ class Engine:
             self.strategies["momentum"] = MomentumStrategy(s["momentum"], size)
         if s.get("flash", {}).get("enabled"):
             self.strategies["flash"] = FlashStrategy(s["flash"], size)
+        if s.get("flip", {}).get("enabled"):
+            self.strategies["flip"] = FlipStrategy(s["flip"], size)
         if s.get("copy", {}).get("enabled"):
             self.strategies["copy"] = CopyStrategy(s["copy"], size)
         a = cfg.get("allocation", {})
@@ -68,6 +71,8 @@ class Engine:
             if ev.trader:
                 self.creator_launches[ev.trader] = self.creator_launches.get(ev.trader, 0) + 1
             self._prune(ev.ts)
+            if "flip" in self.strategies:      # Flip kauft ohne Wartezeit, nicht erst beim nächsten Tick
+                self._step(self.tokens[ev.mint], ev.ts)
             return
         t = self.tokens.get(ev.mint)
         if t is None:
@@ -222,5 +227,6 @@ class Engine:
             "allocation_factors": self.alloc.summary(),
             "smart_money_events": self.smart_seen,
             "sniper_rejections": getattr(self.strategies.get("sniper"), "rejections", {}),
+            "flip_rejections": getattr(self.strategies.get("flip"), "rejections", {}),
             "flash_rejections": getattr(self.strategies.get("flash"), "rejections", {}),
         }
