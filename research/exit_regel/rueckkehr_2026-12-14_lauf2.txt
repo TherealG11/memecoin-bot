@@ -1,0 +1,3 @@
+alle_b1       Einstiege  684, davon -20 % erreicht  257 (38 %), danach zurück zum Einstieg 38 (15 %), auf -50 % oder tiefer 46 (18 %)
+aktiv_dip_30  Einstiege   84, davon -20 % erreicht   70 (83 %), danach zurück zum Einstieg 17 (24 %), auf -50 % oder tiefer 41 (59 %)
+aktiv_dip_60  Einstiege   70, davon -20 % erreicht   59 (84 %), danach zurück zum Einstieg 18 (31 %), auf -50 % oder tiefer 35 (59 %)
