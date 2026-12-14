@@ -148,7 +148,10 @@ def entry_slot(L, clk, rule, creators_seen):
     return max(seen or cs, cs) + 1
 
 
-def simulate(L, clk, es, exit_rule, stake, tip, good, window):
+def simulate(L, clk, es, exit_rule, stake, tip, good, window, vorsichtig=False):
+    """vorsichtig=True: Ist die Kurve beim Landen unseres Verkaufs schon voll (Migration), kann auf der
+    Kurve nicht mehr verkauft werden. Dann rechnen wir mit dem letzten Preis vor dem Block, in dem sie
+    voll wurde. Ohne diese Option wird zum Endpreis der Kurve verkauft, das ist eher zu optimistisch."""
     tr, cs, cr = L["tr"], L["cslot"], L["creator"]
     vs, vt = state(tr, es, good)
     if mcap(vs, vt) >= END_MCAP:
@@ -165,6 +168,9 @@ def simulate(L, clk, es, exit_rule, stake, tip, good, window):
         seen = clk.seen(t + 0.2)
         ls = max(seen or slot_hint, slot_hint) + 1
         v2s, v2t = state(tr, ls, good)
+        if vorsichtig and mcap(v2s, v2t) >= END_MCAP:
+            full = next(x[0] for x in tr if mcap(x[7], x[8]) >= END_MCAP)
+            v2s, v2t = state(tr, full, True)
         q = held * frac
         out += sell(v2s, v2t, q)
         held -= q
