@@ -24,6 +24,9 @@ Ausstiege:
                Einstieg zurück, raus. Bei +TP %: sind weniger als W fremde Käufer im Coin, alles
                verkaufen (kleiner Gewinn), sonst 90 % verkaufen und 10 % bis zum Ende des Fensters
                (30 Minuten nach dem Launch) liegen lassen.
+  amen_..._2min  zusätzlich Amens "wenig Leute, dann raus": hat der Coin 2 Minuten nach dem Launch
+               weniger als W fremde Käufer, alles verkaufen.
+  einfach+dev  wie einfach, aber sofort raus, sobald der Dev verkauft (Hinweis aus der Recherche).
 
 Aufruf: python3 sniper_eval.py <ordner> [<ordner> ...]
 """
@@ -152,25 +155,48 @@ def simulate(L, clk, es, exit_rule, stake, tip, good, window):
 
     later = [x for x in tr if x[0] > es and x[1] <= t_end]
     if exit_rule[0] == "einfach":
-        _, tp, sl, max_s = exit_rule
+        tp, sl, max_s = exit_rule[1:4]
+        dev_exit = len(exit_rule) > 4 and exit_rule[4]
         t_max = min(t_end, L["crecv"] + max_s)
         for x in later:
             if x[1] > t_max:
                 break
             p = x[7] / x[8]
+            if dev_exit and x[3] == 0 and x[4] == cr:
+                sell_at(x[1], x[0], 1.0, "dev_verkauft")
+                break
             if p >= ref * (1 + tp) or p <= ref * (1 - sl) or mcap(x[7], x[8]) >= END_MCAP:
                 sell_at(x[1], x[0], 1.0, "tp" if p >= ref * (1 + tp) else "sl")
                 break
         if held > 0:
             sell_at(t_max, clk.seen(t_max) or es, 1.0, "zeit")
     else:
-        _, tp, few = exit_rule
-        watch, timer, done, partial = False, None, False, False
+        tp, few = exit_rule[1], exit_rule[2]
+        check_s = exit_rule[3] if len(exit_rule) > 3 else None
+        t_check = L["crecv"] + check_s if check_s else None   # "wenig Leute, dann raus": Prüfung nach check_s
+        watch, timer, done, partial, checked = False, None, False, False, False
+
+        def due(t):
+            """Zeitgesteuerte Ausstiege, die vor dem Zeitpunkt t fällig waren (frühester zuerst)."""
+            ev = []
+            if timer is not None and not partial and t - timer >= 60:
+                ev.append((timer + 60, "weiter_gefallen"))
+            if t_check is not None and not checked and not partial and t >= t_check:
+                ev.append((t_check, "pruefung"))
+            return sorted(ev)
+
         for x in later:
             t, p = x[1], x[7] / x[8]
-            if timer is not None and t - timer >= 60 and not partial:
-                sell_at(timer + 60, clk.seen(timer + 60) or x[0], 1.0, "weiter_gefallen")
+            for te, kind in due(t):
+                if kind == "pruefung":
+                    checked = True
+                    if len(buyers) >= few:
+                        continue
+                    kind = "wenig_leute_raus"
+                sell_at(te, clk.seen(te) or x[0], 1.0, kind)
                 done = True
+                break
+            if done:
                 break
             if x[3] == 1 and x[4] != cr:
                 buyers.add(x[4])
@@ -200,9 +226,16 @@ def simulate(L, clk, es, exit_rule, stake, tip, good, window):
                 elif p > ref * 0.8:
                     timer = None                      # schwingt wieder hoch
         if not done and held > 0:
-            if timer is not None and not partial and timer + 60 < t_end:
-                sell_at(timer + 60, clk.seen(timer + 60) or es, 1.0, "weiter_gefallen")
-            else:
+            for te, kind in due(t_end):
+                if kind == "pruefung":
+                    checked = True
+                    if len(buyers) >= few:
+                        continue
+                    kind = "wenig_leute_raus"
+                sell_at(te, clk.seen(te) or es, 1.0, kind)
+                done = True
+                break
+            if not done:
                 sell_at(t_end, clk.seen(t_end) or es, 1.0, "rest_ende" if partial else "fensterende")
     pnl = out - stake - n_tx * tip
     return dict(ret=pnl / stake, pnl=pnl, why=notes[0] if notes else "?", t=L["crecv"])
@@ -265,7 +298,8 @@ def main(dirs, window=1800.0):
         order.append(dict(creators_seen))
         creators_seen[L["creator"]] = creators_seen.get(L["creator"], 0) + 1
     entries = ["alle_b1", "dev_kauf", "keine_serie", "sauber", "nachfrage_3", "nachfrage_10", "sauber_nachfrage_10"]
-    exits = [("einfach", 0.3, 0.2, 600)] + [("amen", tp, few) for tp in (0.2, 0.5) for few in (10, 25)]
+    exits = [("einfach", 0.3, 0.2, 600, False), ("einfach", 0.3, 0.2, 600, True)] + \
+        [("amen", tp, few, chk) for tp in (0.2, 0.5) for few in (10, 25) for chk in (None, 120)]
     half = launches[len(launches) // 2]["crecv"] if launches else 0
     for stake, tip in ((0.1, 0.001), (0.5, 0.005)):
         print(f"\nEinsatz {stake} SOL, Tip {tip} SOL pro Transaktion, Gebühr 1,25 % pro Seite")
@@ -289,11 +323,14 @@ def main(dirs, window=1800.0):
                     continue
                 h1 = summarize([r for r in res[False] if r["t"] < half])
                 h2 = summarize([r for r in res[False] if r["t"] >= half])
-                ex_s = "einfach" if ex[0] == "einfach" else f"amen +{int(ex[1] * 100)}% <{ex[2]}"
+                if ex[0] == "einfach":
+                    ex_s = "einfach+dev" if ex[4] else "einfach"
+                else:
+                    ex_s = f"amen +{int(ex[1] * 100)}% <{ex[2]}" + (" 2min" if ex[3] else "")
                 print(f"{en:13s} {ex_s:16s} {g['n']:6d} {100 * g['mean']:+11.1f}% {100 * g['med']:+6.1f}% {100 * g['win']:4.0f}% | "
                       f"{100 * b['mean']:+8.1f}% {100 * b['lo']:+6.1f}..{100 * b['hi']:+5.1f}% "
                       f"{(100 * h1['mean'] if h1 else 0):+9.1f}% {(100 * h2['mean'] if h2 else 0):+9.1f}% {b['total']:+10.2f}")
-                if stake == 0.1 and ex[0] == "amen" and ex[1] == 0.2 and ex[2] == 10:
+                if stake == 0.1 and ex[0] == "amen" and ex[1] == 0.2 and ex[2] == 10 and en in ("alle_b1", "dev_kauf"):
                     why = {}
                     for r in res[False]:
                         why[r["why"]] = why.get(r["why"], 0) + 1

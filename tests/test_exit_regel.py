@@ -69,6 +69,23 @@ class ExitRuleTests(unittest.TestCase):
         expect = (0.9 * 1.25 + 0.1 * 3.0) * (1 - se.FEE) ** 2 - 1
         self.assertAlmostEqual(r["ret"], expect, delta=0.02)
 
+    def test_few_people_after_two_minutes_exits_dead_coin(self):
+        r = run([row(slot_at(1003), 1003, 0.95, "A")], rule=("amen", 0.2, 10, 120))
+        self.assertEqual(r["why"], "wenig_leute_raus")
+        self.assertAlmostEqual(r["ret"], 0.95 * (1 - se.FEE) ** 2 - 1, delta=0.01)
+
+    def test_many_people_pass_the_two_minute_check(self):
+        tr = [row(slot_at(1001 + i), 1001 + i, 1.0 - 0.001 * i, f"W{i}") for i in range(12)]
+        tr.append(row(slot_at(1300), 1300, 0.97, "W50"))
+        r = run(tr, rule=("amen", 0.2, 10, 120))
+        self.assertEqual(r["why"], "fensterende")
+
+    def test_simple_exit_leaves_when_dev_sells(self):
+        L = launch([row(slot_at(1003), 1003, 1.05, "A"), row(slot_at(1006), 1006, 0.9, "DEV", buy=0)])
+        es = se.entry_slot(L, CLK, "alle_b1", {})
+        r = se.simulate(L, CLK, es, ("einfach", 0.3, 0.2, 600, True), 0.1, 0.0, True, 1800.0)
+        self.assertEqual(r["why"], "dev_verkauft")
+
 
 if __name__ == "__main__":
     unittest.main()
