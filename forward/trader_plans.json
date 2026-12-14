@@ -1,0 +1,32 @@
+{
+  "depot_usd": 100.0,
+  "hinweis": "Paper-Test, kein echtes Geld. Pläne werden vor dem Handel eingetragen und nie rückwirkend geändert. Eine Anpassung ist ein neuer Plan mit eigenem Zeitpunkt.",
+  "plaene": [
+    {
+      "id": "btc-nach-crash",
+      "coin": "BTCUSDT",
+      "begruendung": "Nach dem Crash vom 3. bis 5.12. (rund -30 % in drei Tagen, achtfaches Volumen, Zwangsliquidationen in Milliardenhöhe) sieht es nach Kapitulation aus. Das Tief bei 40.833 $ hält seit neun Tagen, Schwankung und Volumen sind wieder normal, die BTC-ETFs hatten in der Woche bis 11.12. erstmals nach sechs Wochen wieder Zuflüsse, und der Fear-&-Greed-Index steht bei 6 (extreme Angst). Dagegen spricht, dass der Sprung über 50.000 $ am 9.12. sofort abverkauft wurde und BTC weit unter dem 50- und 200-Tage-Durchschnitt liegt. Deshalb jetzt nur ein Drittel, ein enger Stopp unter der Spanne nach dem Crash und Nachkäufe erst bei Bestätigung.",
+      "einstieg": {"zeit_utc": "2026-12-14T09:30:00Z", "kurs": 46880.52, "usd": 33.33},
+      "nachkauf": [
+        {"usd": 33.33, "schluss_ueber": 51100},
+        {"usd": 33.34, "schluss_ueber_sma": 50}
+      ],
+      "stopp_schluss_unter": 44900,
+      "stopp_nach_erstem_nachkauf": 47000,
+      "ziele": [
+        {"hoch_ueber": 55000, "verkauf_anteil": 0.3333333333},
+        {"hoch_ueber": 59000, "verkauf_anteil": 0.5}
+      ],
+      "rest_raus_unter_tief_tage": 10,
+      "regeln_text": [
+        "Jetzt ein Drittel kaufen (33,33 $ bei 46.881 $).",
+        "Zweites Drittel bei einem Tagesschluss über 51.100 $, dem Hoch nach dem Crash.",
+        "Letztes Drittel bei einem Tagesschluss über dem 50-Tage-Durchschnitt (wie die Trendregel).",
+        "Stopp: Tagesschluss unter 44.900 $, dann alles verkaufen. Nach dem ersten Nachkauf rückt der Stopp auf 47.000 $.",
+        "Gewinne: bei 55.000 $ ein Drittel des Bestands verkaufen, bei 59.000 $ die Hälfte des Rests.",
+        "Den Rest verkaufen, sobald ein Tag unter dem tiefsten Schluss der 10 Tage davor schliesst.",
+        "Sobald Gewinne mitgenommen wurden, wird nicht mehr nachgekauft."
+      ]
+    }
+  ]
+}
