@@ -16,6 +16,8 @@ Einstiege (wann wir kaufen):
   nachfrage_N  wir warten N Sekunden und kaufen nur, wenn bis dahin mindestens 5 fremde Wallets
                gekauft haben und der Kurs höchstens verdoppelt ist
   sauber_nachfrage_10  beides zusammen
+  aktiv_dip_N  "guter Coin, der schwingt": in den ersten 10 Minuten mindestens N fremde Käufer und
+               mindestens doppelter Startwert, Kauf beim ersten Rücksetzer von 20 % unter das Hoch
 
 Ausstiege:
   einfach      +30 % Gewinn oder -20 % Verlust oder nach 10 Minuten alles verkaufen
@@ -28,7 +30,7 @@ Ausstiege:
                weniger als W fremde Käufer, alles verkaufen.
   einfach+dev  wie einfach, aber sofort raus, sobald der Dev verkauft (Hinweis aus der Recherche).
 
-Aufruf: python3 sniper_eval.py <ordner> [<ordner> ...]
+Aufruf: python3 sniper_eval.py <ordner> [<ordner> ...] [--einstiege=alle_b1,aktiv_dip_30]
 """
 import bisect
 import json
@@ -117,6 +119,22 @@ def entry_slot(L, clk, rule, creators_seen):
         bundle_tok = sum(x[6] for x in tr if x[0] == cs and x[3] == 1 and x[4] != cr)
         if dev_tok >= 0.05e9 or bundle_tok >= 0.20e9:
             return None
+    if rule.startswith("aktiv_dip_"):
+        # "Guter Coin, der schwingt": in den ersten 10 Minuten mindestens N fremde Käufer und
+        # mindestens doppelter Startwert, dann Kauf beim ersten Rücksetzer von 20 % unter das bisherige Hoch.
+        n_min = int(rule.split("_")[-1])
+        buyers, peak = set(), 0.0
+        for x in tr:
+            if x[1] > L["crecv"] + 600:
+                return None
+            if x[3] == 1 and x[4] != cr:
+                buyers.add(x[4])
+            p = x[7] / x[8]
+            peak = max(peak, p)
+            if len(buyers) >= n_min and mcap(x[7], x[8]) >= 2 * 27.96 and p <= 0.8 * peak:
+                seen = clk.seen(x[1] + 0.05)
+                return max(seen or x[0], x[0]) + 1
+        return None
     if "nachfrage_" in rule:
         w = float(rule.split("_")[-1])
         t_dec = L["crecv"] + w
@@ -281,7 +299,7 @@ def return_study(launches, clk, window):
     return hit, back, deeper_first
 
 
-def main(dirs, window=1800.0):
+def main(dirs, window=1800.0, only=None):
     launches, slots, skipped = load(dirs, window)
     clk = Clock(slots)
     print(f"Launches mit vollem 30-Minuten-Fenster auf der normalen SOL-Kurve: {len(launches)} "
@@ -297,7 +315,10 @@ def main(dirs, window=1800.0):
     for L in launches:
         order.append(dict(creators_seen))
         creators_seen[L["creator"]] = creators_seen.get(L["creator"], 0) + 1
-    entries = ["alle_b1", "dev_kauf", "keine_serie", "sauber", "nachfrage_3", "nachfrage_10", "sauber_nachfrage_10"]
+    entries = ["alle_b1", "dev_kauf", "keine_serie", "sauber", "nachfrage_3", "nachfrage_10", "sauber_nachfrage_10",
+               "aktiv_dip_30", "aktiv_dip_60"]
+    if only:
+        entries = [e for e in entries if e in only]
     exits = [("einfach", 0.3, 0.2, 600, False), ("einfach", 0.3, 0.2, 600, True)] + \
         [("amen", tp, few, chk) for tp in (0.2, 0.5) for few in (10, 25) for chk in (None, 120)]
     half = launches[len(launches) // 2]["crecv"] if launches else 0
@@ -338,4 +359,6 @@ def main(dirs, window=1800.0):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    args = [a for a in sys.argv[1:] if not a.startswith("--einstiege=")]
+    sel = [a.split("=", 1)[1].split(",") for a in sys.argv[1:] if a.startswith("--einstiege=")]
+    main(args, only=sel[0] if sel else None)
