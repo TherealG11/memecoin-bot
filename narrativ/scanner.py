@@ -77,7 +77,7 @@ def fmt(rank, ev_by_mint, sol_usd) -> str:
     lines = []
     for n, (pts, c, why) in enumerate(rank[:3], 1):
         ev = ev_by_mint[c.mint]
-        tag = "ORIGINAL?" if n == 1 else f"Alternative {n}"
+        tag = ("ORIGINAL?" if n == 1 else f"Alternative {n}") + f" [{ev[c.mint]['kategorie']}]"
         lines.append(f"{tag}: {c.name} ({c.symbol})  CA: {c.mint}\n"
                      f"  Urteil: {ev['urteil']}  Punkte {pts:.0f}  ({'; '.join(why) or 'keine Besonderheit'})\n"
                      f"  Marktwert {ev['usd']:,.0f} $, {ev['mult']:.1f}x, Dev {ev['dev']:.1%}, Top10 {ev['top10']:.0%}, "

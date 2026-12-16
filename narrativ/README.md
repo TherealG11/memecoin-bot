@@ -14,3 +14,6 @@ python -m unittest tests.test_narrativ
 ```
 Alarme landen zusätzlich in `narrativ/alarme.jsonl`. Top-10 enthält Dev und ist aus dem Feed geschätzt (nicht genau wie Axiom/GMGN). Metadaten kommen über IPFS-Gateways; ohne Zugriff meldet der Scanner «Socials fehlen».
 - Mitteilungen: ntfy (NTFY_TOPIC). Anleitung: narrativ/ANLEITUNG.md
+
+## Telegram-Tracker (Papier, eine Woche)
+`python -m narrativ.telegram_tracker --kanal NAME` liest öffentliche Kanäle (t.me/s/NAME), erfasst genannte Pump.fun-Coins als Calls und misst Kurs nach 5 Min / 30 Min / 4 h / 24 h. `--bericht` zeigt pro Kanal 2x-Quote und Rug-Quote. «Bewährt» erst nach 7 Tagen, mindestens 20 bewerteten Calls, 2x-Quote ab 15 % und Rug-Quote höchstens 40 %. Kanalliste: `narrativ/kanaele.json`. Der Scanner stuft Coins zusätzlich als «Projekt» oder «Meme» ein (Projekt: Website oder GitHub plus Beschreibung); bei «Projekt» entfällt die 30-Min-Grenze, die Sicherheitschecks bleiben.
