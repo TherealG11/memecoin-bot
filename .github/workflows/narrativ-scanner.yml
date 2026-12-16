@@ -1,0 +1,50 @@
+name: Narrativ-Scanner (von Hand starten)
+
+# Startet den Scanner für eine begrenzte Zeit, z. B. wenn ein Post viral geht.
+# Alarme kommen per ntfy aufs Handy. Voraussetzung: Repo-Secret NTFY_TOPIC.
+# Hinweis: private Repos haben ca. 2000 Gratis-Minuten pro Monat (Actions-Limit).
+on:
+  workflow_dispatch:
+    inputs:
+      thema:
+        description: "Stichwort aus dem Post (leer = Wellen automatisch erkennen)"
+        required: false
+        default: ""
+      autor:
+        description: "X-Handle des Post-Autors (optional)"
+        required: false
+        default: ""
+      post:
+        description: "Link zum Post (optional)"
+        required: false
+        default: ""
+      minuten:
+        description: "Laufzeit in Minuten (max 330)"
+        required: true
+        default: "120"
+
+concurrency:
+  group: narrativ-scanner
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install websockets httpx
+      - name: Scanner
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          THEMA: ${{ inputs.thema }}
+          AUTOR: ${{ inputs.autor }}
+          POST: ${{ inputs.post }}
+          MIN: ${{ inputs.minuten }}
+        run: |
+          args=(--dauer "$MIN" --autor "$AUTOR" --post "$POST")
+          [ -n "$THEMA" ] && args+=(--thema "$THEMA")
+          python -u -m narrativ.scanner "${args[@]}"

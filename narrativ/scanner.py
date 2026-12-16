@@ -2,7 +2,7 @@
 
   python -m narrativ.scanner                         # Wellen automatisch erkennen
   python -m narrativ.scanner --thema "voice bot"     # Stichworte aus dem viralen Post (sofort aktiv)
-  python -m narrativ.scanner --thema voicebot --autor @name --post https://x.com/name/status/123
+  python -m narrativ.scanner --dauer 180 --thema voicebot --autor @name --post https://x.com/name/status/123
 
 Mitteilung aufs Handy: ntfy (Topic-Name in der ntfy-App abonnieren) oder Telegram.
   NTFY_TOPIC=mein-geheimer-topic   oder   TELEGRAM_TOKEN=… TELEGRAM_CHAT_ID=…
@@ -163,11 +163,12 @@ def main():
     ap.add_argument("--post", default="", help="Link zum Post")
     ap.add_argument("--fenster", type=int, default=900, help="Sekunden für Wellenerkennung")
     ap.add_argument("--min-coins", type=int, default=4)
+    ap.add_argument("--dauer", type=float, default=0, help="Minuten, danach beenden (0 = unbegrenzt)")
     ap.add_argument("--wartezeit", type=int, default=45, help="Sekunden Trades sammeln vor der Meldung")
     args = ap.parse_args()
     try:
-        asyncio.run(run(args))
-    except KeyboardInterrupt:
+        asyncio.run(asyncio.wait_for(run(args), args.dauer * 60 if args.dauer else None))
+    except (KeyboardInterrupt, asyncio.TimeoutError):
         pass
 
 

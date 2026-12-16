@@ -13,3 +13,4 @@ NTFY_TOPIC=… python -m narrativ.scanner --thema "voice bot" --autor @name
 python -m unittest tests.test_narrativ
 ```
 Alarme landen zusätzlich in `narrativ/alarme.jsonl`. Top-10 enthält Dev und ist aus dem Feed geschätzt (nicht genau wie Axiom/GMGN). Metadaten kommen über IPFS-Gateways; ohne Zugriff meldet der Scanner «Socials fehlen».
+- Mitteilungen: ntfy (NTFY_TOPIC). Anleitung: narrativ/ANLEITUNG.md

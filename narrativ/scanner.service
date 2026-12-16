@@ -1,0 +1,13 @@
+[Unit]
+Description=Narrativ-Scanner
+After=network-online.target
+
+[Service]
+WorkingDirectory=/home/ubuntu/memecoin-bot
+Environment=NTFY_TOPIC=DEIN-TOPIC
+ExecStart=/home/ubuntu/memecoin-bot/.venv/bin/python -u -m narrativ.scanner
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
