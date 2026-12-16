@@ -62,3 +62,11 @@ class TG(unittest.TestCase):
         self.assertEqual(kategorie({"website": "https://linktr.ee/x", "description": "x" * 80}), "Meme")
         self.assertEqual(kategorie({"website": "https://myvoice.ai", "description": "Voice assistant for developers, open beta" * 2}), "Projekt")
         self.assertEqual(kategorie(None), "Meme")
+
+
+class SC(unittest.TestCase):
+    def test_schnellcheck(self):
+        from narrativ.telegram_tracker import schnellcheck
+        self.assertEqual(schnellcheck({"alter_min": 5, "mcap": 20000})[0], "UNKLAR")
+        self.assertEqual(schnellcheck({"alter_min": 90, "mcap": 5000})[0], "NEIN")
+        self.assertEqual(schnellcheck({})[0], "UNKLAR")

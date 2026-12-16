@@ -3,11 +3,11 @@
 Liest öffentliche Kanäle über die Web-Vorschau t.me/s/<kanal> (kein Login, kein API-Schlüssel),
 erfasst jeden genannten Coin (Pump.fun-CA) beim ersten Auftauchen als «Call» und misst danach den Kurs
 nach 5 Min / 30 Min / 4 h / 24 h (GeckoTerminal). Daraus entsteht pro Kanal eine Trefferquote.
-Erst Kanäle, die nach einer Woche bestehen, lösen Handy-Mitteilungen aus.
+Jeder neue Call löst in der Testwoche eine ntfy-Mitteilung aus, klar als «TEST, Kanal unbewährt» markiert (NTFY_TOPIC setzen).
 
   python -m narrativ.telegram_tracker --kanal kanalname1 --kanal kanalname2
   python -m narrativ.telegram_tracker --bericht
-Kanäle auch in narrativ/kanaele.json: {"kanaele": ["name1", "name2"]}
+Jeder Call -> ntfy «TEST, Kanal unbewährt». Kanäle auch in narrativ/kanaele.json: {"kanaele": ["name1", "name2"]}
 """
 from __future__ import annotations
 
@@ -54,6 +54,28 @@ async def price(http, ca: str):
         return float(a["price_usd"]), float(a.get("total_reserve_in_usd") or 0)
     except Exception:
         return None
+
+
+async def info(http, ca: str) -> dict:
+    """Marktwert und Pool-Alter von GeckoTerminal (Halter-Daten gibt es dort nicht)."""
+    try:
+        d = (await http.get(GT + ca + "/pools?page=1", timeout=10)).json()["data"][0]["attributes"]
+        created = time.mktime(time.strptime(d["pool_created_at"][:19], "%Y-%m-%dT%H:%M:%S"))
+        return {"mcap": float(d.get("fdv_usd") or d.get("market_cap_usd") or 0), "alter_min": (time.time() - created) / 60}
+    except Exception:
+        return {}
+
+
+def schnellcheck(i: dict) -> tuple[str, list[str], list[str]]:
+    """Nur was ohne Halter-Daten geht. Urteil nie JA. Rot = NEIN."""
+    rot, fehlt = [], ["Dev/Top10/Snipers/Insiders/Bundler", "NoMint/Burnt", "X-Account", "bubblemaps/zachxbt"]
+    if not i:
+        return "UNKLAR", rot, fehlt + ["Marktwert und Alter (keine Daten)"]
+    if i["alter_min"] > 30:
+        rot.append(f"älter als 30 Min ({i['alter_min']:.0f} Min), nur ok bei echtem Projekt")
+    if i["mcap"] < 10_000:
+        rot.append(f"Marktwert {i['mcap']:,.0f} $ unter 10K $")
+    return ("NEIN" if rot else "UNKLAR"), rot, fehlt
 
 
 def load() -> dict:
@@ -117,6 +139,11 @@ async def runde(http, st: dict, kanaele: list[str]):
             if p:
                 st["calls"][ca] = {"kanal": k, "post": post, "ts": ts, "p0": p[0], "m": {}}
                 print(f"[tg] Call {k}: {ca} @ {p[0]:.3e}")
+                u, rot, fehlt = schnellcheck(await info(http, ca))
+                from narrativ.scanner import push
+                await push(http, f"TEST, Kanal unbewährt: Call von {k}",
+                           f"CA: {ca}\nSchnellcheck: {u}\nRote Signale: {', '.join(rot) or 'keine'}\n"
+                           f"Fehlende Daten: {', '.join(fehlt)}\nKein Kaufsignal. Erst Sicherheitscheck in Axiom/GMGN.")
     for ca, c in st["calls"].items():
         for h, sek in HORIZONTE.items():
             if h not in c["m"] and now - c["ts"] >= sek:
@@ -136,7 +163,7 @@ async def main_async(a):
             await runde(http, st, kanaele)
             if end and time.time() > end:
                 break
-            await asyncio.sleep(a.intervall)
+            await asyncio.sleep(min(a.intervall, max(1, end - time.time())) if end else a.intervall)
     print(bericht(st))
 
 
