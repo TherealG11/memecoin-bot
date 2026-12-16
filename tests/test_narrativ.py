@@ -1,0 +1,44 @@
+import unittest
+from narrativ.core import Coin, Waves, evaluate, pick_original
+
+
+def coin(i, name, tw="", t=0.0):
+    c = Coin(f"M{i}", name, "", f"dev{i}", t, meta={"twitter": tw})
+    c.holdings[c.creator] = 20e6
+    return c
+
+
+class T(unittest.TestCase):
+    def test_wave_and_original(self):
+        w = Waves(900, 4)
+        hot = []
+        cs = [coin(0, "VoiceBot", "https://x.com/real_dev"), coin(1, "Voicebot Official", "https://x.com/real_dev", 5),
+              coin(2, "VOICEBOT", "", 8), coin(3, "Voicebot x", "https://x.com/other", 9)]
+        for c in cs:
+            hot += w.add(c)
+        self.assertIn("voicebot", hot)
+        r = pick_original(w.members("voicebot", 20), author="real_dev")
+        self.assertEqual(r[0][1].mint, "M0")  # Autor passt und frühester; Kopie M1 mit gleichem Link wird abgewertet
+        self.assertEqual(r[0][1].mint, "M0")
+
+    def test_red_signals(self):
+        c = coin(0, "x", "https://x.com/a")
+        c.mcap_sol = 100
+        c.holdings["w"] = 400e6
+        ev = evaluate(c, 3000, 150)
+        self.assertEqual(ev["urteil"], "NEIN")
+        self.assertTrue(any("älter" in r for r in ev["rot"]))
+        self.assertTrue(any("Top 10" in r for r in ev["rot"]))
+
+    def test_clean_is_unklar_not_ja(self):
+        c = coin(0, "x", "https://x.com/a", t=1000)
+        c.mcap_sol, c.mint_ok = 100, True
+        for i in range(30):
+            c.on_trade("buy", f"b{i}", 5e6, 100, 1100 + i)
+        ev = evaluate(c, 1500, 150)
+        self.assertEqual(ev["rot"], [])
+        self.assertEqual(ev["urteil"], "UNKLAR")
+
+
+if __name__ == "__main__":
+    unittest.main()
