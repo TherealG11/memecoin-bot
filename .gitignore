@@ -9,3 +9,4 @@ __pycache__/
 *.pyc
 .venv/
 narrativ/alarme.jsonl
+narrativ/tg_state.json

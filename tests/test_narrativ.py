@@ -42,3 +42,23 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TG(unittest.TestCase):
+    def test_parse_and_stats(self):
+        from narrativ.telegram_tracker import parse_calls, kanal_statistik
+        ca = "9" * 40 + "pump"
+        page = (f'<div data-post="k/1"><div class="tgme_widget_message_text js-message_text">Buy {ca} now</div>'
+                f'<time datetime="2026-12-16T10:00:00+00:00"></time></div>')
+        r = parse_calls(page)
+        self.assertEqual([x[0] for x in r], [ca])
+        st = {"start": 0, "calls": {ca: {"kanal": "k", "p0": 1.0, "ts": 0, "m": {"5m": {"p": 2.5}, "24h": {"p": 0.05, "liq": 0}}}}}
+        s = kanal_statistik(st, 1)["k"]
+        self.assertEqual(s["quote_2x"], 1.0)
+        self.assertEqual(s["rug_quote"], 1.0)
+
+    def test_kategorie(self):
+        from narrativ.core import kategorie
+        self.assertEqual(kategorie({"website": "https://linktr.ee/x", "description": "x" * 80}), "Meme")
+        self.assertEqual(kategorie({"website": "https://myvoice.ai", "description": "Voice assistant for developers, open beta" * 2}), "Projekt")
+        self.assertEqual(kategorie(None), "Meme")

@@ -145,12 +145,25 @@ def pick_original(members: list[Coin], author: str = "", post_url: str = "") -> 
     return sorted(out, key=lambda t: -t[0])
 
 
+def kategorie(meta: dict | None) -> str:
+    """«Projekt» nur als Hinweis: Website (nicht nur Linktree/pump.fun) oder GitHub plus echter Beschreibung.
+    Ob das Projekt wirklich existiert, prüft ein Mensch. Ohne Metadaten gilt «Meme» (streng)."""
+    if not meta:
+        return "Meme"
+    site = (meta.get("website") or "").lower()
+    desc = (meta.get("description") or "")
+    link = site and not any(h in site for h in ("linktr.ee", "pump.fun", "t.me", "x.com", "twitter.com"))
+    git = "github.com" in site or "github.com" in desc.lower()
+    return "Projekt" if (link or git) and len(desc) >= 40 else "Meme"
+
+
 def evaluate(c: Coin, now: float, sol_usd: float) -> dict:
     """Prüft gegen Amens Grenzen. Gibt Urteil NEIN/UNKLAR zurück. JA vergibt der Scanner nie selbst,
     weil X-Alter, Umbenennung, Bundler und Warnungen von zachxbt/bubblemaps nicht automatisch prüfbar sind."""
     red, missing = [], []
+    kat = kategorie(c.meta)
     age = now - c.ts
-    if age > MAX_AGE_S:
+    if age > MAX_AGE_S and kat == "Meme":
         red.append(f"älter als 30 Min ({age/60:.0f} Min)")
     mult = c.mcap_sol / c.start_mcap_sol if c.start_mcap_sol else 0
     if mult > MAX_MULT:
@@ -183,5 +196,7 @@ def evaluate(c: Coin, now: float, sol_usd: float) -> dict:
         red.append("kein X-Account verlinkt")
     missing += ["Insiders/Bundler (Tab in Axiom/GMGN)", "Alter und Umbenennung des X-Accounts",
                 "Warnung von @zachxbt / @bubblemaps", "Burnt"]
-    return {"urteil": "NEIN" if red else "UNKLAR", "rot": red, "fehlt": missing,
+    if kat == "Projekt":
+        missing.append("Projekt echt? Website/GitHub/Team von Hand prüfen (Alter und Umbenennung zählen hier weniger)")
+    return {"urteil": "NEIN" if red else "UNKLAR", "kategorie": kat, "rot": red, "fehlt": missing,
             "mult": mult, "usd": usd, "dev": dev, "top10": t10, "snipers": sn, "kaeufer": len(c.buyers)}
