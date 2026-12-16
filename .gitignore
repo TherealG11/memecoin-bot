@@ -10,3 +10,4 @@ __pycache__/
 .venv/
 narrativ/alarme.jsonl
 narrativ/tg_state.json
+narrativ/radar_gesehen.json
