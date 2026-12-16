@@ -25,3 +25,9 @@ Ein Thema aus einem aktuellen Post: Prozess beenden und mit `--thema "..."` neu 
 
 ## Meldung lesen
 Jede Meldung enthält Original-Kandidat mit CA, Urteil, rote Signale, fehlende Daten. Immer NEIN bei einem roten Signal. Das JA gibst du selbst nach dem Check von Bundlern, X-Konto und @zachxbt/@bubblemaps. Danach Tagebuch-Eintrag.
+
+## Telegram-Test mit GitHub Actions (kein Server)
+1. Secret `NTFY_TOPIC` anlegen (siehe oben) und ntfy-App mit demselben Topic abonnieren.
+2. GitHub, Repo, Actions, «Telegram-Tracker (von Hand starten)», Run workflow, Laufzeit 330.
+3. Jeder Call kommt als «TEST, Kanal unbewährt» aufs Handy. Den Stand (Quoten pro Kanal) siehst du im Branch `tg-state`, Datei `BERICHT.txt`. Starte danach einfach wieder, der Stand wächst über mehrere Läufe weiter.
+Zwischen den Läufen (ca. 30 Minuten Pause) werden Calls nicht erfasst. Rund 330 Minuten pro Lauf, ca. 6 Läufe pro Monat Gratis-Minuten bei 2000 Minuten.
