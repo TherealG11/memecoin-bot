@@ -1,0 +1,55 @@
+name: Telegram-Tracker (von Hand starten)
+
+# Beobachtet die Kanäle aus narrativ/kanaele.json bis zu 5,5 Stunden, schickt bei jedem Call eine
+# ntfy-Mitteilung («TEST, Kanal unbewährt») und speichert den Stand auf dem Branch tg-state,
+# damit die Quoten über mehrere Läufe wachsen. Voraussetzung: Repo-Secret NTFY_TOPIC.
+# Kein Kauf, kein Verkauf. Private Repos: ca. 2000 Gratis-Minuten im Monat.
+on:
+  workflow_dispatch:
+    inputs:
+      minuten:
+        description: "Laufzeit in Minuten (max 330)"
+        required: true
+        default: "330"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-tracker
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install websockets httpx
+      - name: Stand holen
+        run: |
+          git config user.name "tracker-bot"
+          git config user.email "tracker-bot@users.noreply.github.com"
+          mkdir -p ../state
+          if git ls-remote --exit-code --heads origin tg-state >/dev/null; then
+            git fetch --depth=1 origin tg-state
+            git --work-tree=../state checkout FETCH_HEAD -- . || true
+          fi
+      - name: Tracker
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MIN: ${{ inputs.minuten }}
+        run: python -u -m narrativ.telegram_tracker --dauer "$MIN" --state "$GITHUB_WORKSPACE/../state/tg_state.json"
+      - name: Stand speichern und Bericht
+        if: always()
+        run: |
+          python -m narrativ.telegram_tracker --bericht --state "$GITHUB_WORKSPACE/../state/tg_state.json" | tee ../state/BERICHT.txt
+          cd ../state
+          git init -q -b tg-state
+          git add -A
+          git commit -q -m "Tracker-Stand $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push -f origin tg-state

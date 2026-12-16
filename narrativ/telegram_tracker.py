@@ -172,8 +172,12 @@ def main():
     ap.add_argument("--kanal", action="append", default=[])
     ap.add_argument("--intervall", type=int, default=60)
     ap.add_argument("--dauer", type=float, default=0)
+    ap.add_argument("--state", help="Pfad der Zustandsdatei (Standard: narrativ/tg_state.json)")
     ap.add_argument("--bericht", action="store_true")
     a = ap.parse_args()
+    if a.state:
+        global STATE
+        STATE = a.state
     if a.bericht:
         print(bericht(load()))
     else:
