@@ -156,3 +156,24 @@ class XF(unittest.TestCase):
                 return await x.pruefe(c, "CA", "https://x.com/alice", alter_min=age)
         self.assertEqual(asyncio.run(go(3))["rot"], [])
         self.assertEqual(len(asyncio.run(go(60))["rot"]), 1)
+
+
+class XFirst(unittest.TestCase):
+    def test_extract_and_poster(self):
+        import time as _t
+        from narrativ.xfirst import extract_cas, poster_ok, coin_urteil
+        ca = "8yRF4gqzeL4EoDEBW8WgVABLKs66fNbncPEnHJPzADM"
+        t = {"text": "launch", "entities": {"urls": [{"expanded_url": f"https://pump.fun/coin/{ca}"}]}}
+        self.assertEqual(extract_cas(t), [ca])
+        self.assertEqual(extract_cas({"text": "no ca here", "entities": {}}), [])
+        now = _t.time()
+        u = {"username": "proj", "created_at": "2020-01-01T00:00:00Z", "public_metrics": {"followers_count": 25000}}
+        self.assertTrue(poster_ok(u, 5000, 180, now)[0])
+        self.assertFalse(poster_ok({**u, "public_metrics": {"followers_count": 100}}, 5000, 180, now)[0])
+        iso = _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime(now - 600))
+        pool = {"fdv_usd": "30000", "pool_created_at": iso}
+        info = {"twitter_handle": "proj", "mint_authority": "no", "freeze_authority": "no", "developer_holding_percentage": "1"}
+        good = {"top9": 0.2, "max": 0.04}
+        self.assertEqual(coin_urteil(info, "proj", pool, good, 5000, 100000, 240, now)[0], [])
+        self.assertTrue(coin_urteil(info, "other", pool, good, 5000, 100000, 240, now)[0])      # Poster != Coin-Konto
+        self.assertTrue(coin_urteil(info, "proj", pool, {"top9": 0.5, "max": 0.2}, 5000, 100000, 240, now)[0])

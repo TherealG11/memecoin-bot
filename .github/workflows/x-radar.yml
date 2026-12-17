@@ -1,0 +1,44 @@
+name: X-Radar (von Hand starten)
+
+# Sucht auf X nach Posts echter Konten mit Pump.fun-CA, prüft den Coin und meldet per ntfy.
+# Secrets: NTFY_TOPIC, X_BEARER_TOKEN. Kauft/verkauft nie.
+on:
+  workflow_dispatch:
+    inputs:
+      minuten:
+        description: "Laufzeit in Minuten (max 330), 0 = nur eine Suche mit Sammelmeldung"
+        required: true
+        default: "330"
+      min_followers:
+        description: "Mindest-Follower des Posters"
+        required: true
+        default: "5000"
+
+concurrency:
+  group: x-radar
+  cancel-in-progress: true
+
+jobs:
+  xradar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx websockets
+      - name: X-Radar
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          X_MAX_USD_DAY: "0.50"
+          X_MAX_USD_MONTH: "10"
+          MIN: ${{ inputs.minuten }}
+          FOL: ${{ inputs.min_followers }}
+        run: |
+          if [ "$MIN" = "0" ]; then
+            python -u -m narrativ.xfirst --einmal --min-followers "$FOL"
+          else
+            python -u -m narrativ.xfirst --dauer "$MIN" --min-followers "$FOL"
+          fi
