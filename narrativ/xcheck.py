@@ -49,7 +49,7 @@ def handle_of(x_link: str) -> str:
     return "" if h in {"", "i", "home", "search", "share", "intent"} else h
 
 
-async def pruefe(http: httpx.AsyncClient, ca: str, x_link: str, max_posts: int = 10) -> dict:
+async def pruefe(http: httpx.AsyncClient, ca: str, x_link: str, max_posts: int = 10, alter_min: float = 999) -> dict:
     """Gibt {'ok': bool, 'info': [Zeilen], 'rot': [..]} zurück. ok=False heisst: nicht geprüft."""
     tok = os.environ.get("X_BEARER_TOKEN")
     if not tok:
@@ -90,7 +90,10 @@ async def pruefe(http: httpx.AsyncClient, ca: str, x_link: str, max_posts: int =
         von_konto = [p for p in posts if h and users.get(p.get("author_id")) == h]
         info.append(f"{len(posts)} Posts nennen die CA, davon {len(von_konto)} vom verlinkten Konto")
         if h and not von_konto:
-            rot.append("das verlinkte X-Konto hat die CA nicht selbst gepostet (nur verlinkt?)")
+            if alter_min < 15:   # ganz frischer Coin: Konto hat die CA vielleicht noch nicht gepostet
+                info.append("WARNUNG: das verlinkte Konto hat die CA noch nicht gepostet (Coin ist erst wenige Minuten alt), später nochmal prüfen")
+            else:
+                rot.append("das verlinkte X-Konto hat die CA nicht selbst gepostet (nur verlinkt?)")
         return {"ok": True, "info": info, "rot": rot}
     except Exception as e:
         return {"ok": False, "info": [f"X-Abfrage fehlgeschlagen ({type(e).__name__})"], "rot": []}

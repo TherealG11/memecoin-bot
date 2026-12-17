@@ -146,7 +146,7 @@ async def runde(http, gesehen: dict, a):
                 b["urteil"] = "NEIN"
         if b and (b["kat"] == "Projekt" or a.auch_memes or (a.originale and b.get("original") and b["xkey"])):
             if not b["rot"]:   # X kostet Geld: nur für Coins, die alle anderen Filter bestanden haben
-                x = await pruefe(http, ca, info.get("twitter_handle") or "")
+                x = await pruefe(http, ca, info.get("twitter_handle") or "", alter_min=b["alter"])
                 b["xinfo"] = x["info"]
                 b["rot"] += x["rot"]
                 if x["rot"]:

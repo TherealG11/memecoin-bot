@@ -137,3 +137,19 @@ class XS(unittest.TestCase):
         r = asyncio.run(go())
         self.assertFalse(r["ok"])
         self.assertEqual(r["rot"], [])
+
+
+class XF(unittest.TestCase):
+    def test_fresh_coin_only_warns(self):
+        import asyncio, os, httpx
+        import narrativ.xcheck as x
+        os.environ["X_BEARER_TOKEN"] = "t"
+        def h(req):
+            if "users/by" in str(req.url):
+                return httpx.Response(200, json={"data": {"created_at": "2020-01-01T00:00:00Z", "public_metrics": {"followers_count": 25000}}})
+            return httpx.Response(200, json={"meta": {"result_count": 0}})
+        async def go(age):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(h)) as c:
+                return await x.pruefe(c, "CA", "https://x.com/alice", alter_min=age)
+        self.assertEqual(asyncio.run(go(3))["rot"], [])
+        self.assertEqual(len(asyncio.run(go(60))["rot"]), 1)
