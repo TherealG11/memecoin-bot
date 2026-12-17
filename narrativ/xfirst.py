@@ -234,7 +234,9 @@ async def main_async(a):
     st.setdefault("gesehen", {})
     end = time.time() + a.dauer * 60 if a.dauer else None
     async with httpx.AsyncClient() as http:
-        if a.einmal:   # eine Suche jetzt, Sammelmeldung mit allen Funden (auch verworfenen)
+        if a.einmal:   # eine Suche jetzt, Sammelmeldung mit allen Funden: nur auf Debug-Topic, nie auf Amens ntfy
+            os.environ["NTFY_TOPIC"] = os.environ.get("NTFY_TOPIC", "x") + "-dbg"
+            os.environ.pop("TELEGRAM_TOKEN", None)
             digest: list = []
             await runde(http, st, a, digest)
             text = "\n".join(digest[:8]) or "Keine neuen Posts mit CA von Konten, die die Mindestwerte erfüllen."

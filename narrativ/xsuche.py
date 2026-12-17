@@ -40,4 +40,7 @@ async def main(q: str):
         print(txt)
         await push(http, "X-Suche Ergebnis", txt[:3500])
 
+# Rohergebnisse gehen NIE auf Amens ntfy-Topic, nur auf ein separates Debug-Topic
+os.environ["NTFY_TOPIC"] = os.environ.get("NTFY_TOPIC", "x") + "-dbg"
+os.environ.pop("TELEGRAM_TOKEN", None)
 asyncio.run(main(sys.argv[1]))
