@@ -32,6 +32,19 @@ def ist_sprung(attrs: dict, now: float, min_mc: float, max_alter: float) -> bool
     return float(attrs.get("fdv_usd") or 0) >= min_mc and alter_min(attrs.get("pool_created_at", ""), now) <= max_alter and vol >= 5000
 
 
+def holder_signal(count: int, alter: float, min_holder: int = 400, min_pro_min: float = 20.0) -> bool:
+    """Schnelles Holder-Wachstum (George: 1.150 Holder in 15 Min = 77/Min) zählt als Signal, auch bei unsicherem Ursprung."""
+    return count >= min_holder and count / max(alter, 1.0) >= min_pro_min
+
+
+async def holder_von(http, ca: str):
+    try:
+        d = (await http.get(f"{GT}/tokens/{ca}/info", timeout=15)).json()["data"]["attributes"]
+        return int((d.get("holders") or {}).get("count") or 0)
+    except Exception:
+        return 0
+
+
 async def ursprung(http, ca: str):
     """(Text, X-Handle) zum Ursprung des Coins: X-Post, YouTube, TikTok/Instagram oder Hinweis, dass keiner gefunden wurde."""
     try:
@@ -63,6 +76,7 @@ async def ursprung(http, ca: str):
 
 async def runde(http, st: dict, a):
     now = time.time()
+    st["hq"] = 0
     for pfad in ("/new_pools?page=1", "/trending_pools?page=1"):
         r = await http.get(GT + pfad, timeout=20)
         if r.status_code != 200:
@@ -71,7 +85,19 @@ async def runde(http, st: dict, a):
         for p in r.json().get("data", []):
             at = p["attributes"]
             ca = (p.get("relationships", {}).get("base_token", {}).get("data", {}).get("id") or "").replace("solana_", "")
-            if not ca or ca in st["ca"] or not ist_sprung(at, now, a.min_mc, a.max_alter):
+            if not ca or ca in st["ca"]:
+                continue
+            alter = alter_min(at.get("pool_created_at", ""), now)
+            vol1 = float((at.get("volume_usd") or {}).get("h1") or 0)
+            holder = 0
+            # Holder-Wachstum: nur für Pools mit echtem Handel, höchstens 4 Abfragen pro Runde (GeckoTerminal-Limit)
+            if ca not in st["h"] and alter <= 30 and float(at.get("fdv_usd") or 0) >= 20000 and vol1 >= 5000 and st["hq"] < 4:
+                st["h"].add(ca)
+                st["hq"] += 1
+                holder = await holder_von(http, ca)
+                await asyncio.sleep(2.5)
+            h_sig = holder_signal(holder, alter)
+            if not (h_sig or ist_sprung(at, now, a.min_mc, a.max_alter)):
                 continue
             st["ca"][ca] = now
             text, h = await ursprung(http, ca)
@@ -81,15 +107,16 @@ async def runde(http, st: dict, a):
             vol = (at.get("volume_usd") or {}).get("h1") or 0
             pc = at.get("price_change_percentage") or {}
             name = (at.get("name") or "?").split(" / ")[0]
-            await push(http, f"Sprung: {name}",
-                       f"{ca}\nMC {float(at['fdv_usd'])/1000:,.0f}K $ in {alter_min(at['pool_created_at'], now):.0f} Min, Volumen 1 h {float(vol)/1000:,.0f}K $, "
+            extra = f"\nHolder: {holder:,} nach {alter:.0f} Min ({holder/max(alter,1):.0f} pro Min)" if holder else ""
+            await push(http, f"{'Holder-Wachstum' if h_sig else 'Sprung'}: {name}",
+                       f"{ca}{extra}\nMC {float(at['fdv_usd'])/1000:,.0f}K $ in {alter_min(at['pool_created_at'], now):.0f} Min, Volumen 1 h {float(vol)/1000:,.0f}K $, "
                        f"5m {pc.get('m5', '?')} %, 1h {pc.get('h1', '?')} %\n{text}", ca)
             await push_ca(http, ca)
         await asyncio.sleep(3)
 
 
 async def main_async(a):
-    st = {"ca": {}, "x": {}}
+    st = {"ca": {}, "x": {}, "h": set(), "hq": 0}
     end = time.time() + a.dauer * 60 if a.dauer else None
     async with httpx.AsyncClient() as http:
         while True:

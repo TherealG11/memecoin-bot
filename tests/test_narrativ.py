@@ -260,3 +260,11 @@ class SprungTest(unittest.TestCase):
         self.assertFalse(ist_sprung({**a, "pool_created_at": iso(30)}, now, 50000, 15))   # zu alt
         self.assertFalse(ist_sprung({**a, "volume_usd": {"h1": "100"}}, now, 50000, 15))   # nur Startwert
         self.assertFalse(ist_sprung({**a, "fdv_usd": "20000"}, now, 50000, 15))           # MC zu klein
+
+
+class HolderTest(unittest.TestCase):
+    def test_holder_signal(self):
+        from narrativ.sprung import holder_signal
+        self.assertTrue(holder_signal(1150, 15))     # George
+        self.assertFalse(holder_signal(300, 5))      # zu wenige
+        self.assertFalse(holder_signal(500, 60))     # zu langsam
