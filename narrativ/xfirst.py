@@ -55,7 +55,8 @@ def poster_ok(user: dict, min_followers: int, min_age_days: int, now: float) -> 
     return True, f"@{user['username']}: {f:,} Follower, Konto {age/365:.1f} Jahre alt"
 
 
-def coin_urteil(info: dict, poster: str, pool: dict, holders: dict | None, min_mcap: float, max_mcap: float, max_alter: float, now: float) -> tuple[list[str], list[str]]:
+def coin_urteil(info: dict, poster: str, pool: dict, holders: dict | None, min_mcap: float, max_mcap: float, max_alter: float, now: float,
+                post_alter_min: float = 0, drawdown: float = 0, recall_max: float = 2880) -> tuple[list[str], list[str]]:
     """Gibt (rote Signale, Hinweise) zurück. Leere rote Liste = Treffer."""
     rot, hinweis = [], []
     tw = (info.get("twitter_handle") or "").lower()
@@ -70,9 +71,16 @@ def coin_urteil(info: dict, poster: str, pool: dict, holders: dict | None, min_m
         created = calendar.timegm(time.strptime(pool["pool_created_at"][:19], "%Y-%m-%dT%H:%M:%S"))
         alter = (now - created) / 60
         if alter > max_alter:
-            rot.append(f"Coin schon {alter:.0f} Min alt (max {max_alter:.0f})")
+            if alter <= recall_max and post_alter_min <= 30:
+                hinweis.append(f"NEUER POST zu älterem Coin ({alter/60:.1f} Std. alt): Re-Call")
+            else:
+                rot.append(f"Coin schon {alter:.0f} Min alt (max {max_alter:.0f})")
     except (KeyError, ValueError):
         hinweis.append("Alter unbekannt")
+    if post_alter_min > 30:
+        rot.append(f"Post schon {post_alter_min:.0f} Min alt (max 30)")
+    if drawdown > 0.40:
+        rot.append(f"{drawdown:.0%} unter dem Hoch (schon gelaufen und gefallen)")
     if info.get("mint_authority") not in ("no", None) or info.get("freeze_authority") not in ("no", None):
         rot.append("Mint-/Freeze-Recht nicht entzogen")
     try:
@@ -106,6 +114,17 @@ async def holders_von(http: httpx.AsyncClient, ca: str) -> dict | None:
         return {"top9": sum(rest), "max": max(rest)}
     except Exception:
         return None
+
+
+async def drawdown_von(http, pool_addr: str) -> float:
+    """Abstand des aktuellen Kurses zum Hoch der letzten ~8 Std. (5-Min-Kerzen). 0 bei Fehler."""
+    try:
+        d = await gt(http, f"/pools/{pool_addr}/ohlcv/minute?aggregate=5&limit=100")
+        rows = d["data"]["attributes"]["ohlcv_list"]       # [ts, o, h, l, c, v], neueste zuerst
+        hoch, jetzt = max(float(r[2]) for r in rows), float(rows[0][4])
+        return max(0.0, 1 - jetzt / hoch) if hoch else 0.0
+    except Exception:
+        return 0.0
 
 
 async def gt(http, path):
@@ -155,7 +174,13 @@ async def runde(http, st: dict, a, digest: list | None = None):
                 print(f"[x-first] {ca}: keine Daten", flush=True)
                 continue
             holders = await holders_von(http, ca)
-            rot, hinweis = coin_urteil(info, u["username"], pools[0]["attributes"], holders, a.min_mcap, a.max_mcap, a.max_alter, now)
+            try:
+                post_alter = (now - calendar.timegm(time.strptime(t["created_at"][:19], "%Y-%m-%dT%H:%M:%S"))) / 60
+            except (KeyError, ValueError):
+                post_alter = 0
+            dd = await drawdown_von(http, pools[0]["attributes"]["address"])
+            rot, hinweis = coin_urteil(info, u["username"], pools[0]["attributes"], holders, a.min_mcap, a.max_mcap, a.max_alter, now,
+                                       post_alter_min=post_alter, drawdown=dd)
             if digest is not None:
                 pa0 = pools[0]["attributes"]
                 digest.append(f"{info.get('name')} ({float(pa0.get('fdv_usd') or 0)/1000:,.0f}K $){' [Check rot]' if rot else ''}\n"
@@ -166,7 +191,7 @@ async def runde(http, st: dict, a, digest: list | None = None):
             pa = pools[0]["attributes"]
             # Kurzformat: X-Link und Adresse, den Rest prüft Amen selbst
             await push(http, f"X-Treffer: {info.get('name')}",
-                       f"https://x.com/{u['username']}/status/{t['id']}\n{ca}", ca)
+                       f"{'NEUER POST (Re-Call) ' if any('Re-Call' in h for h in hinweis) else ''}https://x.com/{u['username']}/status/{t['id']}\n{ca}", ca)
             await push_ca(http, ca)
     json.dump(st, open(SEEN, "w"))
 
@@ -203,7 +228,7 @@ def main():
     ap.add_argument("--min-konto-tage", type=int, default=180)
     ap.add_argument("--min-mcap", type=float, default=5000)
     ap.add_argument("--max-mcap", type=float, default=100_000)
-    ap.add_argument("--max-alter", type=float, default=240, help="Minuten seit Pool-Start")
+    ap.add_argument("--max-alter", type=float, default=60, help="Minuten seit Pool-Start (ältere Coins nur bei neuem Post, Re-Call)")
     a = ap.parse_args()
     try:
         asyncio.run(main_async(a))
