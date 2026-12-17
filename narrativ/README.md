@@ -17,3 +17,8 @@ Alarme landen zusätzlich in `narrativ/alarme.jsonl`. Top-10 enthält Dev und is
 
 ## Telegram-Tracker (Papier, eine Woche)
 `python -m narrativ.telegram_tracker --kanal NAME` liest öffentliche Kanäle (t.me/s/NAME), erfasst genannte Pump.fun-Coins als Calls und misst Kurs nach 5 Min / 30 Min / 4 h / 24 h. `--bericht` zeigt pro Kanal 2x-Quote und Rug-Quote. «Bewährt» erst nach 7 Tagen, mindestens 20 bewerteten Calls, 2x-Quote ab 15 % und Rug-Quote höchstens 40 %. Kanalliste: `narrativ/kanaele.json`. Der Scanner stuft Coins zusätzlich als «Projekt» oder «Meme» ein (Projekt: Website oder GitHub plus Beschreibung); bei «Projekt» entfällt die 30-Min-Grenze, die Sicherheitschecks bleiben.
+
+## Projekt-Radar (`python -m narrativ.radar`)
+Mit `--originale` meldet er auch Memes, wenn sie der ERSTE Coin mit einem bestimmten X-Konto oder X-Post sind; spätere Coins mit demselben X-Link gelten als Kopie (NEIN). X-Konto-Alter und Follower liest er nicht (bezahlte API).
+
+Fragt alle 2 Min GeckoTerminal (trending und neue Pools) ab, holt pro Coin Website, X-Handle, Beschreibung, Mint-/Freeze-Recht und Dev-Anteil. Meldet per ntfy Coins mit «Projekt»-Auftritt, höchstens 90 Min alt, ab 10K $ Marktwert, mit Urteil und roten Signalen. Mit `--auch-memes` auch ohne Projekt. Grenzen: Ein Coin taucht erst auf, wenn er bei GeckoTerminal als Pool existiert und im Trend oder neu ist (Pump.fun-Coins vor der Migration oft nicht). Ob das Produkt live ist, prüft ein Mensch. Workflow: «Projekt-Radar (von Hand starten)».

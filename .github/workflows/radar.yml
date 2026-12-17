@@ -1,0 +1,31 @@
+name: Projekt-Radar (von Hand starten)
+
+# Sucht junge Coins mit echtem Projekt-Auftritt (Website, X-Konto, Beschreibung) und Aufmerksamkeit.
+# Meldung per ntfy. Voraussetzung: Repo-Secret NTFY_TOPIC. Kauft/verkauft nie.
+on:
+  workflow_dispatch:
+    inputs:
+      minuten:
+        description: "Laufzeit in Minuten (max 330)"
+        required: true
+        default: "330"
+
+concurrency:
+  group: radar
+  cancel-in-progress: true
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install websockets httpx
+      - name: Radar
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MIN: ${{ inputs.minuten }}
+        run: python -u -m narrativ.radar --dauer "$MIN" --min-mcap 15000 --max-mcap 60000 --max-alter 120 --originale

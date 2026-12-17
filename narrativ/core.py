@@ -13,7 +13,6 @@ STOP = {"the", "of", "and", "coin", "token", "sol", "solana", "pump", "meme", "a
         "last", "one", "first", "game", "real", "with", "that", "you", "all", "not", "are"}
 # Grenzen aus Amens Plan
 MAX_AGE_S = 30 * 60
-MAX_MULT = 10
 MIN_MCAP_USD = 10_000
 MAX_DEV = 0.05
 MAX_TOP10 = 0.30
@@ -166,8 +165,7 @@ def evaluate(c: Coin, now: float, sol_usd: float) -> dict:
     if age > MAX_AGE_S and kat == "Meme":
         red.append(f"älter als 30 Min ({age/60:.0f} Min)")
     mult = c.mcap_sol / c.start_mcap_sol if c.start_mcap_sol else 0
-    if mult > MAX_MULT:
-        red.append(f"{mult:.1f}x seit Start (max 10x)")
+    # Anstieg seit Start nur als Info (steht in "mult"), kein rotes Signal
     usd = c.mcap_sol * sol_usd
     if usd < MIN_MCAP_USD:
         red.append(f"Marktwert {usd:,.0f} $ unter 10K $")

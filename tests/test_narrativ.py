@@ -70,3 +70,35 @@ class SC(unittest.TestCase):
         self.assertEqual(schnellcheck({"alter_min": 5, "mcap": 20000})[0], "UNKLAR")
         self.assertEqual(schnellcheck({"alter_min": 90, "mcap": 5000})[0], "NEIN")
         self.assertEqual(schnellcheck({})[0], "UNKLAR")
+
+
+class RD(unittest.TestCase):
+    def test_noah_like(self):
+        import time as _t
+        from narrativ.radar import bewerte
+        now = _t.time()
+        iso = _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime(now - 20 * 60))
+        pool = {"attributes": {"pool_created_at": iso, "market_cap_usd": "49000"}}
+        info = {"symbol": "LOOT", "websites": ["https://playloot.example"], "twitter_handle": "PlayLootSol",
+                "description": "Browser FPS on Solana with real-money stakes, live servers and on-chain payouts.",
+                "mint_authority": "no", "freeze_authority": "no", "developer_holding_percentage": "0.0",
+                "holders": {"distribution_percentage": None}}
+        b = bewerte(pool, info, 90, 10000, now)
+        self.assertEqual(b["kat"], "Projekt")
+        self.assertTrue(b["handle_passt"])
+        self.assertEqual(b["rot"], [])
+        info["developer_holding_percentage"] = "12"
+        self.assertTrue(any("Dev" in r for r in bewerte(pool, info, 90, 10000, now)["rot"]))
+        self.assertIsNone(bewerte(pool, info, 10, 10000, now))
+
+
+class OR(unittest.TestCase):
+    def test_original_copy(self):
+        from narrativ.radar import original_oder_kopie, x_key
+        k = x_key("alice/status/123")
+        self.assertEqual(k, "post:123")
+        g = {}
+        self.assertEqual(original_oder_kopie("A", 100, k, g), (True, 0))
+        self.assertEqual(original_oder_kopie("B", 200, k, g), (False, 1))
+        self.assertEqual(x_key("https://x.com/Alice"), "acc:alice")
+        self.assertEqual(x_key("i/status/9"), "post:9")
