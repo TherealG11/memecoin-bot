@@ -1,0 +1,123 @@
+"""DexScreener-Profile-Radar: fragt alle ~60 s token-profiles/latest/v1 ab (Solana) und meldet NEUE Profile
+mit Website oder X-Link sofort per ntfy: CA, Links, Alter, MC. Kauft/verkauft nie.
+Gut = «CA steht auf der Website»; sonst «UNSICHER». Klare Kopie (gleiches X-Konto wie ein früherer Coin) wird nicht gemeldet.
+  NTFY_TOPIC=... python -m narrativ.profile --dauer 330"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import re
+import time
+
+import httpx
+
+from narrativ.scanner import push, push_ca
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+STATE = os.path.join(HERE, "profile_gesehen.json")
+DS = "https://api.dexscreener.com"
+
+
+def links_von(p: dict) -> dict:
+    out = {}
+    for l in p.get("links") or []:
+        t = (l.get("type") or l.get("label") or "").lower()
+        if l.get("url"):
+            out.setdefault("website" if t in ("website", "site") else t, l["url"])
+    return out
+
+
+def handle_von(url: str) -> str:
+    m = re.search(r"(?:x|twitter)\.com/([A-Za-z0-9_]+)", url or "")
+    h = m.group(1).lower() if m else ""
+    return "" if h in {"i", "home", "search", "share", "intent"} else h
+
+
+def bewerte(ca_auf_site: bool, hat_x: bool, hat_site: bool) -> str:
+    if ca_auf_site:
+        return "GUT: CA steht auf der Website"
+    if hat_site and hat_x:
+        return "UNSICHER: Website und X, aber CA steht nicht auf der Website"
+    return "UNSICHER: " + ("nur Website" if hat_site else "nur X-Link") + ", CA nirgends bestätigt"
+
+
+async def runde(http, st: dict):
+    r = await http.get(f"{DS}/token-profiles/latest/v1", timeout=20)
+    if r.status_code != 200:
+        print(f"[profile] HTTP {r.status_code}", flush=True)
+        return
+    now = time.time()
+    for p in r.json():
+        if p.get("chainId") != "solana" or p["tokenAddress"] in st["ca"]:
+            continue
+        ca = p["tokenAddress"]
+        st["ca"][ca] = now
+        lk = links_von(p)
+        if not (lk.get("website") or lk.get("twitter")):
+            continue
+        h = handle_von(lk.get("twitter", ""))
+        if h and h in st["x"] and st["x"][h] != ca:
+            print(f"[profile] Kopie {ca} (X @{h} gehört {st['x'][h]})", flush=True)
+            continue
+        if h:
+            st["x"][h] = ca
+        site_ok = False
+        if lk.get("website"):
+            try:
+                site_ok = ca in (await http.get(lk["website"], timeout=12, follow_redirects=True)).text
+            except Exception:
+                pass
+        name, alter, mc = "?", "?", "?"
+        try:
+            pairs = (await http.get(f"{DS}/tokens/v1/solana/{ca}", timeout=15)).json()
+            if pairs:
+                b = max(pairs, key=lambda x: (x.get("liquidity") or {}).get("usd", 0))
+                name = b["baseToken"]["symbol"]
+                mc = f"{(b.get('marketCap') or b.get('fdv') or 0)/1000:,.1f}K $"
+                if b.get("pairCreatedAt"):
+                    m = (now * 1000 - b["pairCreatedAt"]) / 60000
+                    alter = f"{m:.0f} Min" if m < 120 else f"{m/60:.1f} Std."
+        except Exception:
+            pass
+        urteil = bewerte(site_ok, bool(h), bool(lk.get("website")))
+        text = (f"{ca}\nAlter {alter}, MC {mc}\n" + "\n".join(f"{k}: {v}" for k, v in lk.items() if k in ("website", "twitter", "telegram"))
+                + f"\n{urteil}")
+        await push(http, f"{urteil.split(':')[0]}: {name} (Profil neu)", text, ca)
+        await push_ca(http, ca)
+    json.dump(st, open(STATE, "w"))
+
+
+async def main_async(a):
+    st = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    st.setdefault("ca", {})
+    st.setdefault("x", {})
+    first = not st["ca"]
+    end = time.time() + a.dauer * 60 if a.dauer else None
+    async with httpx.AsyncClient() as http:
+        if first:   # ersten Lauf nur Stand merken (keine alten Profile melden)
+            for p in (await http.get(f"{DS}/token-profiles/latest/v1", timeout=20)).json():
+                st["ca"][p["tokenAddress"]] = time.time()
+                h = handle_von(links_von(p).get("twitter", ""))
+                if h:
+                    st["x"].setdefault(h, p["tokenAddress"])
+        while True:
+            try:
+                await runde(http, st)
+            except Exception as e:
+                print(f"[profile] Fehler: {type(e).__name__} {e}", flush=True)
+            if not end or time.time() > end:
+                return
+            await asyncio.sleep(a.intervall)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dauer", type=float, default=0)
+    ap.add_argument("--intervall", type=float, default=60, help="Sekunden")
+    asyncio.run(main_async(ap.parse_args()))
+
+
+if __name__ == "__main__":
+    main()
