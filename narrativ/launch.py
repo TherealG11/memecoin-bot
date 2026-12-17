@@ -14,10 +14,12 @@ import time
 import httpx
 import websockets
 
+from narrativ.dipwatch import DipWatch
 from narrativ.profile import echte_website, handle_von, post_likes
 from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok
 from narrativ.scanner import PP, load_meta, push, push_ca
 
+DIP = DipWatch()
 CHECKS = (20, 60, 180, 600)   # Sekunden nach dem Start: Website auf CA prüfen
 
 
@@ -41,6 +43,7 @@ async def beobachte(http, st: dict, coin: dict, meta: dict):
             await push(http, f"GUT: {coin.get('symbol')} (Start vor {s} s)",
                        f"{ca}\nWebsite: {web}\nX: {tw or '-'}\nProjekt, CA steht auf der Website, {coin.get('name')}", ca)
             await push_ca(http, ca)
+            DIP.add(ca, coin.get("symbol") or "?", handle_von(tw))
             return
 
 
@@ -63,6 +66,8 @@ async def main_async(a):
                         if n % 200 == 0:
                             print(f"[launch] {n} Launches gelesen", flush=True)
                         asyncio.create_task(verarbeite(http, st, m))
+                if n % 100 == 0:
+                    asyncio.create_task(DIP.tick(http))
             except (OSError, websockets.WebSocketException) as e:
                 print(f"[launch] Verbindung weg ({e}), neu in 5 s", flush=True)
                 await asyncio.sleep(5)
@@ -79,6 +84,7 @@ async def verarbeite(http, st, m):
             await push(http, f"Meme: {m.get('symbol')} (X-Post vor Launch)",
                        f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes", m["mint"])
             await push_ca(http, m["mint"])
+            DIP.add(m["mint"], m.get("symbol") or "?", pl[1])
             return
         if not (echte_website(meta["website"]) and h):
             return

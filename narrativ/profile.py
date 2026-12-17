@@ -13,6 +13,7 @@ import time
 
 import httpx
 
+from narrativ.dipwatch import DipWatch
 from narrativ.scanner import push, push_ca
 from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok
 
@@ -63,6 +64,9 @@ def bewerte(ca_auf_site: bool, hat_x: bool, hat_site: bool) -> str:
     if hat_site and hat_x:
         return "UNSICHER: Website und X, aber CA steht nicht auf der Website"
     return "UNSICHER: " + ("nur Website" if hat_site else "nur X-Link") + ", CA nirgends bestätigt"
+
+
+DIP = DipWatch()
 
 
 async def runde(http, st: dict):
@@ -128,6 +132,7 @@ async def runde(http, st: dict):
                 + f"\n{urteil}")
         await push(http, f"{art}: {name}", text, ca)
         await push_ca(http, ca)
+        DIP.add(ca, name, h or (pl[1] if pl else ""))
     json.dump(st, open(STATE, "w"))
 
 
@@ -135,6 +140,7 @@ async def main_async(a):
     st = json.load(open(STATE)) if os.path.exists(STATE) else {}
     st.setdefault("ca", {})
     st.setdefault("x", {})
+    zaehler = [0]
     first = not st["ca"]
     end = time.time() + a.dauer * 60 if a.dauer else None
     async with httpx.AsyncClient() as http:
@@ -147,6 +153,9 @@ async def main_async(a):
         while True:
             try:
                 await runde(http, st)
+                zaehler[0] += 1
+                if zaehler[0] % 15 == 0:   # alle ~5 Min: gemeldete Coins auf neuen Urheber-Post nach Dip prüfen
+                    await DIP.tick(http)
             except Exception as e:
                 print(f"[profile] Fehler: {type(e).__name__} {e}", flush=True)
             if not end or time.time() > end:

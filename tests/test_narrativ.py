@@ -224,3 +224,14 @@ class Beobachter(unittest.TestCase):
         g.add("unter")
         self.assertEqual(schwellen(20000, c, g), [])
         self.assertEqual(schwellen(60000, c, g)[0][0], "ueber")
+
+
+class DipTest(unittest.TestCase):
+    def test_dip_registry(self):
+        from narrativ.dipwatch import DipWatch, MAX_COINS
+        d = DipWatch()
+        d.add("a", "A", "", 1)            # ohne X-Konto nicht beobachtbar
+        self.assertEqual(len(d.coins), 0)
+        for i in range(MAX_COINS + 3):
+            d.add(f"c{i}", "C", "x", 10000)
+        self.assertEqual(len(d.coins), MAX_COINS)
