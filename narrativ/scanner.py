@@ -44,6 +44,21 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
         print(f"[push] fehlgeschlagen: {e}")
 
 
+async def push_ca(http: httpx.AsyncClient, ca: str):
+    """Zweite Meldung NUR mit der CA, damit langes Drücken und Kopieren einfach geht."""
+    topic = os.environ.get("NTFY_TOPIC")
+    print(f"CA: {ca}", flush=True)
+    try:
+        if topic:
+            await http.post(f"https://ntfy.sh/{topic}", content=ca.encode(),
+                            headers={"Title": "CA", "Click": f"https://gmgn.ai/sol/token/{ca}"})
+        tg, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+        if tg and chat:
+            await http.post(f"https://api.telegram.org/bot{tg}/sendMessage", data={"chat_id": chat, "text": ca})
+    except httpx.HTTPError as e:
+        print(f"[push] fehlgeschlagen: {e}")
+
+
 async def load_meta(http, uri: str):
     cid = uri.rstrip("/").split("/")[-1]
     for g in GATEWAYS:

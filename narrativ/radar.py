@@ -16,7 +16,7 @@ import time
 import httpx
 
 from narrativ.core import kategorie
-from narrativ.scanner import push
+from narrativ.scanner import push, push_ca
 from narrativ.xcheck import pruefe
 
 GT = "https://api.geckoterminal.com/api/v2/networks/solana"
@@ -152,6 +152,7 @@ async def runde(http, gesehen: dict, a):
                 if x["rot"]:
                     b["urteil"] = "NEIN"
             await push(http, f"Radar {b['kat']}: {info.get('name')}", text(ca, info, b), ca)
+            await push_ca(http, ca)
     json.dump(gesehen, open(SEEN, "w"))
 
 
