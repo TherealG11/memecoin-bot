@@ -43,8 +43,13 @@ async def beobachte(http, st: dict, coin: dict, meta: dict):
     for s in CHECKS:
         await asyncio.sleep(max(0, t0 + s - time.time()))
         if await site_hat_ca(http, web, ca):
-            await push(http, f"GUT: {coin.get('symbol')} (Start vor {s} s)",
-                       f"{ca}\nWebsite: {web}\nX: {tw or '-'}\nProjekt, CA steht auf der Website, {coin.get('name')}", ca)
+            ohne_x = not handle_von(tw)
+            if (await holder_pruefen(http, ca))[0]:
+                print(f"[launch] Holder rot, nicht gemeldet: {ca}", flush=True)
+                return
+            await push(http, f"{'UNSICHER' if ohne_x else 'GUT'}: {coin.get('symbol')} (Start vor {s} s)",
+                       f"{ca}\nWebsite: {web}\nX: {tw or '-'}\nProjekt, CA steht auf der Website, {coin.get('name')}"
+                       + ("\nUNSICHER: kein X-Konto, Ursprung nur die Website" if ohne_x else ""), ca)
             await push_ca(http, ca)
             DIP.add(ca, coin.get("symbol") or "?", handle_von(tw))
             return
@@ -94,15 +99,20 @@ async def verarbeite(http, st, m):
             await push_ca(http, m["mint"])
             DIP.add(m["mint"], m.get("symbol") or "?", pl[1])
             return
-        if not (echte_website(meta["website"]) and h):
+        if not echte_website(meta["website"]):
             return
         if h:
             if h in st["x"] and st["x"][h] != m["mint"]:
                 print(f"[launch] Kopie {m['mint']} (@{h})", flush=True)
                 return
             st["x"][h] = m["mint"]
-        if not projekt_ok(await konto(http, h)):
-            return
+            if not projekt_ok(await konto(http, h)):
+                return
+        else:   # kein X-Konto: Quelle ist egal, aber nur melden wenn die eigene Website die CA nennt (beobachte), dann UNSICHER
+            dom = re.sub(r"^https?://(www\.)?", "", meta["website"]).split("/")[0].lower()
+            if dom in st["x"] and st["x"][dom] != m["mint"]:
+                return
+            st["x"][dom] = m["mint"]
         await beobachte(http, st, m, meta)
     except Exception as e:
         print(f"[launch] Fehler {type(e).__name__} {e}", flush=True)
