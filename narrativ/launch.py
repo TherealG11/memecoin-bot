@@ -1,6 +1,6 @@
 """Launch-Radar: liest NEUE Pump.fun-Coins direkt beim Start (PumpPortal-Websocket), holt die Metadaten (Website, X)
 und meldet sofort, sobald die Website die CA nennt (GUT). Rechtzeitig vor jedem DexScreener-Profil.
-Coins mit Website+X ohne CA auf der Seite werden nach 10 Min einmal als UNSICHER gemeldet (max. 1 pro 2 Min).
+Mindestbasis: Projekt = echte Website + X-Konto >=1000 Follower (>=30 Tage); Meme = X-Post des Urhebers mit >=500 Likes. Sonst keine Meldung.
 Klare Kopie = gleiches X-Konto wie ein früherer Coin -> nicht gemeldet. Kauft/verkauft nie.
   NTFY_TOPIC=... python -m narrativ.launch --dauer 330"""
 from __future__ import annotations
@@ -14,7 +14,8 @@ import time
 import httpx
 import websockets
 
-from narrativ.profile import handle_von
+from narrativ.profile import echte_website, handle_von, post_likes
+from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok
 from narrativ.scanner import PP, load_meta, push, push_ca
 
 CHECKS = (20, 60, 180, 600)   # Sekunden nach dem Start: Website auf CA prüfen
@@ -31,23 +32,6 @@ async def site_hat_ca(http, url: str, ca: str) -> bool:
         return False
 
 
-async def post_check(http, tw: str) -> tuple[bool, str]:
-    """X-Post, den der Coin verlinkt: existiert er und hat er Zuspruch? (kostenlos über Syndication, kein API-Geld)"""
-    m = re.search(r"(?:x|twitter)\.com/([A-Za-z0-9_]+)/status/(\d+)", tw or "")
-    if not m:
-        return False, ""
-    try:
-        r = await http.get(f"https://cdn.syndication.twimg.com/tweet-result?id={m.group(2)}&token=a", timeout=10)
-        d = r.json()
-        likes = int(d.get("favorite_count") or 0)
-        user = (d.get("user") or {}).get("screen_name", "")
-        if not d.get("text") or user.lower() != m.group(1).lower():
-            return False, "verlinkter X-Post nicht lesbar"
-        return likes >= 30, f"X-Post von @{user}: {likes} Likes"
-    except Exception:
-        return False, "verlinkter X-Post nicht prüfbar"
-
-
 async def beobachte(http, st: dict, coin: dict, meta: dict):
     ca, web, tw = coin["mint"], meta["website"], meta["twitter"]
     t0 = time.time()
@@ -55,14 +39,9 @@ async def beobachte(http, st: dict, coin: dict, meta: dict):
         await asyncio.sleep(max(0, t0 + s - time.time()))
         if await site_hat_ca(http, web, ca):
             await push(http, f"GUT: {coin.get('symbol')} (Start vor {s} s)",
-                       f"{ca}\nWebsite: {web}\nX: {tw or '-'}\nCA steht auf der Website, {coin.get('name')}", ca)
+                       f"{ca}\nWebsite: {web}\nX: {tw or '-'}\nProjekt, CA steht auf der Website, {coin.get('name')}", ca)
             await push_ca(http, ca)
             return
-    if tw and time.time() - st["letzte_unsicher"] > 120:
-        st["letzte_unsicher"] = time.time()
-        await push(http, f"UNSICHER: {coin.get('symbol')} (Start vor 10 Min)",
-                   f"{ca}\nWebsite: {web}\nX: {tw}\nUNSICHER: Website und X, aber CA nicht auf der Website", ca)
-        await push_ca(http, ca)
 
 
 async def main_async(a):
@@ -94,21 +73,22 @@ async def verarbeite(http, st, m):
         meta = await load_meta(http, m["uri"])
         if not meta:
             return
-        if re.search(r"status/\d+", meta["twitter"]):   # Coin verlinkt einen X-Post: sofort prüfen
-            ok, txt = await post_check(http, meta["twitter"])
-            if ok:
-                await push(http, f"GUT: {m.get('symbol')} (X-Post vor Launch)",
-                           f"{meta['twitter']}\n{m['mint']}\n{txt}", m["mint"])
-                await push_ca(http, m["mint"])
-                return
-        if not web_ok(meta["website"]):
-            return
         h = handle_von(meta["twitter"])
+        pl = await post_likes(http, meta["twitter"])
+        if pl and pl[0] >= MIN_LIKES_MEME:   # Meme: viraler Post des Urhebers (>=500 Likes)
+            await push(http, f"Meme: {m.get('symbol')} (X-Post vor Launch)",
+                       f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes", m["mint"])
+            await push_ca(http, m["mint"])
+            return
+        if not (echte_website(meta["website"]) and h):
+            return
         if h:
             if h in st["x"] and st["x"][h] != m["mint"]:
                 print(f"[launch] Kopie {m['mint']} (@{h})", flush=True)
                 return
             st["x"][h] = m["mint"]
+        if not projekt_ok(await konto(http, h)):
+            return
         await beobachte(http, st, m, meta)
     except Exception as e:
         print(f"[launch] Fehler {type(e).__name__} {e}", flush=True)

@@ -14,6 +14,7 @@ import time
 import httpx
 
 from narrativ.scanner import push, push_ca
+from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "profile_gesehen.json")
@@ -33,6 +34,24 @@ def handle_von(url: str) -> str:
     m = re.search(r"(?:x|twitter)\.com/([A-Za-z0-9_]+)", url or "")
     h = m.group(1).lower() if m else ""
     return "" if h in {"i", "home", "search", "share", "intent"} else h
+
+
+async def post_likes(http, tw: str):
+    """(Likes, Autor) des verlinkten X-Posts über Syndication (kostenlos) oder None."""
+    m = re.search(r"(?:x|twitter)\.com/([A-Za-z0-9_]+)/status/(\d+)", tw or "")
+    if not m:
+        return None
+    try:
+        d = (await http.get(f"https://cdn.syndication.twimg.com/tweet-result?id={m.group(2)}&token=a", timeout=10)).json()
+        if d.get("text") and (d.get("user") or {}).get("screen_name", "").lower() == m.group(1).lower():
+            return int(d.get("favorite_count") or 0), m.group(1)
+    except Exception:
+        pass
+    return None
+
+
+def echte_website(url: str) -> bool:
+    return bool(url) and not re.search(r"(x\.com|twitter\.com|t\.me|linktr\.ee|pump\.fun|youtu|fandom\.com|wikipedia)", url)
 
 
 def bewerte(ca_auf_site: bool, hat_x: bool, hat_site: bool) -> str:
@@ -71,6 +90,18 @@ async def runde(http, st: dict):
                 site_ok = ca in (await http.get(lk["website"], timeout=12, follow_redirects=True)).text
             except Exception:
                 pass
+        # Mindestbasis: Projekt = echte Website + X-Konto mit >=1000 Followern; Meme = X-Post des Urhebers mit >=500 Likes
+        art, basis = None, ""
+        pl = await post_likes(http, lk.get("twitter", ""))
+        if pl and pl[0] >= MIN_LIKES_MEME:
+            art, basis = "Meme", f"X-Post von @{pl[1]} mit {pl[0]} Likes"
+        elif echte_website(lk.get("website", "")) and h:
+            ko = await konto(http, h)
+            if projekt_ok(ko):
+                art, basis = "Projekt", f"@{h}: {ko[0]:,} Follower, Konto {ko[1]/365:.1f} Jahre"
+        if not art:
+            print(f"[profile] zu schwach, nicht gemeldet: {ca} (@{h or '-'})", flush=True)
+            continue
         name, alter, mc = "?", "?", "?"
         try:
             pairs = (await http.get(f"{DS}/tokens/v1/solana/{ca}", timeout=15)).json()
@@ -87,10 +118,10 @@ async def runde(http, st: dict):
                     alter = f"{m:.0f} Min" if m < 120 else f"{m/60:.1f} Std."
         except Exception:
             pass
-        urteil = bewerte(site_ok, bool(h), bool(lk.get("website")))
+        urteil = ("GUT: CA steht auf der Website" if site_ok else "Kandidat") + f" ({art}: {basis})"
         text = (f"{ca}\nAlter {alter}, MC {mc}\n" + "\n".join(f"{k}: {v}" for k, v in lk.items() if k in ("website", "twitter", "telegram"))
                 + f"\n{urteil}")
-        await push(http, f"{urteil.split(':')[0]}: {name} (Profil neu)", text, ca)
+        await push(http, f"{art}: {name}", text, ca)
         await push_ca(http, ca)
     json.dump(st, open(STATE, "w"))
 

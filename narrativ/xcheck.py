@@ -97,3 +97,38 @@ async def pruefe(http: httpx.AsyncClient, ca: str, x_link: str, max_posts: int =
         return {"ok": True, "info": info, "rot": rot}
     except Exception as e:
         return {"ok": False, "info": [f"X-Abfrage fehlgeschlagen ({type(e).__name__})"], "rot": []}
+
+
+CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "konto_cache.json")
+MIN_FOLLOWERS, MIN_LIKES_MEME = 1000, 500
+
+
+async def konto(http: httpx.AsyncClient, handle: str):
+    """(Follower, Alter in Tagen) eines X-Kontos oder None (nicht prüfbar/Limit). Ergebnis wird gemerkt, 0,01 $ pro neuem Konto."""
+    handle = handle.lower()
+    cache = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
+    if handle in cache:
+        return tuple(cache[handle]) if cache[handle] else None
+    tok = os.environ.get("X_BEARER_TOKEN")
+    if not tok or not can_spend(COST_USER):
+        return None
+    try:
+        r = await http.get(f"{API}/users/by/username/{handle}", headers={"Authorization": f"Bearer {tok}"}, timeout=15,
+                           params={"user.fields": "created_at,public_metrics"})
+        if r.status_code != 200:
+            return None
+        record(COST_USER)
+        u = r.json().get("data")
+        res = None
+        if u:
+            alter = (time.time() - time.mktime(time.strptime(u["created_at"][:10], "%Y-%m-%d"))) / 86400
+            res = [u["public_metrics"]["followers_count"], alter]
+        cache[handle] = res
+        json.dump(cache, open(CACHE, "w"))
+        return tuple(res) if res else None
+    except Exception:
+        return None
+
+
+def projekt_ok(follower_alter) -> bool:
+    return bool(follower_alter) and follower_alter[0] >= MIN_FOLLOWERS and follower_alter[1] >= 30
