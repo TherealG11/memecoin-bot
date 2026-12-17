@@ -205,3 +205,15 @@ class XChart(unittest.TestCase):
         self.assertIn("schon gelaufen, -60% vom Hoch", z)
         self.assertIn("erholt sich", z)
         self.assertIn("fällt weiter", chart_zustand(300, 0.6, -2, -10, 5))
+
+
+class XVol(unittest.TestCase):
+    def test_volume_after_post(self):
+        from narrativ.xfirst import volumen_nach_post
+        # Kerzen: [ts, o, h, l, c, v], neueste zuerst; Post bei ts=1000
+        mk = lambda vs: [[1000 + 300 * (len(vs) - i - 5), 1, 1, 1, 1, v] for i, v in enumerate(vs)]
+        up = [[1900, 0, 0, 0, 0, 5000], [1600, 0, 0, 0, 0, 4000], [1300, 0, 0, 0, 0, 3000], [900, 0, 0, 0, 0, 500], [600, 0, 0, 0, 0, 400], [300, 0, 0, 0, 0, 600]]
+        self.assertIn("zieht an", volumen_nach_post(up, 1000))
+        dead = [[1900, 0, 0, 0, 0, 50], [1600, 0, 0, 0, 0, 40], [1300, 0, 0, 0, 0, 30], [900, 0, 0, 0, 0, 900], [600, 0, 0, 0, 0, 800]]
+        self.assertIn("kein Volumen", volumen_nach_post(dead, 1000))
+        self.assertIn("zu früh", volumen_nach_post([[1900, 0, 0, 0, 0, 5000]], 1800))

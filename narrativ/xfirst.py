@@ -133,11 +133,34 @@ def chart_zustand(alter_min: float, drawdown: float, pc5: float, pc1: float, pos
     return ", ".join(teile)
 
 
-async def drawdown_von(http, pool_addr: str) -> float:
-    """Abstand des aktuellen Kurses zum Hoch der letzten ~8 Std. (5-Min-Kerzen). 0 bei Fehler."""
+def volumen_nach_post(rows: list, post_ts: float) -> str:
+    """Vergleicht das Volumen pro 5-Min-Kerze nach dem Post mit den 6 Kerzen davor."""
+    if not rows:
+        return "Volumen unbekannt"
+    nach = [float(r[5]) for r in rows if r[0] >= post_ts]
+    vor = [float(r[5]) for r in rows if r[0] < post_ts][:6]
+    if len(nach) < 2:
+        return "Volumen nach dem Post: zu früh zum Beurteilen"
+    n_avg = sum(nach) / len(nach)
+    v_avg = sum(vor) / len(vor) if vor else 0
+    if n_avg < 300 or (v_avg and n_avg < 0.5 * v_avg):
+        return f"kein Volumen nach dem Post ({n_avg:,.0f} $ pro 5 Min)"
+    if v_avg and n_avg >= 1.5 * v_avg:
+        return f"Volumen zieht an ({n_avg:,.0f} $ pro 5 Min statt {v_avg:,.0f} $)"
+    return f"Volumen ähnlich wie vorher ({n_avg:,.0f} $ pro 5 Min)"
+
+
+async def kerzen_von(http, pool_addr: str) -> list:
+    """5-Min-Kerzen der letzten ~8 Std.: [ts, o, h, l, c, v], neueste zuerst. Leer bei Fehler."""
     try:
         d = await gt(http, f"/pools/{pool_addr}/ohlcv/minute?aggregate=5&limit=100")
-        rows = d["data"]["attributes"]["ohlcv_list"]       # [ts, o, h, l, c, v], neueste zuerst
+        return d["data"]["attributes"]["ohlcv_list"]
+    except Exception:
+        return []
+
+
+def drawdown_aus(rows: list) -> float:
+    try:
         hoch, jetzt = max(float(r[2]) for r in rows), float(rows[0][4])
         return max(0.0, 1 - jetzt / hoch) if hoch else 0.0
     except Exception:
@@ -195,7 +218,13 @@ async def runde(http, st: dict, a, digest: list | None = None):
                 post_alter = (now - calendar.timegm(time.strptime(t["created_at"][:19], "%Y-%m-%dT%H:%M:%S"))) / 60
             except (KeyError, ValueError):
                 post_alter = 0
-            dd = await drawdown_von(http, pools[0]["attributes"]["address"])
+            kerzen = await kerzen_von(http, pools[0]["attributes"]["address"])
+            dd = drawdown_aus(kerzen)
+            try:
+                post_ts = calendar.timegm(time.strptime(t["created_at"][:19], "%Y-%m-%dT%H:%M:%S"))
+            except (KeyError, ValueError):
+                post_ts = now
+            vol_txt = volumen_nach_post(kerzen, post_ts)
             # Alter, Post-Alter und Abstand zum Hoch filtern nicht mehr, sie stehen als Chart-Hinweis in der Meldung
             rot, hinweis = coin_urteil(info, u["username"], pools[0]["attributes"], holders, a.min_mcap, a.max_mcap, 1e9, now)
             pa1 = pools[0]["attributes"]
@@ -204,7 +233,7 @@ async def runde(http, st: dict, a, digest: list | None = None):
             except (KeyError, ValueError):
                 alter_min = 0
             pcs = pa1.get("price_change_percentage") or {}
-            chart = chart_zustand(alter_min, dd, float(pcs.get("m5") or 0), float(pcs.get("h1") or 0), post_alter)
+            chart = chart_zustand(alter_min, dd, float(pcs.get("m5") or 0), float(pcs.get("h1") or 0), post_alter) + f", {vol_txt}"
             if digest is not None:
                 pa0 = pools[0]["attributes"]
                 digest.append(f"{info.get('name')} ({float(pa0.get('fdv_usd') or 0)/1000:,.0f}K $){' [Check rot]' if rot else ''}\n"
