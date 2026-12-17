@@ -64,6 +64,8 @@ async def pruefe(http: httpx.AsyncClient, ca: str, x_link: str, max_posts: int =
         if h:
             r = await http.get(f"{API}/users/by/username/{h}", headers=head, timeout=15,
                                params={"user.fields": "created_at,public_metrics,verified,description"})
+            if r.status_code != 200:
+                return {"ok": False, "info": [f"X-Abfrage abgelehnt (HTTP {r.status_code}), nicht geprüft"], "rot": []}
             record(COST_USER)
             u = r.json().get("data")
             if u:
@@ -79,6 +81,8 @@ async def pruefe(http: httpx.AsyncClient, ca: str, x_link: str, max_posts: int =
         r = await http.get(f"{API}/tweets/search/recent", headers=head, timeout=15,
                            params={"query": ca, "max_results": max(10, max_posts), "tweet.fields": "author_id,created_at",
                                    "expansions": "author_id", "user.fields": "username"})
+        if r.status_code != 200:
+            return {"ok": False, "info": info + [f"X-Suche abgelehnt (HTTP {r.status_code}), nicht geprüft"], "rot": rot}
         data = r.json()
         posts = data.get("data", [])
         record(COST_POST * len(posts))

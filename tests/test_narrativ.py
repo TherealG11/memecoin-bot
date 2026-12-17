@@ -123,3 +123,17 @@ class XC(unittest.TestCase):
         os.environ.pop("X_BEARER_TOKEN", None)
         r = asyncio.run(x.pruefe(httpx.AsyncClient(), "CA", "alice"))
         self.assertFalse(r["ok"])
+
+
+class XS(unittest.TestCase):
+    def test_http_error_is_not_a_red_signal(self):
+        import asyncio, os, httpx
+        import narrativ.xcheck as x
+        os.environ["X_BEARER_TOKEN"] = "t"
+        def h(req): return httpx.Response(402, json={"title": "CreditsDepleted"})
+        async def go():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(h)) as c:
+                return await x.pruefe(c, "CA", "https://x.com/alice")
+        r = asyncio.run(go())
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["rot"], [])
