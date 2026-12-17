@@ -29,7 +29,7 @@ def to_meta(attr: dict) -> dict:
             "description": attr.get("description") or ""}
 
 
-def bewerte(pool: dict, info: dict, max_alter_min: float, min_mcap: float, now: float) -> dict | None:
+def bewerte(pool: dict, info: dict, max_alter_min: float, min_mcap: float, now: float, max_mcap: float = 0) -> dict | None:
     """None = uninteressant. Sonst Dict mit Kategorie, roten Signalen, fehlenden Daten."""
     pa = pool["attributes"]
     try:
@@ -38,7 +38,7 @@ def bewerte(pool: dict, info: dict, max_alter_min: float, min_mcap: float, now: 
         return None
     alter = (now - created) / 60
     mcap = float(pa.get("market_cap_usd") or pa.get("fdv_usd") or 0)
-    if alter > max_alter_min or mcap < min_mcap:
+    if alter > max_alter_min or mcap < min_mcap or (max_mcap and mcap > max_mcap):
         return None
     meta = to_meta(info)
     kat = kategorie(meta)
@@ -108,7 +108,7 @@ async def runde(http, gesehen: dict, a):
             info = (await hole(http, f"{GT}/tokens/{ca}/info"))["data"]["attributes"]
         except Exception:
             continue
-        b = bewerte(p, info, a.max_alter, a.min_mcap, now)
+        b = bewerte(p, info, a.max_alter, a.min_mcap, now, a.max_mcap)
         gesehen[ca] = now
         if b and (b["kat"] == "Projekt" or a.auch_memes):
             await push(http, f"Radar {b['kat']}: {info.get('name')}", text(ca, info, b))
@@ -132,6 +132,7 @@ def main():
     ap.add_argument("--intervall", type=int, default=120)
     ap.add_argument("--max-alter", type=float, default=90, help="Minuten seit Pool-Start")
     ap.add_argument("--min-mcap", type=float, default=10_000)
+    ap.add_argument("--max-mcap", type=float, default=0, help="obere Grenze Marktwert in $ (0 = keine)")
     ap.add_argument("--auch-memes", action="store_true")
     a = ap.parse_args()
     try:
