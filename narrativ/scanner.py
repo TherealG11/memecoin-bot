@@ -45,7 +45,8 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
 
 
 async def push_ca(http: httpx.AsyncClient, ca: str):
-    """Zweite Meldung NUR mit der CA, damit langes Drücken und Kopieren einfach geht."""
+    """Keine zweite Meldung mehr (Amen: doppelt unnötig); die CA steht in der Hauptmeldung."""
+    return
     topic = os.environ.get("NTFY_TOPIC")
     print(f"CA: {ca}", flush=True)
     try:
