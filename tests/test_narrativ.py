@@ -247,3 +247,16 @@ class RaceTest(unittest.TestCase):
         self.assertIsNone(res[5])                        # nur einmal
         r2 = Rennen()
         self.assertTrue(all(r2.sehe("Paul", t * 200) is None for t in range(1, 5)))   # zu weit auseinander
+
+
+class SprungTest(unittest.TestCase):
+    def test_sprung(self):
+        import time as _t
+        from narrativ.sprung import ist_sprung
+        now = _t.time()
+        iso = lambda m: _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime(now - m * 60))
+        a = {"fdv_usd": "60000", "pool_created_at": iso(5), "volume_usd": {"h1": "20000"}}
+        self.assertTrue(ist_sprung(a, now, 50000, 15))
+        self.assertFalse(ist_sprung({**a, "pool_created_at": iso(30)}, now, 50000, 15))   # zu alt
+        self.assertFalse(ist_sprung({**a, "volume_usd": {"h1": "100"}}, now, 50000, 15))   # nur Startwert
+        self.assertFalse(ist_sprung({**a, "fdv_usd": "20000"}, now, 50000, 15))           # MC zu klein
