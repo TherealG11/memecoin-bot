@@ -156,7 +156,7 @@ async def runde(http, st: dict, a, digest: list | None = None):
     if not can_spend(COST_POST * 10, now):
         print("[x-first] Ausgabenlimit erreicht, überspringe", flush=True)
         return
-    params = {"query": a.query or QUERY, "max_results": a.max_posts, "tweet.fields": "author_id,created_at,entities",
+    params = {"query": a.query or QUERY, "max_results": a.max_posts, "tweet.fields": "author_id,created_at,entities,public_metrics",
               "expansions": "author_id", "user.fields": "username,created_at,public_metrics"}
     if st.get("since_id"):
         params["since_id"] = st["since_id"]
@@ -211,10 +211,13 @@ async def runde(http, st: dict, a, digest: list | None = None):
                 pa0 = pools[0]["attributes"]
                 digest.append(f"{info.get('name')} ({float(pa0.get('fdv_usd') or 0)/1000:,.0f}K $) {kategorie_von(info).split(' ')[0]}{' [KOPIE/FAKE]' if rot else ''}\n{chart}\n"
                               f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\n")
-            if rot:   # kein klarer Fake: UNSICHER melden mit Grund (Amen will lieber mehr Meldungen)
-                print(f"[x-first] UNSICHER {info.get('name')} {ca}: {rot}", flush=True)
-                await push(http, f"UNSICHER: {info.get('name')}",
-                           f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\nUNSICHER: {rot[0]}\n{kategorie_von(info)}", ca)
+            if rot:
+                print(f"[x-first] verworfen {info.get('name')} {ca}: {rot}", flush=True)
+                continue
+            kat = kategorie_von(info)
+            likes = (t.get("public_metrics") or {}).get("like_count", 0)
+            if kat == "Meme" and likes < 500:
+                print(f"[x-first] Meme mit nur {likes} Likes, nicht gemeldet: {ca}", flush=True)
                 continue
             pa = pools[0]["attributes"]
             # Kurzformat: X-Link und Adresse, den Rest prüft Amen selbst
