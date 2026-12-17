@@ -77,6 +77,10 @@ async def runde(http, st: dict):
             if pairs:
                 b = max(pairs, key=lambda x: (x.get("liquidity") or {}).get("usd", 0))
                 name = b["baseToken"]["symbol"]
+                pcs = b.get("priceChange") or {}
+                if min(float(pcs.get("h1") or 0), float(pcs.get("h6") or 0)) <= -50:   # gelaufen und gefallen: nur bei neuem X-Post wieder (xfirst/xkonten)
+                    print(f"[profile] gefallen, nicht gemeldet: {ca}", flush=True)
+                    continue
                 mc = f"{(b.get('marketCap') or b.get('fdv') or 0)/1000:,.1f}K $"
                 if b.get("pairCreatedAt"):
                     m = (now * 1000 - b["pairCreatedAt"]) / 60000
