@@ -21,6 +21,7 @@ from narrativ.xcheck import pruefe
 
 GT = "https://api.geckoterminal.com/api/v2/networks/solana"
 GRUPPEN: dict = {}
+WARTE: dict = {}
 SEEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "radar_gesehen.json")
 
 
@@ -149,10 +150,19 @@ async def runde(http, gesehen: dict, a):
                 x = await pruefe(http, ca, info.get("twitter_handle") or "", alter_min=b["alter"])
                 b["xinfo"] = x["info"]
                 b["rot"] += x["rot"]
+                b["x_ok"] = x["ok"]
+                b["x_warn"] = any("WARNUNG" in i for i in x["info"])
                 if x["rot"]:
                     b["urteil"] = "NEIN"
-            await push(http, f"Radar {b['kat']}: {info.get('name')}", text(ca, info, b), ca)
-            await push_ca(http, ca)
+                if b["x_warn"] and WARTE.get(ca, 0) < 4:   # später nochmal prüfen, Konto postet die CA vielleicht noch
+                    WARTE[ca] = WARTE.get(ca, 0) + 1
+                    gesehen.pop(ca, None)
+            # Aufs Handy nur, was wirklich passt: keine roten Signale, X erfolgreich geprüft, keine offene Warnung
+            if not b["rot"] and b.get("x_ok") and not b.get("x_warn"):
+                await push(http, f"Radar-Treffer: {info.get('name')}", text(ca, info, b), ca)
+                await push_ca(http, ca)
+            else:
+                print(f"[radar] nicht gemeldet: {info.get('name')} {ca} rot={b['rot']} x_ok={b.get('x_ok')}", flush=True)
     json.dump(gesehen, open(SEEN, "w"))
 
 
