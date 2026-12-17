@@ -37,8 +37,10 @@ jobs:
           MIN: ${{ inputs.minuten }}
           FOL: ${{ inputs.min_followers }}
         run: |
+          if [ "$MIN" != "0" ]; then python -u -m narrativ.xkonten --dauer "$MIN" & fi
           if [ "$MIN" = "0" ]; then
             python -u -m narrativ.xfirst --einmal --min-followers "$FOL"
           else
             python -u -m narrativ.xfirst --dauer "$MIN" --min-followers "$FOL"
           fi
+          wait
