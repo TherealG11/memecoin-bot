@@ -255,7 +255,7 @@ class SprungTest(unittest.TestCase):
         from narrativ.sprung import ist_sprung
         now = _t.time()
         iso = lambda m: _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime(now - m * 60))
-        a = {"fdv_usd": "60000", "pool_created_at": iso(5), "volume_usd": {"h1": "20000"}}
+        a = {"fdv_usd": "60000", "pool_created_at": iso(5), "volume_usd": {"h1": "30000"}}
         self.assertTrue(ist_sprung(a, now, 50000, 15))
         self.assertFalse(ist_sprung({**a, "pool_created_at": iso(30)}, now, 50000, 15))   # zu alt
         self.assertFalse(ist_sprung({**a, "volume_usd": {"h1": "100"}}, now, 50000, 15))   # nur Startwert
@@ -266,5 +266,5 @@ class HolderTest(unittest.TestCase):
     def test_holder_signal(self):
         from narrativ.sprung import holder_signal
         self.assertTrue(holder_signal(1150, 15))     # George
-        self.assertFalse(holder_signal(300, 5))      # zu wenige
+        self.assertFalse(holder_signal(200, 5))      # zu wenige
         self.assertFalse(holder_signal(500, 60))     # zu langsam

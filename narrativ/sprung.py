@@ -29,10 +29,10 @@ def alter_min(created: str, now: float) -> float:
 def ist_sprung(attrs: dict, now: float, min_mc: float, max_alter: float) -> bool:
     vol = float((attrs.get("volume_usd") or {}).get("h1") or 0)
     # Volumen-Mindestwert: filtert Pools, deren Marktwert nur ein Startwert ohne Handel ist
-    return float(attrs.get("fdv_usd") or 0) >= min_mc and alter_min(attrs.get("pool_created_at", ""), now) <= max_alter and vol >= 5000
+    return float(attrs.get("fdv_usd") or 0) >= min_mc and alter_min(attrs.get("pool_created_at", ""), now) <= max_alter and vol >= 15000
 
 
-def holder_signal(count: int, alter: float, min_holder: int = 400, min_pro_min: float = 20.0) -> bool:
+def holder_signal(count: int, alter: float, min_holder: int = 250, min_pro_min: float = 15.0) -> bool:
     """Schnelles Holder-Wachstum (George: 1.150 Holder in 15 Min = 77/Min) zählt als Signal, auch bei unsicherem Ursprung."""
     return count >= min_holder and count / max(alter, 1.0) >= min_pro_min
 
@@ -77,7 +77,7 @@ async def ursprung(http, ca: str):
 async def runde(http, st: dict, a):
     now = time.time()
     st["hq"] = 0
-    for pfad in ("/new_pools?page=1", "/trending_pools?page=1"):
+    for pfad in ("/new_pools?page=1", "/new_pools?page=2", "/new_pools?page=3", "/trending_pools?page=1", "/trending_pools?page=2"):
         r = await http.get(GT + pfad, timeout=20)
         if r.status_code != 200:
             await asyncio.sleep(20)
@@ -90,8 +90,8 @@ async def runde(http, st: dict, a):
             alter = alter_min(at.get("pool_created_at", ""), now)
             vol1 = float((at.get("volume_usd") or {}).get("h1") or 0)
             holder = 0
-            # Holder-Wachstum: nur für Pools mit echtem Handel, höchstens 4 Abfragen pro Runde (GeckoTerminal-Limit)
-            if ca not in st["h"] and alter <= 30 and float(at.get("fdv_usd") or 0) >= 20000 and vol1 >= 5000 and st["hq"] < 4:
+            # Holder-Wachstum: nur für Pools mit echtem Handel, höchstens 6 Abfragen pro Runde (GeckoTerminal-Limit)
+            if ca not in st["h"] and alter <= 30 and float(at.get("fdv_usd") or 0) >= 20000 and vol1 >= 5000 and st["hq"] < 6:
                 st["h"].add(ca)
                 st["hq"] += 1
                 holder = await holder_von(http, ca)
