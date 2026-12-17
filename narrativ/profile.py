@@ -58,6 +58,8 @@ async def runde(http, st: dict):
         if not (lk.get("website") or lk.get("twitter")):
             continue
         h = handle_von(lk.get("twitter", ""))
+        if not h and not lk.get("website"):   # nur X-Community/Telegram, kein eigenes X-Konto, keine Website: nie melden
+            continue
         if h and h in st["x"] and st["x"][h] != ca:
             print(f"[profile] Kopie {ca} (X @{h} gehört {st['x'][h]})", flush=True)
             continue
