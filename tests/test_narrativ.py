@@ -211,3 +211,16 @@ class Profil(unittest.TestCase):
         self.assertTrue(bewerte(False, True, True).startswith("UNSICHER"))
         self.assertEqual(handle_von("https://x.com/Foo/status/1"), "foo")
         self.assertEqual(links_von({"links": [{"type": "twitter", "url": "https://x.com/a"}, {"label": "Website", "url": "https://a.fun"}]})["twitter"], "https://x.com/a")
+
+
+class Beobachter(unittest.TestCase):
+    def test_schwellen_nur_einmal(self):
+        from narrativ.beobachter import schwellen
+        c = {"mc_unter": 25000, "mc_ueber": 50000}
+        g = set()
+        self.assertEqual(schwellen(30000, c, g), [])
+        r = schwellen(20000, c, g)
+        self.assertEqual(r[0][0], "unter")
+        g.add("unter")
+        self.assertEqual(schwellen(20000, c, g), [])
+        self.assertEqual(schwellen(60000, c, g)[0][0], "ueber")
