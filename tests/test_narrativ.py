@@ -90,3 +90,15 @@ class RD(unittest.TestCase):
         info["developer_holding_percentage"] = "12"
         self.assertTrue(any("Dev" in r for r in bewerte(pool, info, 90, 10000, now)["rot"]))
         self.assertIsNone(bewerte(pool, info, 10, 10000, now))
+
+
+class OR(unittest.TestCase):
+    def test_original_copy(self):
+        from narrativ.radar import original_oder_kopie, x_key
+        k = x_key("alice/status/123")
+        self.assertEqual(k, "post:123")
+        g = {}
+        self.assertEqual(original_oder_kopie("A", 100, k, g), (True, 0))
+        self.assertEqual(original_oder_kopie("B", 200, k, g), (False, 1))
+        self.assertEqual(x_key("https://x.com/Alice"), "acc:alice")
+        self.assertEqual(x_key("i/status/9"), "post:9")

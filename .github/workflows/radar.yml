@@ -28,4 +28,4 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           MIN: ${{ inputs.minuten }}
-        run: python -u -m narrativ.radar --dauer "$MIN" --min-mcap 15000 --max-mcap 60000 --max-alter 120
+        run: python -u -m narrativ.radar --dauer "$MIN" --min-mcap 15000 --max-mcap 60000 --max-alter 120 --originale
