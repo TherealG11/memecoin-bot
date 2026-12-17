@@ -116,6 +116,23 @@ async def holders_von(http: httpx.AsyncClient, ca: str) -> dict | None:
         return None
 
 
+def chart_zustand(alter_min: float, drawdown: float, pc5: float, pc1: float, post_alter_min: float) -> str:
+    """Kurzer Chart-Hinweis für die Meldung (ersetzt harte Filter)."""
+    teile = []
+    if drawdown >= 0.40:
+        teile.append(f"schon gelaufen, -{drawdown:.0%} vom Hoch" + (", erholt sich" if pc1 > 5 or pc5 > 3 else ", fällt weiter" if pc1 < -5 else ""))
+    elif alter_min < 60 and drawdown < 0.2:
+        teile.append("frisch")
+    elif pc1 >= 20:
+        teile.append("läuft gerade")
+    else:
+        teile.append(f"{drawdown:.0%} unter dem Hoch" if drawdown > 0.05 else "nahe am Hoch")
+    teile.append(f"5m {pc5:+.0f} %, 1h {pc1:+.0f} %")
+    teile.append(f"Coin {alter_min/60:.1f} Std. alt" if alter_min >= 60 else f"Coin {alter_min:.0f} Min alt")
+    teile.append(f"Post vor {post_alter_min:.0f} Min")
+    return ", ".join(teile)
+
+
 async def drawdown_von(http, pool_addr: str) -> float:
     """Abstand des aktuellen Kurses zum Hoch der letzten ~8 Std. (5-Min-Kerzen). 0 bei Fehler."""
     try:
@@ -179,8 +196,15 @@ async def runde(http, st: dict, a, digest: list | None = None):
             except (KeyError, ValueError):
                 post_alter = 0
             dd = await drawdown_von(http, pools[0]["attributes"]["address"])
-            rot, hinweis = coin_urteil(info, u["username"], pools[0]["attributes"], holders, a.min_mcap, a.max_mcap, a.max_alter, now,
-                                       post_alter_min=post_alter, drawdown=dd)
+            # Alter, Post-Alter und Abstand zum Hoch filtern nicht mehr, sie stehen als Chart-Hinweis in der Meldung
+            rot, hinweis = coin_urteil(info, u["username"], pools[0]["attributes"], holders, a.min_mcap, a.max_mcap, 1e9, now)
+            pa1 = pools[0]["attributes"]
+            try:
+                alter_min = (now - calendar.timegm(time.strptime(pa1["pool_created_at"][:19], "%Y-%m-%dT%H:%M:%S"))) / 60
+            except (KeyError, ValueError):
+                alter_min = 0
+            pcs = pa1.get("price_change_percentage") or {}
+            chart = chart_zustand(alter_min, dd, float(pcs.get("m5") or 0), float(pcs.get("h1") or 0), post_alter)
             if digest is not None:
                 pa0 = pools[0]["attributes"]
                 digest.append(f"{info.get('name')} ({float(pa0.get('fdv_usd') or 0)/1000:,.0f}K $){' [Check rot]' if rot else ''}\n"
@@ -191,7 +215,7 @@ async def runde(http, st: dict, a, digest: list | None = None):
             pa = pools[0]["attributes"]
             # Kurzformat: X-Link und Adresse, den Rest prüft Amen selbst
             await push(http, f"X-Treffer: {info.get('name')}",
-                       f"{'NEUER POST (Re-Call) ' if any('Re-Call' in h for h in hinweis) else ''}https://x.com/{u['username']}/status/{t['id']}\n{ca}", ca)
+                       f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\nChart: {chart}", ca)
             await push_ca(http, ca)
     json.dump(st, open(SEEN, "w"))
 
@@ -228,7 +252,7 @@ def main():
     ap.add_argument("--min-konto-tage", type=int, default=180)
     ap.add_argument("--min-mcap", type=float, default=5000)
     ap.add_argument("--max-mcap", type=float, default=100_000)
-    ap.add_argument("--max-alter", type=float, default=60, help="Minuten seit Pool-Start (ältere Coins nur bei neuem Post, Re-Call)")
+    ap.add_argument("--max-alter", type=float, default=1e9, help="Minuten seit Pool-Start (Standard: kein Limit, der Chart-Hinweis zeigt das Alter)")
     a = ap.parse_args()
     try:
         asyncio.run(main_async(a))

@@ -195,3 +195,13 @@ class XFresh(unittest.TestCase):
         self.assertEqual(rot, [])
         self.assertTrue(any("Re-Call" in h for h in hint))
         self.assertTrue(f(mk(300), post_alter_min=45)[0])                # älter und Post alt
+
+
+class XChart(unittest.TestCase):
+    def test_chart_label(self):
+        from narrativ.xfirst import chart_zustand
+        self.assertIn("frisch", chart_zustand(20, 0.05, 2, 30, 5))
+        z = chart_zustand(300, 0.6, 4, 8, 5)
+        self.assertIn("schon gelaufen, -60% vom Hoch", z)
+        self.assertIn("erholt sich", z)
+        self.assertIn("fällt weiter", chart_zustand(300, 0.6, -2, -10, 5))
