@@ -177,3 +177,21 @@ class XFirst(unittest.TestCase):
         self.assertEqual(coin_urteil(info, "proj", pool, good, 5000, 100000, 240, now)[0], [])
         self.assertTrue(coin_urteil(info, "other", pool, good, 5000, 100000, 240, now)[0])      # Poster != Coin-Konto
         self.assertTrue(coin_urteil(info, "proj", pool, {"top9": 0.5, "max": 0.2}, 5000, 100000, 240, now)[0])
+
+
+class XFresh(unittest.TestCase):
+    def test_fresh_filters(self):
+        import time as _t
+        from narrativ.xfirst import coin_urteil
+        now = _t.time()
+        mk = lambda m: {"fdv_usd": "30000", "pool_created_at": _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime(now - m * 60))}
+        info = {"twitter_handle": "proj", "mint_authority": "no", "freeze_authority": "no", "developer_holding_percentage": "1"}
+        good = {"top9": 0.2, "max": 0.04}
+        f = lambda pool, **k: coin_urteil(info, "proj", pool, good, 5000, 100000, 60, now, **k)
+        self.assertEqual(f(mk(20), post_alter_min=5)[0], [])
+        self.assertTrue(f(mk(20), post_alter_min=45)[0])                 # Post zu alt
+        self.assertTrue(f(mk(20), post_alter_min=5, drawdown=0.6)[0])    # tief gefallen
+        rot, hint = f(mk(300), post_alter_min=5)                         # älterer Coin + neuer Post = Re-Call
+        self.assertEqual(rot, [])
+        self.assertTrue(any("Re-Call" in h for h in hint))
+        self.assertTrue(f(mk(300), post_alter_min=45)[0])                # älter und Post alt
