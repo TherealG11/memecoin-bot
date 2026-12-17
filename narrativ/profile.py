@@ -115,7 +115,7 @@ async def main_async(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dauer", type=float, default=0)
-    ap.add_argument("--intervall", type=float, default=60, help="Sekunden")
+    ap.add_argument("--intervall", type=float, default=20, help="Sekunden")
     asyncio.run(main_async(ap.parse_args()))
 
 
