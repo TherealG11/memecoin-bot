@@ -14,6 +14,7 @@ import time
 import httpx
 
 from narrativ.dipwatch import DipWatch
+from narrativ.holdercheck import pruefe as holder_pruefen
 from narrativ.scanner import push, push_ca
 from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok
 
@@ -130,7 +131,11 @@ async def runde(http, st: dict):
                         continue
         except Exception:
             pass
-        urteil = ("GUT: CA steht auf der Website" if site_ok else "Kandidat") + f" ({art}: {basis})"
+        h_rot, h_info = await holder_pruefen(http, ca)
+        if h_rot:
+            print(f"[profile] Holder rot, nicht gemeldet: {ca} {h_rot}", flush=True)
+            continue
+        urteil = ("GUT: CA steht auf der Website" if site_ok else "UNSICHER: Urheber belegt, aber CA nicht auf der Website") + f" ({art}: {basis}). Holder: {h_info}"
         text = (f"{ca}\nAlter {alter}, MC {mc}\n" + "\n".join(f"{k}: {v}" for k, v in lk.items() if k in ("website", "twitter", "telegram"))
                 + f"\n{urteil}")
         await push(http, f"{art}: {name}", text, ca)
