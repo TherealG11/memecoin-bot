@@ -71,8 +71,8 @@ async def melde(http, name: str, anzeige: str):
     yt = next((w["url"] for w in info.get("websites", []) if "youtu" in w["url"]), "")
     pl = await post_likes(http, tw) if tw else None
     mc = p.get("marketCap") or 0
-    # Mindestbasis gegen Spam-Namen: belegter X-Ursprung oder echter Marktwert (>=30K $)
-    if not (pl or tw) and mc < 30000:
+    # Mindestbasis gegen Spam-Namen: belegter X-Ursprung oder grosser Marktwert (>=100K $)
+    if not (pl or tw) and mc < 100000:
         print(f"[race] «{anzeige}»: Führender {ca} ohne X-Link und nur {mc:,.0f} $ MC, nicht gemeldet", flush=True)
         return
     zeilen = [tw or "(kein X-Link auf dem Coin)", ca]
