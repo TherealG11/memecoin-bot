@@ -44,6 +44,7 @@ jobs:
           SUCHE: ${{ inputs.suche }}
         run: |
           if [ "$MIN" != "0" ]; then python -u -m narrativ.xkonten --dauer "$MIN" & fi
+          if [ "$MIN" != "0" ]; then python -u -m narrativ.profile --dauer "$MIN" & fi
           if [ "$MIN" = "0" ]; then
             python -u -m narrativ.xfirst --einmal --max-posts 30 --query "$SUCHE" --min-followers "$FOL"
           else

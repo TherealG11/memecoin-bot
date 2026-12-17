@@ -202,3 +202,12 @@ class XVol(unittest.TestCase):
         dead = [[1900, 0, 0, 0, 0, 50], [1600, 0, 0, 0, 0, 40], [1300, 0, 0, 0, 0, 30], [900, 0, 0, 0, 0, 900], [600, 0, 0, 0, 0, 800]]
         self.assertIn("kein Volumen", volumen_nach_post(dead, 1000))
         self.assertIn("zu früh", volumen_nach_post([[1900, 0, 0, 0, 0, 5000]], 1800))
+
+
+class Profil(unittest.TestCase):
+    def test_profil(self):
+        from narrativ.profile import bewerte, handle_von, links_von
+        self.assertTrue(bewerte(True, True, True).startswith("GUT"))
+        self.assertTrue(bewerte(False, True, True).startswith("UNSICHER"))
+        self.assertEqual(handle_von("https://x.com/Foo/status/1"), "foo")
+        self.assertEqual(links_von({"links": [{"type": "twitter", "url": "https://x.com/a"}, {"label": "Website", "url": "https://a.fun"}]})["twitter"], "https://x.com/a")
