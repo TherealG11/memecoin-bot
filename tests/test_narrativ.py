@@ -235,3 +235,15 @@ class DipTest(unittest.TestCase):
         for i in range(MAX_COINS + 3):
             d.add(f"c{i}", "C", "x", 10000)
         self.assertEqual(len(d.coins), MAX_COINS)
+
+
+class RaceTest(unittest.TestCase):
+    def test_race(self):
+        from narrativ.race import Rennen
+        r = Rennen()
+        res = [r.sehe("George The Hare", 100 + i * 10) for i in range(6)]
+        self.assertEqual(res[:4], [None] * 4)
+        self.assertEqual(res[4], "georgethehare")
+        self.assertIsNone(res[5])                        # nur einmal
+        r2 = Rennen()
+        self.assertTrue(all(r2.sehe("Paul", t * 200) is None for t in range(1, 5)))   # zu weit auseinander

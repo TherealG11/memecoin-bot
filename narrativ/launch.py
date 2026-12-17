@@ -15,11 +15,13 @@ import httpx
 import websockets
 
 from narrativ.dipwatch import DipWatch
+from narrativ.race import Rennen, melde
 from narrativ.profile import echte_website, handle_von, post_likes
 from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok
 from narrativ.scanner import PP, load_meta, push, push_ca
 
 DIP = DipWatch()
+RACE = Rennen()
 CHECKS = (20, 60, 180, 600)   # Sekunden nach dem Start: Website auf CA prüfen
 
 
@@ -63,6 +65,9 @@ async def main_async(a):
                         if not m.get("mint") or not m.get("uri"):
                             continue
                         n += 1
+                        rn = RACE.sehe(m.get("name") or m.get("symbol"))
+                        if rn:   # >=5 Coins mit gleichem Namen in 10 Min: Kopie-Rennen
+                            asyncio.create_task(melde(http, rn, m.get("name") or rn))
                         if n % 200 == 0:
                             print(f"[launch] {n} Launches gelesen", flush=True)
                         asyncio.create_task(verarbeite(http, st, m))

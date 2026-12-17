@@ -1,0 +1,87 @@
+"""Kopie-Rennen: starten >=5 Coins mit gleichem Namen innerhalb von 10 Min, steckt meist ein viraler Post/Video dahinter.
+Nach ~3 Min wird der führende Coin (höchstes Volumen/MC) gesucht, sein X-Post (Likes, Alter) und YouTube-Link geprüft,
+und er wird einmal gemeldet: «Kopie-Rennen, führend». Kauft/verkauft nie."""
+from __future__ import annotations
+
+import re
+import time
+from collections import defaultdict, deque
+
+from narrativ.profile import post_likes
+from narrativ.scanner import push, push_ca
+
+DS = "https://api.dexscreener.com"
+FENSTER, MIN_ANZAHL, WARTE = 600, 5, 180
+
+
+def norm(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (name or "").lower())
+
+
+class Rennen:
+    def __init__(self):
+        self.launches: dict[str, deque] = defaultdict(deque)
+        self.gemeldet: set[str] = set()
+
+    def sehe(self, name: str, now: float | None = None) -> str | None:
+        """Gibt den normierten Namen zurück, wenn jetzt das 5. Mal in 10 Min erreicht ist (nur einmal pro Name)."""
+        now = now or time.time()
+        n = norm(name)
+        if len(n) < 3 or n in self.gemeldet:
+            return None
+        q = self.launches[n]
+        q.append(now)
+        while q and now - q[0] > FENSTER:
+            q.popleft()
+        if len(q) >= MIN_ANZAHL:
+            self.gemeldet.add(n)
+            return n
+        return None
+
+
+async def fuehrender(http, name: str):
+    """Bestes Solana-Paar mit diesem Namen aus den letzten 3 Std: nach Volumen/MC."""
+    pairs = (await http.get(f"{DS}/latest/dex/search?q={name}", timeout=15)).json().get("pairs", [])
+    now = time.time() * 1000
+    best = {}
+    for p in pairs:
+        if p.get("chainId") != "solana" or norm(p["baseToken"]["name"]) != norm(name) and norm(p["baseToken"]["symbol"]) != norm(name):
+            continue
+        if now - (p.get("pairCreatedAt") or 0) > 3 * 3600_000:
+            continue
+        ca = p["baseToken"]["address"]
+        score = p.get("marketCap") or 0   # Volumen ist leicht aufzublasen, deshalb zählt der Marktwert
+        if any(x.get("type") == "twitter" for x in (p.get("info") or {}).get("socials", [])):
+            score *= 1.6   # Coin mit X-Link vor gleich grossem Coin ohne Beleg
+        if ca not in best or score > best[ca][0]:
+            best[ca] = (score, p)
+    return sorted(best.values(), key=lambda x: -x[0]), len(best)
+
+
+async def melde(http, name: str, anzeige: str):
+    import asyncio
+    await asyncio.sleep(WARTE)
+    rang, anzahl = await fuehrender(http, anzeige)
+    if not rang:
+        return
+    p = rang[0][1]
+    ca = p["baseToken"]["address"]
+    info = p.get("info") or {}
+    tw = next((s["url"] for s in info.get("socials", []) if s.get("type") == "twitter"), "")
+    yt = next((w["url"] for w in info.get("websites", []) if "youtu" in w["url"]), "")
+    zeilen = [tw or "(kein X-Link auf dem Coin)", ca]
+    pl = await post_likes(http, tw) if tw else None
+    zeilen.append(f"Kopie-Rennen, führend: {anzahl} Coins «{anzeige}» in 10 Min. MC {(p.get('marketCap') or 0)/1000:,.1f}K $, "
+                  f"Volumen 1 h {(p.get('volume') or {}).get('h1', 0)/1000:,.0f}K $")
+    if pl:
+        zeilen.append(f"Ursprungspost: @{pl[1]} mit {pl[0]} Likes (72-Std-Grenze erfüllt)")
+    elif tw:
+        zeilen.append("X-Post nicht lesbar oder älter als 72 Std")
+    if yt:
+        try:
+            o = (await http.get("https://www.youtube.com/oembed", params={"url": yt, "format": "json"}, timeout=10)).json()
+            zeilen.append(f"YouTube: «{o.get('title')}» von {o.get('author_name')} {yt}")
+        except Exception:
+            zeilen.append(f"YouTube-Link: {yt}")
+    await push(http, f"Kopie-Rennen: {anzeige}", "\n".join(zeilen), ca)
+    await push_ca(http, ca)
