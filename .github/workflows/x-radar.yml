@@ -14,8 +14,13 @@ on:
         required: true
         default: "5000"
 
+      suche:
+        description: "Eigene X-Suche (nur bei Minuten 0), leer = Standard"
+        required: false
+        default: ""
+
 concurrency:
-  group: x-radar
+  group: x-radar-${{ inputs.minuten == '0' && 'einmal' || 'lang' }}
   cancel-in-progress: true
 
 jobs:
@@ -36,10 +41,11 @@ jobs:
           X_MAX_USD_MONTH: "10"
           MIN: ${{ inputs.minuten }}
           FOL: ${{ inputs.min_followers }}
+          SUCHE: ${{ inputs.suche }}
         run: |
           if [ "$MIN" != "0" ]; then python -u -m narrativ.xkonten --dauer "$MIN" & fi
           if [ "$MIN" = "0" ]; then
-            python -u -m narrativ.xfirst --einmal --min-followers "$FOL"
+            python -u -m narrativ.xfirst --einmal --max-posts 30 --query "$SUCHE" --min-followers "$FOL"
           else
             python -u -m narrativ.xfirst --dauer "$MIN" --min-followers "$FOL"
           fi
