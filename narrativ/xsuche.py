@@ -29,16 +29,16 @@ async def main(q: str):
         tw = d.get("data", [])
         record(COST_POST * len(tw), now)
         users = {u["id"]: u for u in d.get("includes", {}).get("users", [])}
-        rows = sorted(tw, key=lambda t: -users.get(t["author_id"], {}).get("public_metrics", {}).get("followers_count", 0))
+        rows = sorted(tw, key=(lambda t: t["created_at"]) if os.environ.get("XS_ZEIT") else (lambda t: -users.get(t["author_id"], {}).get("public_metrics", {}).get("followers_count", 0)))
         lines = []
-        for t in rows[:8]:
+        for t in rows[:int(os.environ.get('XS_MAX', '8'))]:
             u = users.get(t["author_id"], {})
             f = u.get("public_metrics", {}).get("followers_count", 0)
             lines.append(f"@{u.get('username')} {f:,} Follower, {t['public_metrics']['like_count']} Likes, {t['created_at'][5:16]}\n"
-                         f"{t['text'][:90]!r}\nhttps://x.com/{u.get('username')}/status/{t['id']}")
+                         f"{t['text'][:int(os.environ.get('XS_LEN', '90'))]!r}\nhttps://x.com/{u.get('username')}/status/{t['id']}")
         txt = f"{len(tw)} Posts gefunden\n\n" + "\n\n".join(lines) if tw else "Keine Posts in den letzten 7 Tagen gefunden."
         print(txt)
-        await push(http, "X-Suche Ergebnis", txt[:3500])
+        await push(http, "X-Suche Ergebnis", txt[:3900])
 
 # Rohergebnisse gehen NIE auf Amens ntfy-Topic, nur auf ein separates Debug-Topic
 os.environ["NTFY_TOPIC"] = os.environ.get("NTFY_TOPIC", "x") + "-dbg"
