@@ -82,6 +82,7 @@ async def runde(http, st: dict):
         ca = p["tokenAddress"]
         st["ca"][ca] = now
         lk = links_von(p)
+        soc = [k for k in ("instagram", "tiktok", "youtube", "facebook") if lk.get(k)]
         if not (lk.get("website") or lk.get("twitter")):
             continue
         h = handle_von(lk.get("twitter", ""))
@@ -110,6 +111,9 @@ async def runde(http, st: dict):
             if projekt_ok(ko):
                 art, basis = "Projekt", f"@{h}: {ko[0]:,} Follower, Konto {ko[1]/365:.1f} Jahre"
                 gross = ko[0] >= 20000   # grosses, etabliertes Konto: Holder-Auffälligkeiten sind kein Ausschluss
+        if not art and not h and echte_website(lk.get("website", "")) and soc:   # kein X: echte Website + Instagram/TikTok/YouTube zählt als Ursprung (immer UNSICHER, Alter <=60 Min unten)
+            art, basis = "Projekt", f"Website + {', '.join(soc)} (kein X-Konto)"
+            site_ok = False
         if not art:
             print(f"[profile] zu schwach, nicht gemeldet: {ca} (@{h or '-'})", flush=True)
             continue
@@ -139,7 +143,7 @@ async def runde(http, st: dict):
         if h_rot:
             h_info += f" (auffällig: {'; '.join(h_rot)}, aber grosses Konto)"
         urteil = ("GUT: CA steht auf der Website" if site_ok else "UNSICHER: Urheber belegt, aber CA nicht auf der Website") + f" ({art}: {basis}). Holder: {h_info}"
-        text = (f"{ca}\nAlter {alter}, MC {mc}\n" + "\n".join(f"{k}: {v}" for k, v in lk.items() if k in ("website", "twitter", "telegram"))
+        text = (f"{ca}\nAlter {alter}, MC {mc}\n" + "\n".join(f"{k}: {v}" for k, v in lk.items() if k in ("website", "twitter", "telegram", "instagram", "tiktok", "youtube", "facebook"))
                 + f"\n{urteil}")
         await push(http, f"{art}: {name}", text, ca)
         await push_ca(http, ca)
