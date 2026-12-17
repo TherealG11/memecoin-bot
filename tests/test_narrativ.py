@@ -142,7 +142,10 @@ class XS(unittest.TestCase):
 class XF(unittest.TestCase):
     def test_fresh_coin_only_warns(self):
         import asyncio, os, httpx
+        import tempfile
         import narrativ.xcheck as x
+        x.STATE = os.path.join(tempfile.mkdtemp(), "s.json")
+        os.environ["X_MAX_USD_DAY"], os.environ["X_MAX_USD_MONTH"] = "50", "500"
         os.environ["X_BEARER_TOKEN"] = "t"
         def h(req):
             if "users/by" in str(req.url):
