@@ -15,6 +15,7 @@ import httpx
 import websockets
 
 from narrativ.dipwatch import DipWatch
+from narrativ.holdercheck import pruefe as holder_pruefen
 from narrativ.race import Rennen, melde
 from narrativ.profile import echte_website, handle_von, post_likes
 from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok
@@ -86,6 +87,8 @@ async def verarbeite(http, st, m):
         h = handle_von(meta["twitter"])
         pl = await post_likes(http, meta["twitter"])
         if pl and pl[0] >= MIN_LIKES_MEME:   # Meme: viraler Post des Urhebers (>=500 Likes)
+            if (await holder_pruefen(http, m["mint"]))[0]:
+                return   # gebündelte Wallets: kein Call
             await push(http, f"Meme: {m.get('symbol')} (X-Post vor Launch)",
                        f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes", m["mint"])
             await push_ca(http, m["mint"])

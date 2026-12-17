@@ -12,6 +12,7 @@ import time
 
 import httpx
 
+from narrativ.holdercheck import pruefe as holder_pruefen
 from narrativ.profile import handle_von, post_likes
 from narrativ.scanner import push, push_ca
 
@@ -104,13 +105,17 @@ async def runde(http, st: dict, a):
             if h and st["x"].setdefault(h, ca) != ca:
                 print(f"[sprung] Kopie {ca} (@{h})", flush=True)
                 continue
+            h_rot, h_info = await holder_pruefen(http, ca)
+            if h_rot:   # gebündelte/vernetzte Top-Wallets: kein Call
+                print(f"[sprung] Holder rot, nicht gemeldet: {ca} {h_rot}", flush=True)
+                continue
             vol = (at.get("volume_usd") or {}).get("h1") or 0
             pc = at.get("price_change_percentage") or {}
             name = (at.get("name") or "?").split(" / ")[0]
             extra = f"\nHolder: {holder:,} nach {alter:.0f} Min ({holder/max(alter,1):.0f} pro Min)" if holder else ""
             await push(http, f"{'Holder-Wachstum' if h_sig else 'Sprung'}: {name}",
                        f"{ca}{extra}\nMC {float(at['fdv_usd'])/1000:,.0f}K $ in {alter_min(at['pool_created_at'], now):.0f} Min, Volumen 1 h {float(vol)/1000:,.0f}K $, "
-                       f"5m {pc.get('m5', '?')} %, 1h {pc.get('h1', '?')} %\n{text}", ca)
+                       f"5m {pc.get('m5', '?')} %, 1h {pc.get('h1', '?')} %\n{text}\nHolder: {h_info}\nUNSICHER: Ursprung nicht belegt, nur Handels-Signal", ca)
             await push_ca(http, ca)
         await asyncio.sleep(3)
 

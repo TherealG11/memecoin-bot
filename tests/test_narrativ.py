@@ -268,3 +268,16 @@ class HolderTest(unittest.TestCase):
         self.assertTrue(holder_signal(1150, 15))     # George
         self.assertFalse(holder_signal(200, 5))      # zu wenige
         self.assertFalse(holder_signal(500, 60))     # zu langsam
+
+
+class HolderCheckTest(unittest.TestCase):
+    def test_analyse(self):
+        from narrativ.holdercheck import analyse
+        supply = 1000.0
+        sauber = [200, 40, 30, 25, 20, 15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 2, 1, 1, 1]
+        self.assertEqual(analyse(sauber, supply)[0], [])
+        gebuendelt = [200, 30] + [20] * 12 + [3] * 6
+        self.assertTrue(any("gleiche" in r for r in analyse(gebuendelt, supply)[0]))
+        konzentriert = [200, 90, 80, 70, 60, 50, 40, 30, 20, 10, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1]
+        self.assertTrue(analyse(konzentriert, supply)[0])
+        self.assertEqual(analyse([1, 1], supply)[1], "Holder nicht prüfbar")

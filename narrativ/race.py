@@ -7,6 +7,7 @@ import re
 import time
 from collections import defaultdict, deque
 
+from narrativ.holdercheck import pruefe as holder_pruefen
 from narrativ.profile import post_likes
 from narrativ.scanner import push, push_ca
 
@@ -75,7 +76,11 @@ async def melde(http, name: str, anzeige: str):
     if not (pl or tw) and mc < 100000:
         print(f"[race] «{anzeige}»: Führender {ca} ohne X-Link und nur {mc:,.0f} $ MC, nicht gemeldet", flush=True)
         return
-    zeilen = [tw or "(kein X-Link auf dem Coin)", ca]
+    h_rot, h_info = await holder_pruefen(http, ca)
+    if h_rot:
+        print(f"[race] Holder rot, nicht gemeldet: {ca} {h_rot}", flush=True)
+        return
+    zeilen = [tw or "(kein X-Link auf dem Coin)", ca, f"Holder: {h_info}"]
     zeilen.append(f"Kopie-Rennen, führend: {anzahl} Coins «{anzeige}» in 10 Min. MC {(p.get('marketCap') or 0)/1000:,.1f}K $, "
                   f"Volumen 1 h {(p.get('volume') or {}).get('h1', 0)/1000:,.0f}K $")
     if pl:
