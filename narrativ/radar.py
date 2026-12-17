@@ -16,11 +16,12 @@ import time
 import httpx
 
 from narrativ.core import kategorie
-from narrativ.scanner import push
+from narrativ.scanner import push, push_ca
 from narrativ.xcheck import pruefe
 
 GT = "https://api.geckoterminal.com/api/v2/networks/solana"
 GRUPPEN: dict = {}
+WARTE: dict = {}
 SEEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "radar_gesehen.json")
 
 
@@ -96,7 +97,7 @@ def original_oder_kopie(ca: str, created: float, key: str, gruppen: dict) -> tup
 
 def text(ca: str, info: dict, b: dict) -> str:
     m = b["meta"]
-    return (f"{info.get('name')} ({info.get('symbol')})  CA: {ca}\n"
+    return (f"{info.get('name')} ({info.get('symbol')})\nCA:\n{ca}\n"
             f"Original-Prüfung: {'ERSTER Coin mit diesem X-Auftritt' if b.get('original') else 'kein Original erkennbar'}"
             f"{', ' + str(b['kopien']) + ' Kopie(n) gesehen' if b.get('kopien') else ''}\n"
             f"Kategorie: {b['kat']}{' (X-Handle passt zum Namen)' if b['handle_passt'] else ''}\n"
@@ -146,12 +147,22 @@ async def runde(http, gesehen: dict, a):
                 b["urteil"] = "NEIN"
         if b and (b["kat"] == "Projekt" or a.auch_memes or (a.originale and b.get("original") and b["xkey"])):
             if not b["rot"]:   # X kostet Geld: nur für Coins, die alle anderen Filter bestanden haben
-                x = await pruefe(http, ca, info.get("twitter_handle") or "")
+                x = await pruefe(http, ca, info.get("twitter_handle") or "", alter_min=b["alter"])
                 b["xinfo"] = x["info"]
                 b["rot"] += x["rot"]
+                b["x_ok"] = x["ok"]
+                b["x_warn"] = any("WARNUNG" in i for i in x["info"])
                 if x["rot"]:
                     b["urteil"] = "NEIN"
-            await push(http, f"Radar {b['kat']}: {info.get('name')}", text(ca, info, b))
+                if b["x_warn"] and WARTE.get(ca, 0) < 4:   # später nochmal prüfen, Konto postet die CA vielleicht noch
+                    WARTE[ca] = WARTE.get(ca, 0) + 1
+                    gesehen.pop(ca, None)
+            # Aufs Handy nur, was wirklich passt: keine roten Signale, X erfolgreich geprüft, keine offene Warnung
+            if not b["rot"] and b.get("x_ok") and not b.get("x_warn"):
+                await push(http, f"Radar-Treffer: {info.get('name')}", text(ca, info, b), ca)
+                await push_ca(http, ca)
+            else:
+                print(f"[radar] nicht gemeldet: {info.get('name')} {ca} rot={b['rot']} x_ok={b.get('x_ok')}", flush=True)
     json.dump(gesehen, open(SEEN, "w"))
 
 

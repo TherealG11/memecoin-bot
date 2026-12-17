@@ -28,14 +28,33 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, "alarme.jsonl")
 
 
-async def push(http: httpx.AsyncClient, title: str, text: str):
+async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     print(f"\n=== {title} ===\n{text}\n", flush=True)
     topic, tg, chat = os.environ.get("NTFY_TOPIC"), os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     try:
         if topic:
-            await http.post(f"https://ntfy.sh/{topic}", content=text.encode(), headers={"Title": title.encode("utf-8").decode("latin-1", "ignore")})
+            headers = {"Title": title.encode("utf-8").decode("latin-1", "ignore")}
+            if ca:   # Antippen öffnet GMGN, Knopf kopiert die volle CA
+                headers["Click"] = f"https://gmgn.ai/sol/token/{ca}"
+                headers["Actions"] = f"copy, CA kopieren, {ca}; view, GMGN oeffnen, https://gmgn.ai/sol/token/{ca}"
+            await http.post(f"https://ntfy.sh/{topic}", content=text.encode(), headers=headers)
         if tg and chat:
             await http.post(f"https://api.telegram.org/bot{tg}/sendMessage", data={"chat_id": chat, "text": f"{title}\n{text}"})
+    except httpx.HTTPError as e:
+        print(f"[push] fehlgeschlagen: {e}")
+
+
+async def push_ca(http: httpx.AsyncClient, ca: str):
+    """Zweite Meldung NUR mit der CA, damit langes Drücken und Kopieren einfach geht."""
+    topic = os.environ.get("NTFY_TOPIC")
+    print(f"CA: {ca}", flush=True)
+    try:
+        if topic:
+            await http.post(f"https://ntfy.sh/{topic}", content=ca.encode(),
+                            headers={"Title": "CA", "Click": f"https://gmgn.ai/sol/token/{ca}"})
+        tg, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+        if tg and chat:
+            await http.post(f"https://api.telegram.org/bot{tg}/sendMessage", data={"chat_id": chat, "text": ca})
     except httpx.HTTPError as e:
         print(f"[push] fehlgeschlagen: {e}")
 

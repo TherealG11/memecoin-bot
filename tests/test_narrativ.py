@@ -123,3 +123,36 @@ class XC(unittest.TestCase):
         os.environ.pop("X_BEARER_TOKEN", None)
         r = asyncio.run(x.pruefe(httpx.AsyncClient(), "CA", "alice"))
         self.assertFalse(r["ok"])
+
+
+class XS(unittest.TestCase):
+    def test_http_error_is_not_a_red_signal(self):
+        import asyncio, os, httpx
+        import narrativ.xcheck as x
+        os.environ["X_BEARER_TOKEN"] = "t"
+        def h(req): return httpx.Response(402, json={"title": "CreditsDepleted"})
+        async def go():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(h)) as c:
+                return await x.pruefe(c, "CA", "https://x.com/alice")
+        r = asyncio.run(go())
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["rot"], [])
+
+
+class XF(unittest.TestCase):
+    def test_fresh_coin_only_warns(self):
+        import asyncio, os, httpx
+        import tempfile
+        import narrativ.xcheck as x
+        x.STATE = os.path.join(tempfile.mkdtemp(), "s.json")
+        os.environ["X_MAX_USD_DAY"], os.environ["X_MAX_USD_MONTH"] = "50", "500"
+        os.environ["X_BEARER_TOKEN"] = "t"
+        def h(req):
+            if "users/by" in str(req.url):
+                return httpx.Response(200, json={"data": {"created_at": "2020-01-01T00:00:00Z", "public_metrics": {"followers_count": 25000}}})
+            return httpx.Response(200, json={"meta": {"result_count": 0}})
+        async def go(age):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(h)) as c:
+                return await x.pruefe(c, "CA", "https://x.com/alice", alter_min=age)
+        self.assertEqual(asyncio.run(go(3))["rot"], [])
+        self.assertEqual(len(asyncio.run(go(60))["rot"]), 1)
