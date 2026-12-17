@@ -102,6 +102,9 @@ async def runde(http, st: dict, a):
                 continue
             st["ca"][ca] = now
             text, h = await ursprung(http, ca)
+            if not h and not h_sig:   # reines Handels-Signal ohne X-Ursprung: kein Alarm (nur Rauschen)
+                print(f"[sprung] ohne Ursprung, nicht gemeldet: {ca}", flush=True)
+                continue
             if h and st["x"].setdefault(h, ca) != ca:
                 print(f"[sprung] Kopie {ca} (@{h})", flush=True)
                 continue
