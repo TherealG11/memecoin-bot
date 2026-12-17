@@ -1,0 +1,26 @@
+name: X-Suche einmalig (von Hand starten)
+on:
+  workflow_dispatch:
+    inputs:
+      suche:
+        description: "X-Suchbegriff"
+        required: true
+concurrency:
+  group: x-suche
+jobs:
+  suche:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx websockets
+      - env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          X_MAX_USD_DAY: "0.50"
+          X_MAX_USD_MONTH: "10"
+          Q: ${{ inputs.suche }}
+        run: python -u -m narrativ.xsuche "$Q"
