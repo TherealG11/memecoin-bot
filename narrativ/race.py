@@ -69,8 +69,13 @@ async def melde(http, name: str, anzeige: str):
     info = p.get("info") or {}
     tw = next((s["url"] for s in info.get("socials", []) if s.get("type") == "twitter"), "")
     yt = next((w["url"] for w in info.get("websites", []) if "youtu" in w["url"]), "")
-    zeilen = [tw or "(kein X-Link auf dem Coin)", ca]
     pl = await post_likes(http, tw) if tw else None
+    mc = p.get("marketCap") or 0
+    # Mindestbasis gegen Spam-Namen: belegter X-Ursprung oder echter Marktwert (>=30K $)
+    if not (pl or tw) and mc < 30000:
+        print(f"[race] «{anzeige}»: Führender {ca} ohne X-Link und nur {mc:,.0f} $ MC, nicht gemeldet", flush=True)
+        return
+    zeilen = [tw or "(kein X-Link auf dem Coin)", ca]
     zeilen.append(f"Kopie-Rennen, führend: {anzahl} Coins «{anzeige}» in 10 Min. MC {(p.get('marketCap') or 0)/1000:,.1f}K $, "
                   f"Volumen 1 h {(p.get('volume') or {}).get('h1', 0)/1000:,.0f}K $")
     if pl:
