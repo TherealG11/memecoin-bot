@@ -96,7 +96,7 @@ def original_oder_kopie(ca: str, created: float, key: str, gruppen: dict) -> tup
 
 def text(ca: str, info: dict, b: dict) -> str:
     m = b["meta"]
-    return (f"{info.get('name')} ({info.get('symbol')})  CA: {ca}\n"
+    return (f"{info.get('name')} ({info.get('symbol')})\nCA:\n{ca}\n"
             f"Original-Prüfung: {'ERSTER Coin mit diesem X-Auftritt' if b.get('original') else 'kein Original erkennbar'}"
             f"{', ' + str(b['kopien']) + ' Kopie(n) gesehen' if b.get('kopien') else ''}\n"
             f"Kategorie: {b['kat']}{' (X-Handle passt zum Namen)' if b['handle_passt'] else ''}\n"
@@ -151,7 +151,7 @@ async def runde(http, gesehen: dict, a):
                 b["rot"] += x["rot"]
                 if x["rot"]:
                     b["urteil"] = "NEIN"
-            await push(http, f"Radar {b['kat']}: {info.get('name')}", text(ca, info, b))
+            await push(http, f"Radar {b['kat']}: {info.get('name')}", text(ca, info, b), ca)
     json.dump(gesehen, open(SEEN, "w"))
 
 
