@@ -45,27 +45,24 @@ async def neue_posts(http, c: dict, st: dict) -> list[dict]:
     if not tok or not c.get("x"):
         return []
     head = {"Authorization": f"Bearer {tok}"}
-    if "uid" not in st:
-        if not can_spend(COST_USER):
-            return []
-        r = await http.get(f"{API}/users/by/username/{c['x']}", headers=head, timeout=15)
-        record(COST_USER)
-        if r.status_code != 200 or "data" not in r.json():
-            return []
-        st["uid"] = r.json()["data"]["id"]
     if not can_spend(COST_POST * 5):
         return []
-    params = {"max_results": 5, "exclude": "retweets,replies"}
+    # Die Such-Schnittstelle (wie xsuche) statt Nutzer-Zeitleiste: sie liefert nachweislich Ergebnisse mit diesem Token
+    params = {"query": f"from:{c['x']} -is:retweet", "max_results": 10, "tweet.fields": "created_at"}
     if st.get("since_id"):
         params["since_id"] = st["since_id"]
-    r = await http.get(f"{API}/users/{st['uid']}/tweets", params=params, headers=head, timeout=20)
+    r = await http.get(f"{API}/tweets/search/recent", params=params, headers=head, timeout=20)
     if r.status_code != 200:
+        print(f"[beobachter] X-Abfrage @{c['x']} HTTP {r.status_code}: {r.text[:100]}", flush=True)
         return []
     tw = r.json().get("data", [])
     record(COST_POST * len(tw))
     erst = "since_id" not in st
     if tw:
         st["since_id"] = max(t["id"] for t in tw)
+    elif erst:
+        st["since_id"] = "1"
+    print(f"[beobachter] @{c['x']}: {len(tw)} neue Posts" + (" (Stand gemerkt)" if erst else ""), flush=True)
     return [] if erst else tw   # beim ersten Mal nur Stand merken
 
 
