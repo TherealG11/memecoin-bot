@@ -211,8 +211,10 @@ async def runde(http, st: dict, a, digest: list | None = None):
                 pa0 = pools[0]["attributes"]
                 digest.append(f"{info.get('name')} ({float(pa0.get('fdv_usd') or 0)/1000:,.0f}K $) {kategorie_von(info).split(' ')[0]}{' [KOPIE/FAKE]' if rot else ''}\n{chart}\n"
                               f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\n")
-            if rot:
-                print(f"[x-first] verworfen {info.get('name')} {ca}: {rot}", flush=True)
+            if rot:   # kein klarer Fake: UNSICHER melden mit Grund (Amen will lieber mehr Meldungen)
+                print(f"[x-first] UNSICHER {info.get('name')} {ca}: {rot}", flush=True)
+                await push(http, f"UNSICHER: {info.get('name')}",
+                           f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\nUNSICHER: {rot[0]}\n{kategorie_von(info)}", ca)
                 continue
             pa = pools[0]["attributes"]
             # Kurzformat: X-Link und Adresse, den Rest prüft Amen selbst
