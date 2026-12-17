@@ -99,7 +99,7 @@ async def runde(http, st: dict):
             except Exception:
                 pass
         # Mindestbasis: Projekt = echte Website + X-Konto mit >=1000 Followern; Meme = X-Post des Urhebers mit >=500 Likes
-        art, basis = None, ""
+        art, basis, gross = None, "", False
         pl = await post_likes(http, lk.get("twitter", ""))
         if pl and pl[0] >= MIN_LIKES_MEME:
             art, basis = "Meme", f"X-Post von @{pl[1]} mit {pl[0]} Likes"
@@ -109,6 +109,7 @@ async def runde(http, st: dict):
                 print(f"[profile] X-Konto @{h} nicht prüfbar (Limit/Guthaben?), nicht gemeldet", flush=True)
             if projekt_ok(ko):
                 art, basis = "Projekt", f"@{h}: {ko[0]:,} Follower, Konto {ko[1]/365:.1f} Jahre"
+                gross = ko[0] >= 20000   # grosses, etabliertes Konto: Holder-Auffälligkeiten sind kein Ausschluss
         if not art:
             print(f"[profile] zu schwach, nicht gemeldet: {ca} (@{h or '-'})", flush=True)
             continue
@@ -132,9 +133,11 @@ async def runde(http, st: dict):
         except Exception:
             pass
         h_rot, h_info = await holder_pruefen(http, ca)
-        if h_rot:
+        if h_rot and not gross:
             print(f"[profile] Holder rot, nicht gemeldet: {ca} {h_rot}", flush=True)
             continue
+        if h_rot:
+            h_info += f" (auffällig: {'; '.join(h_rot)}, aber grosses Konto)"
         urteil = ("GUT: CA steht auf der Website" if site_ok else "UNSICHER: Urheber belegt, aber CA nicht auf der Website") + f" ({art}: {basis}). Holder: {h_info}"
         text = (f"{ca}\nAlter {alter}, MC {mc}\n" + "\n".join(f"{k}: {v}" for k, v in lk.items() if k in ("website", "twitter", "telegram"))
                 + f"\n{urteil}")
