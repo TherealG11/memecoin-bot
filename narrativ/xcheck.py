@@ -1,0 +1,92 @@
+"""X-Prüfung (bezahlte API) mit hartem Ausgabenlimit. Nur für Coins, die alle anderen Filter schon bestanden haben.
+
+Braucht das Secret X_BEARER_TOKEN. Ohne Token oder bei erreichtem Limit macht die Funktion nichts und meldet das.
+Kosten (Schätzung, konservativ): Konto-Abfrage 0,01 $, jeder gelesene Post 0,005 $. Limits per Umgebungsvariable:
+  X_MAX_USD_DAY (Standard 0.50)   X_MAX_USD_MONTH (Standard 10)
+Der Zähler steht in narrativ/x_ausgaben.json (im Actions-Lauf nur pro Lauf, daher zusätzlich das Limit pro Lauf)."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+
+import httpx
+
+STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "x_ausgaben.json")
+COST_USER, COST_POST = 0.01, 0.005
+API = "https://api.x.com/2"
+
+
+def _load() -> dict:
+    return json.load(open(STATE)) if os.path.exists(STATE) else {}
+
+
+def _spent(st: dict, now: float) -> tuple[float, float]:
+    day, month = time.strftime("%Y-%m-%d", time.gmtime(now)), time.strftime("%Y-%m", time.gmtime(now))
+    return st.get("day", {}).get(day, 0.0), st.get("month", {}).get(month, 0.0)
+
+
+def can_spend(cost: float, now: float | None = None) -> bool:
+    now = now or time.time()
+    d, m = _spent(_load(), now)
+    return (d + cost <= float(os.environ.get("X_MAX_USD_DAY", "0.50"))
+            and m + cost <= float(os.environ.get("X_MAX_USD_MONTH", "10")))
+
+
+def record(cost: float, now: float | None = None):
+    now = now or time.time()
+    st = _load()
+    day, month = time.strftime("%Y-%m-%d", time.gmtime(now)), time.strftime("%Y-%m", time.gmtime(now))
+    st.setdefault("day", {})[day] = st.get("day", {}).get(day, 0.0) + cost
+    st.setdefault("month", {})[month] = st.get("month", {}).get(month, 0.0) + cost
+    json.dump(st, open(STATE, "w"))
+
+
+def handle_of(x_link: str) -> str:
+    m = re.search(r"(?:x|twitter)\.com/([A-Za-z0-9_]+)", x_link or "")
+    h = (m.group(1) if m else re.sub(r"[^A-Za-z0-9_].*", "", (x_link or "").replace("https://", ""))).lower()
+    return "" if h in {"", "i", "home", "search", "share", "intent"} else h
+
+
+async def pruefe(http: httpx.AsyncClient, ca: str, x_link: str, max_posts: int = 10) -> dict:
+    """Gibt {'ok': bool, 'info': [Zeilen], 'rot': [..]} zurück. ok=False heisst: nicht geprüft."""
+    tok = os.environ.get("X_BEARER_TOKEN")
+    if not tok:
+        return {"ok": False, "info": ["X nicht geprüft (kein X_BEARER_TOKEN)"], "rot": []}
+    h = handle_of(x_link)
+    need = COST_USER + COST_POST * max_posts
+    if not can_spend(need):
+        return {"ok": False, "info": ["X nicht geprüft (Ausgabenlimit erreicht)"], "rot": []}
+    head, info, rot = {"Authorization": f"Bearer {tok}"}, [], []
+    try:
+        followers = None
+        if h:
+            r = await http.get(f"{API}/users/by/username/{h}", headers=head, timeout=15,
+                               params={"user.fields": "created_at,public_metrics,verified,description"})
+            record(COST_USER)
+            u = r.json().get("data")
+            if u:
+                followers = u["public_metrics"]["followers_count"]
+                alter = (time.time() - time.mktime(time.strptime(u["created_at"][:10], "%Y-%m-%d"))) / 86400
+                info.append(f"@{h}: {followers:,} Follower, Konto {alter:.0f} Tage alt")
+                if alter < 30:
+                    rot.append(f"X-Konto erst {alter:.0f} Tage alt")
+                if followers < 500:
+                    rot.append(f"X-Konto nur {followers} Follower")
+            else:
+                rot.append(f"X-Konto @{h} nicht gefunden (gesperrt/gelöscht?)")
+        r = await http.get(f"{API}/tweets/search/recent", headers=head, timeout=15,
+                           params={"query": ca, "max_results": max(10, max_posts), "tweet.fields": "author_id,created_at",
+                                   "expansions": "author_id", "user.fields": "username"})
+        data = r.json()
+        posts = data.get("data", [])
+        record(COST_POST * len(posts))
+        users = {u["id"]: u["username"].lower() for u in data.get("includes", {}).get("users", [])}
+        von_konto = [p for p in posts if h and users.get(p.get("author_id")) == h]
+        info.append(f"{len(posts)} Posts nennen die CA, davon {len(von_konto)} vom verlinkten Konto")
+        if h and not von_konto:
+            rot.append("das verlinkte X-Konto hat die CA nicht selbst gepostet (nur verlinkt?)")
+        return {"ok": True, "info": info, "rot": rot}
+    except Exception as e:
+        return {"ok": False, "info": [f"X-Abfrage fehlgeschlagen ({type(e).__name__})"], "rot": []}

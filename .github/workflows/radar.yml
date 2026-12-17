@@ -27,5 +27,8 @@ jobs:
       - name: Radar
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          X_MAX_USD_DAY: "0.50"
+          X_MAX_USD_MONTH: "10"
           MIN: ${{ inputs.minuten }}
         run: python -u -m narrativ.radar --dauer "$MIN" --min-mcap 15000 --max-mcap 60000 --max-alter 120 --originale

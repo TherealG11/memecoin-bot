@@ -17,6 +17,7 @@ import httpx
 
 from narrativ.core import kategorie
 from narrativ.scanner import push
+from narrativ.xcheck import pruefe
 
 GT = "https://api.geckoterminal.com/api/v2/networks/solana"
 GRUPPEN: dict = {}
@@ -102,6 +103,7 @@ def text(ca: str, info: dict, b: dict) -> str:
             f"Alter {b['alter']:.0f} Min, Marktwert {b['mcap']:,.0f} $\n"
             f"Website: {m['website'] or '-'}  X: {m['twitter'] or '-'}\n"
             f"Beschreibung: {m['description'][:160] or '-'}\n"
+            f"X-Prüfung: {'; '.join(b.get('xinfo', ['nicht geprüft (Coin hatte schon rote Signale)']))}\n"
             f"Urteil: {b['urteil']}\nRote Signale: {', '.join(b['rot']) or 'keine'}\n"
             f"Fehlende Daten: {', '.join(b['fehlt'])}\n"
             f"Ob das Produkt live ist und ob der X-Account echt, alt und gross ist, prüfst du von Hand (X-Alter und Follower kann ich ohne bezahlte API nicht lesen). Kein Kaufsignal.")
@@ -143,6 +145,12 @@ async def runde(http, gesehen: dict, a):
                 b["rot"].append("Kopie: ein früherer Coin nutzt denselben X-Auftritt")
                 b["urteil"] = "NEIN"
         if b and (b["kat"] == "Projekt" or a.auch_memes or (a.originale and b.get("original") and b["xkey"])):
+            if not b["rot"]:   # X kostet Geld: nur für Coins, die alle anderen Filter bestanden haben
+                x = await pruefe(http, ca, info.get("twitter_handle") or "")
+                b["xinfo"] = x["info"]
+                b["rot"] += x["rot"]
+                if x["rot"]:
+                    b["urteil"] = "NEIN"
             await push(http, f"Radar {b['kat']}: {info.get('name')}", text(ca, info, b))
     json.dump(gesehen, open(SEEN, "w"))
 

@@ -102,3 +102,24 @@ class OR(unittest.TestCase):
         self.assertEqual(original_oder_kopie("B", 200, k, g), (False, 1))
         self.assertEqual(x_key("https://x.com/Alice"), "acc:alice")
         self.assertEqual(x_key("i/status/9"), "post:9")
+
+
+class XC(unittest.TestCase):
+    def test_limits_and_handle(self):
+        import os, tempfile
+        import narrativ.xcheck as x
+        x.STATE = os.path.join(tempfile.mkdtemp(), "s.json")
+        os.environ["X_MAX_USD_DAY"], os.environ["X_MAX_USD_MONTH"] = "0.10", "1"
+        self.assertTrue(x.can_spend(0.06))
+        x.record(0.06)
+        self.assertFalse(x.can_spend(0.06))          # Tageslimit
+        self.assertEqual(x.handle_of("https://x.com/Alice/status/1"), "alice")
+        self.assertEqual(x.handle_of("i/status/1"), "")
+
+    def test_no_token(self):
+        import asyncio, os
+        import httpx
+        import narrativ.xcheck as x
+        os.environ.pop("X_BEARER_TOKEN", None)
+        r = asyncio.run(x.pruefe(httpx.AsyncClient(), "CA", "alice"))
+        self.assertFalse(r["ok"])
