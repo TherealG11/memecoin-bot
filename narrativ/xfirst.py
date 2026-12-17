@@ -156,7 +156,7 @@ async def runde(http, st: dict, a, digest: list | None = None):
     if not can_spend(COST_POST * 10, now):
         print("[x-first] Ausgabenlimit erreicht, überspringe", flush=True)
         return
-    params = {"query": QUERY, "max_results": 10, "tweet.fields": "author_id,created_at,entities",
+    params = {"query": a.query or QUERY, "max_results": a.max_posts, "tweet.fields": "author_id,created_at,entities",
               "expansions": "author_id", "user.fields": "username,created_at,public_metrics"}
     if st.get("since_id"):
         params["since_id"] = st["since_id"]
@@ -209,7 +209,7 @@ async def runde(http, st: dict, a, digest: list | None = None):
             chart = chart_zustand(alter_min, dd, float(pcs.get("m5") or 0), float(pcs.get("h1") or 0), post_alter) + f", {vol_txt}"
             if digest is not None:
                 pa0 = pools[0]["attributes"]
-                digest.append(f"{info.get('name')} ({float(pa0.get('fdv_usd') or 0)/1000:,.0f}K $){' [Check rot]' if rot else ''}\n"
+                digest.append(f"{info.get('name')} ({float(pa0.get('fdv_usd') or 0)/1000:,.0f}K $) {kategorie_von(info).split(' ')[0]}{' [KOPIE/FAKE]' if rot else ''}\n{chart}\n"
                               f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\n")
             if rot:
                 print(f"[x-first] verworfen {info.get('name')} {ca}: {rot}", flush=True)
@@ -250,6 +250,8 @@ def main():
     ap.add_argument("--dauer", type=float, default=0, help="Minuten (0 = unbegrenzt)")
     ap.add_argument("--intervall", type=float, default=15, help="Minuten zwischen X-Suchen")
     ap.add_argument("--einmal", action="store_true", help="eine Suche, Sammelmeldung mit allen Funden")
+    ap.add_argument("--query", default="", help="eigene X-Suche statt der Standard-Suche")
+    ap.add_argument("--max-posts", type=int, default=10)
     ap.add_argument("--min-followers", type=int, default=5000)
     ap.add_argument("--min-konto-tage", type=int, default=180)
     ap.add_argument("--min-mcap", type=float, default=5000)
