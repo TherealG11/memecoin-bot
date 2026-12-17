@@ -102,7 +102,7 @@ async def runde(http, st: dict):
         pl = await post_likes(http, lk.get("twitter", ""))
         if pl and pl[0] >= MIN_LIKES_MEME:
             art, basis = "Meme", f"X-Post von @{pl[1]} mit {pl[0]} Likes"
-        elif echte_website(lk.get("website", "")) and h:
+        elif echte_website(lk.get("website", "")) and h and "/status/" not in lk.get("twitter", ""):   # Konto-Link nötig, ein fremder Post-Link beweist kein Coin-Konto
             ko = await konto(http, h)
             if ko is None:
                 print(f"[profile] X-Konto @{h} nicht prüfbar (Limit/Guthaben?), nicht gemeldet", flush=True)
@@ -125,6 +125,9 @@ async def runde(http, st: dict):
                 if b.get("pairCreatedAt"):
                     m = (now * 1000 - b["pairCreatedAt"]) / 60000
                     alter = f"{m:.0f} Min" if m < 120 else f"{m/60:.1f} Std."
+                    if m > 60 and not site_ok:   # spätes bezahltes Profil ohne CA auf der Website: kein Frühsignal mehr
+                        print(f"[profile] zu spät ({m:.0f} Min), nicht gemeldet: {ca}", flush=True)
+                        continue
         except Exception:
             pass
         urteil = ("GUT: CA steht auf der Website" if site_ok else "Kandidat") + f" ({art}: {basis})"
