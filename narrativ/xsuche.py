@@ -29,7 +29,7 @@ async def main(q: str):
         tw = d.get("data", [])
         record(COST_POST * len(tw), now)
         users = {u["id"]: u for u in d.get("includes", {}).get("users", [])}
-        rows = sorted(tw, key=(lambda t: t["created_at"]) if os.environ.get("XS_ZEIT") else (lambda t: -users.get(t["author_id"], {}).get("public_metrics", {}).get("followers_count", 0)))
+        rows = sorted(tw, key=(lambda t: t["created_at"]) if False else (lambda t: -float(t["created_at"][5:7] + t["created_at"][8:10] + t["created_at"][11:13] + t["created_at"][14:16])) if os.environ.get("XS_ZEIT") else (lambda t: -users.get(t["author_id"], {}).get("public_metrics", {}).get("followers_count", 0)))
         lines = []
         for t in rows[:int(os.environ.get('XS_MAX', '8'))]:
             u = users.get(t["author_id"], {})

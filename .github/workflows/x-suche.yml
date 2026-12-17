@@ -24,6 +24,6 @@ jobs:
           X_MAX_USD_MONTH: "10"
           Q: ${{ inputs.suche }}
           XS_MAX: "20"
-          XS_LEN: "140"
+          XS_LEN: "110"
           XS_ZEIT: "1"
         run: python -u -m narrativ.xsuche "$Q"
