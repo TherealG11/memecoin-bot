@@ -158,21 +158,15 @@ async def runde(http, st: dict, a, digest: list | None = None):
             rot, hinweis = coin_urteil(info, u["username"], pools[0]["attributes"], holders, a.min_mcap, a.max_mcap, a.max_alter, now)
             if digest is not None:
                 pa0 = pools[0]["attributes"]
-                digest.append(f"{'TREFFER' if not rot else 'verworfen'}: {info.get('name')} ({info.get('symbol')}) {float(pa0.get('fdv_usd') or 0):,.0f} $\n"
-                              f"  Post: https://x.com/{u['username']}/status/{t['id']} ({why})\n  CA: {ca}\n"
-                              + (f"  Grund: {'; '.join(rot)}\n" if rot else ""))
+                digest.append(f"{info.get('name')} ({float(pa0.get('fdv_usd') or 0)/1000:,.0f}K $){' [Check rot]' if rot else ''}\n"
+                              f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\n")
             if rot:
                 print(f"[x-first] verworfen {info.get('name')} {ca}: {rot}", flush=True)
                 continue
             pa = pools[0]["attributes"]
+            # Kurzformat: X-Link und Adresse, den Rest prüft Amen selbst
             await push(http, f"X-Treffer: {info.get('name')}",
-                       f"{info.get('name')} ({info.get('symbol')})\nCA:\n{ca}\n"
-                       f"Poster: {why}\nMarktwert {float(pa.get('fdv_usd') or 0):,.0f} $\n"
-                       f"Post: https://x.com/{u['username']}/status/{t['id']}\n"
-                       f"Mint/Freeze entzogen, Dev {info.get('developer_holding_percentage')} %, "
-                       + (f"Top 10 {holders['top9']:.0%}, grösster Wallet {holders['max']:.1%}" if holders else "Holder nicht prüfbar")
-                       + ("\nHinweise: " + "; ".join(hinweis) if hinweis else "")
-                       + "\nFehlt: Bundler/Cluster, Snipers, bubblemaps/zachxbt, ob das Produkt wirklich läuft. Kein Kaufsignal.", ca)
+                       f"https://x.com/{u['username']}/status/{t['id']}\n{ca}", ca)
             await push_ca(http, ca)
     json.dump(st, open(SEEN, "w"))
 
