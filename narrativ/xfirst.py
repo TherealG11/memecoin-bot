@@ -55,47 +55,21 @@ def poster_ok(user: dict, min_followers: int, min_age_days: int, now: float) -> 
     return True, f"@{user['username']}: {f:,} Follower, Konto {age/365:.1f} Jahre alt"
 
 
-def coin_urteil(info: dict, poster: str, pool: dict, holders: dict | None, min_mcap: float, max_mcap: float, max_alter: float, now: float,
-                post_alter_min: float = 0, drawdown: float = 0, recall_max: float = 2880) -> tuple[list[str], list[str]]:
-    """Gibt (rote Signale, Hinweise) zurück. Leere rote Liste = Treffer."""
-    rot, hinweis = [], []
+def kategorie_von(info: dict) -> str:
+    """Weg A Projekt: eigene Website/App. Weg B Meme: viraler Post / Original-Konto."""
+    webs = [w for w in (info.get("websites") or []) if w and not re.search(r"(x\.com|twitter\.com|t\.me|linktr\.ee|pump\.fun)", w)]
+    return "Projekt (Website: " + webs[0] + ")" if webs else "Meme"
+
+
+def coin_urteil(info: dict, poster: str, pool: dict = None, holders=None, *_a, **_k) -> tuple[list[str], list[str]]:
+    """Einziger harter Filter: Kopie/Fake. Der Poster muss das auf dem Coin verlinkte X-Konto sein.
+    Holder, Dev, Alter, Marktwert filtern nicht mehr. Gibt (rote Signale, Hinweise) zurück."""
     tw = (info.get("twitter_handle") or "").lower()
     m = re.search(r"(?:x|twitter)\.com/([A-Za-z0-9_]+)", tw)
     handle = (m.group(1) if m else re.sub(r"[^A-Za-z0-9_].*", "", tw)).lower()
     if handle != poster.lower():
-        rot.append(f"Poster @{poster} ist nicht das verlinkte X-Konto des Coins (@{handle or 'keins'}): Call eines Dritten, kein Original")
-    mcap = float(pool.get("fdv_usd") or 0)
-    if not (min_mcap <= mcap <= max_mcap):
-        rot.append(f"Marktwert {mcap:,.0f} $ ausserhalb {min_mcap:,.0f} bis {max_mcap:,.0f} $")
-    try:
-        created = calendar.timegm(time.strptime(pool["pool_created_at"][:19], "%Y-%m-%dT%H:%M:%S"))
-        alter = (now - created) / 60
-        if alter > max_alter:
-            if alter <= recall_max and post_alter_min <= 30:
-                hinweis.append(f"NEUER POST zu älterem Coin ({alter/60:.1f} Std. alt): Re-Call")
-            else:
-                rot.append(f"Coin schon {alter:.0f} Min alt (max {max_alter:.0f})")
-    except (KeyError, ValueError):
-        hinweis.append("Alter unbekannt")
-    if post_alter_min > 30:
-        rot.append(f"Post schon {post_alter_min:.0f} Min alt (max 30)")
-    if drawdown > 0.40:
-        rot.append(f"{drawdown:.0%} unter dem Hoch (schon gelaufen und gefallen)")
-    if info.get("mint_authority") not in ("no", None) or info.get("freeze_authority") not in ("no", None):
-        rot.append("Mint-/Freeze-Recht nicht entzogen")
-    try:
-        if float(info.get("developer_holding_percentage")) >= 5:
-            rot.append(f"Dev {float(info['developer_holding_percentage']):.1f} % (max 5 %)")
-    except (TypeError, ValueError):
-        hinweis.append("Dev-Anteil unbekannt")
-    if holders is None:
-        hinweis.append("Holder nicht prüfbar")
-    else:
-        if holders["top9"] >= 0.30:
-            rot.append(f"Top 10 {holders['top9']:.0%} (max 30 %)")
-        if holders["max"] >= 0.10:
-            rot.append(f"ein Wallet hält {holders['max']:.0%}")
-    return rot, hinweis
+        return [f"Poster @{poster} ist nicht das verlinkte X-Konto des Coins (@{handle or 'keins'}): Kopie oder Call eines Dritten"], []
+    return [], []
 
 
 async def holders_von(http: httpx.AsyncClient, ca: str) -> dict | None:
@@ -213,7 +187,6 @@ async def runde(http, st: dict, a, digest: list | None = None):
             if not info or not pools:
                 print(f"[x-first] {ca}: keine Daten", flush=True)
                 continue
-            holders = await holders_von(http, ca)
             try:
                 post_alter = (now - calendar.timegm(time.strptime(t["created_at"][:19], "%Y-%m-%dT%H:%M:%S"))) / 60
             except (KeyError, ValueError):
@@ -226,7 +199,7 @@ async def runde(http, st: dict, a, digest: list | None = None):
                 post_ts = now
             vol_txt = volumen_nach_post(kerzen, post_ts)
             # Alter, Post-Alter und Abstand zum Hoch filtern nicht mehr, sie stehen als Chart-Hinweis in der Meldung
-            rot, hinweis = coin_urteil(info, u["username"], pools[0]["attributes"], holders, a.min_mcap, a.max_mcap, 1e9, now)
+            rot, hinweis = coin_urteil(info, u["username"])
             pa1 = pools[0]["attributes"]
             try:
                 alter_min = (now - calendar.timegm(time.strptime(pa1["pool_created_at"][:19], "%Y-%m-%dT%H:%M:%S"))) / 60
@@ -243,8 +216,8 @@ async def runde(http, st: dict, a, digest: list | None = None):
                 continue
             pa = pools[0]["attributes"]
             # Kurzformat: X-Link und Adresse, den Rest prüft Amen selbst
-            await push(http, f"X-Treffer: {info.get('name')}",
-                       f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\nChart: {chart}", ca)
+            await push(http, f"{kategorie_von(info).split(' ')[0]}: {info.get('name')}",
+                       f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\n{kategorie_von(info)}", ca)
             await push_ca(http, ca)
     json.dump(st, open(SEEN, "w"))
 
