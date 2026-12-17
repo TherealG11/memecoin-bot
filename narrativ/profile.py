@@ -43,6 +43,9 @@ async def post_likes(http, tw: str):
         return None
     try:
         d = (await http.get(f"https://cdn.syndication.twimg.com/tweet-result?id={m.group(2)}&token=a", timeout=10)).json()
+        alter_h = (time.time() * 1000 - ((int(m.group(2)) >> 22) + 1288834974657)) / 3_600_000   # Alter aus der Post-ID
+        if alter_h > 72:   # uralter viraler Post (z. B. Mugshot 2023): kein Frisch-Signal
+            return None
         if d.get("text") and (d.get("user") or {}).get("screen_name", "").lower() == m.group(1).lower():
             return int(d.get("favorite_count") or 0), m.group(1)
     except Exception:
@@ -97,6 +100,8 @@ async def runde(http, st: dict):
             art, basis = "Meme", f"X-Post von @{pl[1]} mit {pl[0]} Likes"
         elif echte_website(lk.get("website", "")) and h:
             ko = await konto(http, h)
+            if ko is None:
+                print(f"[profile] X-Konto @{h} nicht prüfbar (Limit/Guthaben?), nicht gemeldet", flush=True)
             if projekt_ok(ko):
                 art, basis = "Projekt", f"@{h}: {ko[0]:,} Follower, Konto {ko[1]/365:.1f} Jahre"
         if not art:
