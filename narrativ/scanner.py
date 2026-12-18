@@ -30,6 +30,9 @@ LOG = os.path.join(HERE, "alarme.jsonl")
 
 async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     print(f"\n=== {title} ===\n{text}\n", flush=True)
+    if "Holder nicht prüfbar" in text:   # Amen: ohne Holder-Prüfung keine Meldung
+        print(f"[push] nicht gesendet, Holder nicht prüfbar: {title}", flush=True)
+        return
     topic, tg, chat = os.environ.get("NTFY_TOPIC"), os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     try:
         if topic:
