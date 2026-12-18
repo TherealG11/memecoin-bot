@@ -18,7 +18,7 @@ from narrativ.dipwatch import DipWatch
 from narrativ.holdercheck import pruefe as holder_pruefen
 from narrativ.race import Rennen, melde
 from narrativ.profile import echte_website, handle_von, post_likes
-from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok
+from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok, streamer_clip
 from narrativ.scanner import PP, load_meta, push, push_ca
 
 DIP = DipWatch()
@@ -91,7 +91,8 @@ async def verarbeite(http, st, m):
             return
         h = handle_von(meta["twitter"])
         pl = await post_likes(http, meta["twitter"])
-        if pl and pl[0] >= MIN_LIKES_MEME:   # Meme: viraler Post des Urhebers (>=500 Likes)
+        st_name = streamer_clip(meta["website"])
+        if pl and (pl[0] >= MIN_LIKES_MEME or st_name):   # (oder Clip eines grossen Streamers) Meme: viraler Post des Urhebers (>=500 Likes)
             # Qualitätsbremse (Amen: Müll in der Nacht): 5 Min warten, dann muss der Coin echten Handel haben (MC >= 8K)
             # und die Holder müssen prüfbar und sauber sein; sonst nur Log.
             await asyncio.sleep(300)
@@ -105,7 +106,7 @@ async def verarbeite(http, st, m):
                 print(f"[launch] Meme verworfen {m['mint']} MC {mc_jetzt:.0f} Holder: {h_rot or h_info}", flush=True)
                 return
             await push(http, f"Meme: {m.get('symbol')} (X-Post vor Launch)",
-                       f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes\nMC {mc_jetzt/1000:,.1f}K $ nach 5 Min. Holder: {h_info}", m["mint"])
+                       f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes{' (Streamer-Clip: ' + st_name + ')' if st_name else ''}\nMC {mc_jetzt/1000:,.1f}K $ nach 5 Min. Holder: {h_info}", m["mint"])
             await push_ca(http, m["mint"])
             DIP.add(m["mint"], m.get("symbol") or "?", pl[1])
             return

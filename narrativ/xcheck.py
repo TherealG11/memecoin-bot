@@ -132,3 +132,13 @@ async def konto(http: httpx.AsyncClient, handle: str):
 
 def projekt_ok(follower_alter) -> bool:
     return bool(follower_alter) and follower_alter[0] >= MIN_FOLLOWERS and follower_alter[1] >= 30
+
+
+STREAMER = ("xqc", "kaicenat", "adinross", "ishowspeed", "hasanabi", "asmongold", "pokimane", "ninja", "sodapoppin",
+            "amouranth", "mizkif", "tfue", "shroud", "jynxzi", "kingjames", "druski", "stevewilldoit", "plaqueboymax", "sneako", "trainwreckstv")
+
+
+def streamer_clip(url: str) -> str:
+    """Name des bekannten Streamers, wenn der Link ein Clip/Kanal eines grossen Streamers ist (kick/twitch/youtube), sonst ''."""
+    m = re.search(r"(?:kick\.com|twitch\.tv|youtube\.com/@|youtube\.com/c/)/?([A-Za-z0-9_]+)", url or "", re.I)
+    return m.group(1).lower() if m and m.group(1).lower() in STREAMER else ""
