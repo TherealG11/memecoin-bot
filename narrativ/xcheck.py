@@ -142,3 +142,9 @@ def streamer_clip(url: str) -> str:
     """Name des bekannten Streamers, wenn der Link ein Clip/Kanal eines grossen Streamers ist (kick/twitch/youtube), sonst ''."""
     m = re.search(r"(?:kick\.com|twitch\.tv|youtube\.com/@|youtube\.com/c/)/?([A-Za-z0-9_]+)", url or "", re.I)
     return m.group(1).lower() if m and m.group(1).lower() in STREAMER else ""
+
+
+def post_alter_h(tw: str) -> float:
+    """Alter des verlinkten X-Posts in Stunden (aus der Post-ID), 999 wenn kein Post-Link."""
+    m = re.search(r"status/(\d+)", tw or "")
+    return (time.time() * 1000 - ((int(m.group(1)) >> 22) + 1288834974657)) / 3_600_000 if m else 999.0
