@@ -97,15 +97,25 @@ async def verarbeite(http, st, m):
         if pl and (pl[0] >= MIN_LIKES_MEME or st_name or fremd):   # (oder Clip eines grossen Streamers) Meme: viraler Post des Urhebers (>=500 Likes)
             # Qualitätsbremse (Amen: Müll in der Nacht): 5 Min warten, dann muss der Coin echten Handel haben (MC >= 8K)
             # und die Holder müssen prüfbar und sauber sein; sonst nur Log.
-            await asyncio.sleep(60)
-            ktag, auf_kurve, mc_jetzt = await tag_von(http, m["mint"])
-            h_rot, h_info = await holder_pruefen(http, m["mint"])
-            if mc_jetzt < 3000 or h_rot:
-                print(f"[launch] Meme verworfen {m['mint']} MC {mc_jetzt:.0f} Holder: {h_rot or h_info}", flush=True)
+            # Mehrfach prüfen (60 s, dann alle 60 s bis 15 Min): ein einziger Check nach 60 s verpasst Coins, die erst später Handel/Holder-Daten
+            # haben (CHEPE: Post 15:53, Migration 16:03). Meldung, sobald MC >= 3K und Holder prüfbar und nicht rot; roter Holder = Abbruch.
+            ok = False
+            for _ in range(15):
+                await asyncio.sleep(60)
+                ktag, auf_kurve, mc_jetzt = await tag_von(http, m["mint"])
+                h_rot, h_info = await holder_pruefen(http, m["mint"])
+                if h_rot:
+                    print(f"[launch] Meme verworfen {m['mint']} Holder rot: {h_rot}", flush=True)
+                    return
+                if mc_jetzt >= 3000 and "nicht prüfbar" not in h_info:
+                    ok = True
+                    break
+            if not ok:
+                print(f"[launch] Meme nie gemeldet {m['mint']} MC {mc_jetzt:.0f} Holder: {h_info}", flush=True)
                 return
             cl = await cluster_pruefen(http, m["mint"])
             await push(http, f"{ktag} Meme: {m.get('symbol')} (X-Post vor Launch)",
-                       f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes{' (Streamer-Clip: ' + st_name + ')' if st_name else ''}{chr(10) + 'UNSICHER: Thema-Coin, Urheber des Coins unbelegt (Post von ' + pl[1] + ', Link ' + meta['website'][:60] + ')' if (fremd and pl[0] < MIN_LIKES_MEME and not st_name) else ''}\nMC {mc_jetzt/1000:,.1f}K $ nach 1 Min. Holder: {h_info}{chr(10) + cl if cl else ''}", m["mint"])
+                       f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes{' (Streamer-Clip: ' + st_name + ')' if st_name else ''}{chr(10) + 'UNSICHER: Thema-Coin, Urheber des Coins unbelegt (Post von ' + pl[1] + ', Link ' + meta['website'][:60] + ')' if (fremd and pl[0] < MIN_LIKES_MEME and not st_name) else ''}\nMC {mc_jetzt/1000:,.1f}K $ Holder: {h_info}{chr(10) + cl if cl else ''}", m["mint"])
             await push_ca(http, m["mint"])
             DIP.add(m["mint"], m.get("symbol") or "?", pl[1])
             return
