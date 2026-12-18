@@ -289,3 +289,11 @@ class ClusterTest(unittest.TestCase):
         t = [{"block_timestamp": "2026-12-18T10:18:54Z", "kind": "sell", "tx_from_address": f"w{i}"} for i in range(6)]
         self.assertIn("6 verschiedene Wallets", cluster_text(t))
         self.assertEqual(cluster_text(t[:3]), "")
+
+
+class WelleTest(unittest.TestCase):
+    def test_welle(self):
+        from narrativ.welle import ist_welle
+        self.assertTrue(ist_welle(441985, 281000))     # CatFi
+        self.assertFalse(ist_welle(20000, 281000))     # zu wenig Volumen
+        self.assertFalse(ist_welle(500000, 5000))      # zu kleine MC
