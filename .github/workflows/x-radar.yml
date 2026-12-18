@@ -46,6 +46,7 @@ jobs:
           if [ "$MIN" != "0" ]; then python -u -m narrativ.xkonten --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.profile --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.launch --dauer "$MIN" & fi
+          if [ "$MIN" != "0" ]; then python -u -m narrativ.neu --dauer "$MIN" & fi
           # Sprung/Holder-Wachstum abgeschaltet: nur noch Coins mit echtem X-Post des Urhebers
           # if [ "$MIN" != "0" ]; then python -u -m narrativ.sprung --dauer "$MIN" & fi
           if [ "$MIN" = "0" ]; then
