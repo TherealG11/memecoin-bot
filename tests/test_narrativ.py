@@ -281,3 +281,11 @@ class HolderCheckTest(unittest.TestCase):
         konzentriert = [200, 90, 80, 70, 60, 50, 40, 30, 20, 10, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1]
         self.assertTrue(analyse(konzentriert, supply)[0])
         self.assertEqual(analyse([1, 1], supply)[1], "Holder nicht prüfbar")
+
+
+class ClusterTest(unittest.TestCase):
+    def test_cluster_text(self):
+        from narrativ.holdercheck import cluster_text
+        t = [{"block_timestamp": "2026-12-18T10:18:54Z", "kind": "sell", "tx_from_address": f"w{i}"} for i in range(6)]
+        self.assertIn("6 verschiedene Wallets", cluster_text(t))
+        self.assertEqual(cluster_text(t[:3]), "")
