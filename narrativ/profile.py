@@ -46,7 +46,7 @@ async def post_likes(http, tw: str):
     try:
         d = (await http.get(f"https://cdn.syndication.twimg.com/tweet-result?id={m.group(2)}&token=a", timeout=10)).json()
         alter_h = (time.time() * 1000 - ((int(m.group(2)) >> 22) + 1288834974657)) / 3_600_000   # Alter aus der Post-ID
-        if alter_h > 72:   # uralter viraler Post (z. B. Mugshot 2023): kein Frisch-Signal
+        if alter_h > 24 * 365:   # Amen: alle Posts zählen, nur uralte (über 1 Jahr, z. B. Mugshot 2023) nicht
             return None
         if d.get("text") and (d.get("user") or {}).get("screen_name", "").lower() == m.group(1).lower():
             return int(d.get("favorite_count") or 0), m.group(1)
