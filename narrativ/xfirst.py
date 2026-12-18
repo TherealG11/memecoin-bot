@@ -20,12 +20,13 @@ import time
 import httpx
 
 from narrativ.scanner import push, push_ca
+from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pruefen
 from narrativ.xcheck import API, COST_POST, can_spend, record
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEEN = os.path.join(HERE, "xfirst_gesehen.json")
 GT = "https://api.geckoterminal.com/api/v2/networks/solana"
-QUERY = '("pump.fun/coin" OR "pump.fun" OR "contract address") solana -is:retweet -is:reply has:links lang:en'
+QUERY = '("pump.fun/coin" OR "pump.fun" OR "contract address" OR "CA:") solana -is:retweet -is:reply'
 CA_RE = re.compile(r"\b[1-9A-HJ-NP-Za-km-z]{32,44}\b")
 
 
@@ -211,19 +212,33 @@ async def runde(http, st: dict, a, digest: list | None = None):
                 pa0 = pools[0]["attributes"]
                 digest.append(f"{info.get('name')} ({float(pa0.get('fdv_usd') or 0)/1000:,.0f}K $) {kategorie_von(info).split(' ')[0]}{' [KOPIE/FAKE]' if rot else ''}\n{chart}\n"
                               f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\n")
-            if rot:
-                print(f"[x-first] verworfen {info.get('name')} {ca}: {rot}", flush=True)
-                continue
             kat = kategorie_von(info)
             likes = (t.get("public_metrics") or {}).get("like_count", 0)
-            if kat == "Meme" and likes < 500:
-                print(f"[x-first] Meme mit nur {likes} Likes, nicht gemeldet: {ca}", flush=True)
+            foll = u.get("public_metrics", {}).get("followers_count", 0)
+            fdv = float(pools[0]["attributes"].get("fdv_usd") or 0)
+            gruende = []
+            if rot:   # Dritter postet die CA (Relaunch, KOL, Call): Amen will auch das, nur als UNSICHER und mit Angaben zum Konto
+                if foll < 5000 and likes < 20:
+                    print(f"[x-first] Dritter ohne Reichweite, nicht gemeldet: {ca} @{u['username']} {foll} Follower {likes} Likes", flush=True)
+                    continue
+                gruende.append(f"Ankündigung/Call eines Dritten: @{u['username']} ist nicht das Coin-Konto")
+            elif kat == "Meme" and likes < 500:
+                gruende.append(f"Meme-Post mit nur {likes} Likes")
+            if fdv < 5000:
+                print(f"[x-first] MC {fdv:.0f} zu klein, nicht gemeldet: {ca}", flush=True)
                 continue
-            pa = pools[0]["attributes"]
-            # Kurzformat: X-Link und Adresse, den Rest prüft Amen selbst
-            await push(http, f"{kategorie_von(info).split(' ')[0]}: {info.get('name')}",
-                       f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\n{kategorie_von(info)}", ca)
-            await push_ca(http, ca)
+            h_rot, h_info = await holder_pruefen(http, ca)
+            if h_rot:
+                print(f"[x-first] Holder rot, nicht gemeldet: {ca} {h_rot}", flush=True)
+                continue
+            cl = await cluster_pruefen(http, ca)
+            txt = (f"https://x.com/{u['username']}/status/{t['id']}\n{ca}\n{kat}\n"
+                   f"Konto: @{u['username']} {foll:,} Follower, Post {likes} Likes, MC {fdv/1000:,.0f}K $\nHolder: {h_info}")
+            if gruende:
+                txt += "\nUNSICHER: " + "; ".join(gruende)
+            if cl:
+                txt += "\n" + cl
+            await push(http, f"{'Call' if rot else kat.split(' ')[0]}: {info.get('name')}", txt, ca)
     json.dump(st, open(SEEN, "w"))
 
 
