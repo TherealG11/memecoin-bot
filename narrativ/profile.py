@@ -14,7 +14,7 @@ import time
 import httpx
 
 from narrativ.dipwatch import DipWatch
-from narrativ.holdercheck import pruefe as holder_pruefen
+from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pruefen
 from narrativ.scanner import push, push_ca
 from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok, streamer_clip, post_alter_h
 
@@ -105,7 +105,7 @@ async def runde(http, st: dict):
         st_name = streamer_clip(lk.get("website", ""))
         if pl and st_name:   # Clip eines grossen Streamers + frischer X-Post dazu: Quelle zählt auch bei wenig Likes
             art, basis = "Meme", f"Streamer-Clip von {st_name}, X-Post von @{pl[1]} ({pl[0]} Likes)"
-        elif pl and (lk.get("website") or soc) and pl[0] < MIN_LIKES_MEME and post_alter_h(lk.get("twitter", "")) <= 3:   # Thema-Coin eines Fremden
+        elif pl and (lk.get("website") or soc) and pl[0] < MIN_LIKES_MEME and post_alter_h(lk.get("twitter", "")) <= 6:   # Thema-Coin eines Fremden
             art, basis = "Meme", f"UNSICHER Thema-Coin, Urheber unbelegt: Post von @{pl[1]} ({pl[0]} Likes), Link {(lk.get('website') or lk.get(soc[0]) or '')[:60]}"
         elif pl and pl[0] >= MIN_LIKES_MEME:
             art, basis = "Meme", f"X-Post von @{pl[1]} mit {pl[0]} Likes"
@@ -142,11 +142,8 @@ async def runde(http, st: dict):
         except Exception:
             pass
         h_rot, h_info = await holder_pruefen(http, ca)
-        if "nicht prüfbar" in h_info and not gross:
-            print(f"[profile] Holder nicht prüfbar, nicht gemeldet: {ca}", flush=True)
-            continue
         try:
-            if art == "Meme" and mc.endswith("K $") and float(mc[:-3].replace(",", "")) < 5.0:   # Meme-Coin ohne echten Handel (MC < 5K)
+            if art == "Meme" and mc.endswith("K $") and float(mc[:-3].replace(",", "")) < 3.0:   # Meme-Coin ohne echten Handel (MC < 5K)
                 print(f"[profile] MC zu klein ({mc}), nicht gemeldet: {ca}", flush=True)
                 continue
         except ValueError:
@@ -159,6 +156,9 @@ async def runde(http, st: dict):
         urteil = ("GUT: CA steht auf der Website" if site_ok else "UNSICHER: Urheber belegt, aber CA nicht auf der Website") + f" ({art}: {basis}). Holder: {h_info}"
         text = (f"{ca}\nAlter {alter}, MC {mc}\n" + "\n".join(f"{k}: {v}" for k, v in lk.items() if k in ("website", "twitter", "telegram", "instagram", "tiktok", "youtube", "facebook"))
                 + f"\n{urteil}")
+        cl = await cluster_pruefen(http, ca)
+        if cl:
+            text += "\n" + cl
         await push(http, f"{art}: {name}", text, ca)
         await push_ca(http, ca)
         DIP.add(ca, name, h or (pl[1] if pl else ""))

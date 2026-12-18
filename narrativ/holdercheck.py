@@ -43,3 +43,29 @@ async def pruefe(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:
         return analyse([float(a["uiAmount"]) for a in la], sup)
     except Exception:
         return [], "Holder nicht prüfbar"
+
+
+async def cluster(http: httpx.AsyncClient, ca: str) -> str:
+    """Bundle-/Cluster-Warnung aus den letzten Trades: viele verschiedene Wallets, die in derselben Sekunde gleich handeln
+    (wie beim Blubinu-Dump). Leer, wenn nichts auffällt oder nicht prüfbar. Nur Hinweis, kein Ausschluss."""
+    try:
+        base = "https://api.geckoterminal.com/api/v2/networks/solana"
+        pools = (await http.get(f"{base}/tokens/{ca}/pools", timeout=15)).json()["data"]
+        pool = max(pools, key=lambda p: float(p["attributes"].get("reserve_in_usd") or 0))["attributes"]["address"]
+        trades = [t["attributes"] for t in (await http.get(f"{base}/pools/{pool}/trades", timeout=15)).json()["data"]]
+        return cluster_text(trades)
+    except Exception:
+        return ""
+
+
+def cluster_text(trades: list[dict], min_wallets: int = 5) -> str:
+    from collections import defaultdict
+    g = defaultdict(set)
+    for t in trades:
+        g[(t["block_timestamp"][:19], t["kind"])].add(t["tx_from_address"])
+    hits = [(k, len(w)) for k, w in g.items() if len(w) >= min_wallets]
+    if not hits:
+        return ""
+    (ts, kind), n = max(hits, key=lambda x: x[1])
+    return (f"ACHTUNG Cluster: {n} verschiedene Wallets {'kaufen' if kind == 'buy' else 'verkaufen'} in derselben Sekunde ({ts[11:19]} UTC), "
+            f"{len(hits)} solche Sekunden in den letzten Trades (Bundle/verbundene Wallets möglich)")
