@@ -42,6 +42,21 @@ async def pruefe(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:
         la = (await rpc("getTokenLargestAccounts", [ca]))["value"]
         return analyse([float(a["uiAmount"]) for a in la], sup)
     except Exception:
+        return await _gt_fallback(http, ca)
+
+
+async def _gt_fallback(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:
+    """Ersatz, wenn der RPC nicht antwortet (öffentlicher Solana-RPC drosselt im Actions-Lauf): Top-10-Anteil aus GeckoTerminal.
+    GT rechnet den Pool/die Kurve mit, deshalb erst >= 85 % rot. Info enthält den Hinweis auf die Quelle."""
+    try:
+        r = await http.get(f"https://api.geckoterminal.com/api/v2/networks/solana/tokens/{ca}/info", timeout=15)
+        a = r.json()["data"]["attributes"]
+        dist = (a.get("holders") or {}).get("distribution_percentage") or {}
+        n = (a.get("holders") or {}).get("count")
+        top10 = float(dist["top_10"])
+        rot = [f"Top 10 halten {top10:.0f} % (inkl. Pool)"] if top10 >= 85 else []
+        return rot, f"Top 10 {top10:.0f} % inkl. Pool (GeckoTerminal){f', {n} Holder' if n else ''}"
+    except Exception:
         return [], "Holder nicht prüfbar"
 
 
