@@ -45,19 +45,41 @@ async def pruefe(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:
         return await _gt_fallback(http, ca)
 
 
+_GT_LOCK = None
+_CACHE: dict[str, tuple[float, tuple[list[str], str]]] = {}
+
+
 async def _gt_fallback(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:
     """Ersatz, wenn der RPC nicht antwortet (öffentlicher Solana-RPC drosselt im Actions-Lauf): Top-10-Anteil aus GeckoTerminal.
-    GT rechnet den Pool/die Kurve mit, deshalb erst >= 85 % rot. Info enthält den Hinweis auf die Quelle."""
-    try:
-        r = await http.get(f"https://api.geckoterminal.com/api/v2/networks/solana/tokens/{ca}/info", timeout=15)
-        a = r.json()["data"]["attributes"]
-        dist = (a.get("holders") or {}).get("distribution_percentage") or {}
-        n = (a.get("holders") or {}).get("count")
-        top10 = float(dist["top_10"])
-        rot = [f"Top 10 halten {top10:.0f} % (inkl. Pool)"] if top10 >= 85 else []
-        return rot, f"Top 10 {top10:.0f} % inkl. Pool (GeckoTerminal){f', {n} Holder' if n else ''}"
-    except Exception:
-        return [], "Holder nicht prüfbar"
+    GT rechnet den Pool/die Kurve mit, deshalb erst >= 85 % rot. Mit Wiederholung bei 429 (bis ca. 45 s), Pause zwischen Abfragen
+    und 10 Min Zwischenspeicher, damit die Prüfung auch bei vielen gleichzeitigen Coins durchkommt."""
+    import asyncio
+    import random
+    import time
+    global _GT_LOCK
+    if _GT_LOCK is None:
+        _GT_LOCK = asyncio.Lock()
+    hit = _CACHE.get(ca)
+    if hit and time.time() - hit[0] < 600:
+        return hit[1]
+    for versuch in range(5):
+        async with _GT_LOCK:
+            try:
+                r = await http.get(f"https://api.geckoterminal.com/api/v2/networks/solana/tokens/{ca}/info", timeout=15)
+                if r.status_code == 200:
+                    a = r.json()["data"]["attributes"]
+                    dist = (a.get("holders") or {}).get("distribution_percentage") or {}
+                    n = (a.get("holders") or {}).get("count")
+                    top10 = float(dist["top_10"])
+                    rot = [f"Top 10 halten {top10:.0f} % (inkl. Pool)"] if top10 >= 85 else []
+                    res = (rot, f"Top 10 {top10:.0f} % inkl. Pool (GeckoTerminal){f', {n} Holder' if n else ''}")
+                    _CACHE[ca] = (time.time(), res)
+                    return res
+            except (httpx.HTTPError, KeyError, TypeError, ValueError):
+                pass
+            await asyncio.sleep(2.5)
+        await asyncio.sleep(4 + versuch * 4 + random.random() * 3)
+    return [], "Holder nicht prüfbar"
 
 
 async def cluster(http: httpx.AsyncClient, ca: str) -> str:
