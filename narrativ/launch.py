@@ -92,10 +92,20 @@ async def verarbeite(http, st, m):
         h = handle_von(meta["twitter"])
         pl = await post_likes(http, meta["twitter"])
         if pl and pl[0] >= MIN_LIKES_MEME:   # Meme: viraler Post des Urhebers (>=500 Likes)
-            if (await holder_pruefen(http, m["mint"]))[0]:
-                return   # gebündelte Wallets: kein Call
+            # Qualitätsbremse (Amen: Müll in der Nacht): 5 Min warten, dann muss der Coin echten Handel haben (MC >= 8K)
+            # und die Holder müssen prüfbar und sauber sein; sonst nur Log.
+            await asyncio.sleep(300)
+            try:
+                prs = (await http.get(f"https://api.dexscreener.com/tokens/v1/solana/{m['mint']}", timeout=15)).json()
+                mc_jetzt = max((x.get("marketCap") or x.get("fdv") or 0) for x in prs) if prs else 0
+            except Exception:
+                mc_jetzt = 0
+            h_rot, h_info = await holder_pruefen(http, m["mint"])
+            if mc_jetzt < 8000 or h_rot or "nicht prüfbar" in h_info:
+                print(f"[launch] Meme verworfen {m['mint']} MC {mc_jetzt:.0f} Holder: {h_rot or h_info}", flush=True)
+                return
             await push(http, f"Meme: {m.get('symbol')} (X-Post vor Launch)",
-                       f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes", m["mint"])
+                       f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes\nMC {mc_jetzt/1000:,.1f}K $ nach 5 Min. Holder: {h_info}", m["mint"])
             await push_ca(http, m["mint"])
             DIP.add(m["mint"], m.get("symbol") or "?", pl[1])
             return

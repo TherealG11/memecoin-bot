@@ -137,6 +137,15 @@ async def runde(http, st: dict):
         except Exception:
             pass
         h_rot, h_info = await holder_pruefen(http, ca)
+        if "nicht prüfbar" in h_info and not gross:
+            print(f"[profile] Holder nicht prüfbar, nicht gemeldet: {ca}", flush=True)
+            continue
+        try:
+            if art == "Meme" and mc.endswith("K $") and float(mc[:-3].replace(",", "")) < 5.0:   # Meme-Coin ohne echten Handel (MC < 5K)
+                print(f"[profile] MC zu klein ({mc}), nicht gemeldet: {ca}", flush=True)
+                continue
+        except ValueError:
+            pass
         if h_rot and not gross:
             print(f"[profile] Holder rot, nicht gemeldet: {ca} {h_rot}", flush=True)
             continue

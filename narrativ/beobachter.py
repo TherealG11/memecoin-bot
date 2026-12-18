@@ -48,7 +48,7 @@ async def neue_posts(http, c: dict, st: dict) -> list[dict]:
     if not can_spend(COST_POST * 5):
         return []
     # Die Such-Schnittstelle (wie xsuche) statt Nutzer-Zeitleiste: sie liefert nachweislich Ergebnisse mit diesem Token
-    params = {"query": f"from:{c['x']} -is:retweet", "max_results": 10, "tweet.fields": "created_at"}
+    params = {"query": f"from:{c['x']} -is:retweet -is:reply", "max_results": 10, "tweet.fields": "created_at"}
     if st.get("since_id"):
         params["since_id"] = st["since_id"]
     r = await http.get(f"{API}/tweets/search/recent", params=params, headers=head, timeout=20)
