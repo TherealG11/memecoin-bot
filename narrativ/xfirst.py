@@ -20,6 +20,7 @@ import time
 import httpx
 
 from narrativ.scanner import push, push_ca
+from narrativ.kurve import tag_von
 from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pruefen
 from narrativ.xcheck import API, COST_POST, can_spend, record
 
@@ -238,7 +239,8 @@ async def runde(http, st: dict, a, digest: list | None = None):
                 txt += "\nUNSICHER: " + "; ".join(gruende)
             if cl:
                 txt += "\n" + cl
-            await push(http, f"{'Call' if rot else kat.split(' ')[0]}: {info.get('name')}", txt, ca)
+            ktag, _, _ = await tag_von(http, ca)
+            await push(http, f"{ktag} {'Call' if rot else kat.split(' ')[0]}: {info.get('name')}", txt, ca)
     json.dump(st, open(SEEN, "w"))
 
 

@@ -14,6 +14,7 @@ import time
 import httpx
 
 from narrativ.dipwatch import DipWatch
+from narrativ.kurve import tag_von
 from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pruefen
 from narrativ.scanner import push, push_ca
 from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok, streamer_clip, post_alter_h
@@ -159,7 +160,8 @@ async def runde(http, st: dict):
         cl = await cluster_pruefen(http, ca)
         if cl:
             text += "\n" + cl
-        await push(http, f"{art}: {name}", text, ca)
+        ktag, _, _ = await tag_von(http, ca)
+        await push(http, f"{ktag} {art}: {name}", text, ca)
         await push_ca(http, ca)
         DIP.add(ca, name, h or (pl[1] if pl else ""))
     json.dump(st, open(STATE, "w"))

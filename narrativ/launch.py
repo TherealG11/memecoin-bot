@@ -15,6 +15,7 @@ import httpx
 import websockets
 
 from narrativ.dipwatch import DipWatch
+from narrativ.kurve import tag_von
 from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pruefen
 from narrativ.race import Rennen, melde
 from narrativ.profile import echte_website, handle_von, post_likes
@@ -96,19 +97,15 @@ async def verarbeite(http, st, m):
         if pl and (pl[0] >= MIN_LIKES_MEME or st_name or fremd):   # (oder Clip eines grossen Streamers) Meme: viraler Post des Urhebers (>=500 Likes)
             # Qualitätsbremse (Amen: Müll in der Nacht): 5 Min warten, dann muss der Coin echten Handel haben (MC >= 8K)
             # und die Holder müssen prüfbar und sauber sein; sonst nur Log.
-            await asyncio.sleep(180)
-            try:
-                prs = (await http.get(f"https://api.dexscreener.com/tokens/v1/solana/{m['mint']}", timeout=15)).json()
-                mc_jetzt = max((x.get("marketCap") or x.get("fdv") or 0) for x in prs) if prs else 0
-            except Exception:
-                mc_jetzt = 0
+            await asyncio.sleep(60)
+            ktag, auf_kurve, mc_jetzt = await tag_von(http, m["mint"])
             h_rot, h_info = await holder_pruefen(http, m["mint"])
-            if mc_jetzt < 5000 or h_rot:
+            if mc_jetzt < 3000 or h_rot:
                 print(f"[launch] Meme verworfen {m['mint']} MC {mc_jetzt:.0f} Holder: {h_rot or h_info}", flush=True)
                 return
             cl = await cluster_pruefen(http, m["mint"])
-            await push(http, f"Meme: {m.get('symbol')} (X-Post vor Launch)",
-                       f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes{' (Streamer-Clip: ' + st_name + ')' if st_name else ''}{chr(10) + 'UNSICHER: Thema-Coin, Urheber des Coins unbelegt (Post von ' + pl[1] + ', Link ' + meta['website'][:60] + ')' if (fremd and pl[0] < MIN_LIKES_MEME and not st_name) else ''}\nMC {mc_jetzt/1000:,.1f}K $ nach 3 Min. Holder: {h_info}{chr(10) + cl if cl else ''}", m["mint"])
+            await push(http, f"{ktag} Meme: {m.get('symbol')} (X-Post vor Launch)",
+                       f"{meta['twitter']}\n{m['mint']}\nX-Post von @{pl[1]} mit {pl[0]} Likes{' (Streamer-Clip: ' + st_name + ')' if st_name else ''}{chr(10) + 'UNSICHER: Thema-Coin, Urheber des Coins unbelegt (Post von ' + pl[1] + ', Link ' + meta['website'][:60] + ')' if (fremd and pl[0] < MIN_LIKES_MEME and not st_name) else ''}\nMC {mc_jetzt/1000:,.1f}K $ nach 1 Min. Holder: {h_info}{chr(10) + cl if cl else ''}", m["mint"])
             await push_ca(http, m["mint"])
             DIP.add(m["mint"], m.get("symbol") or "?", pl[1])
             return
