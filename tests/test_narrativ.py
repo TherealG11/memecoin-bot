@@ -297,3 +297,12 @@ class WelleTest(unittest.TestCase):
         self.assertTrue(ist_welle(441985, 281000))     # CatFi
         self.assertFalse(ist_welle(20000, 281000))     # zu wenig Volumen
         self.assertFalse(ist_welle(500000, 5000))      # zu kleine MC
+
+
+class KurveTest(unittest.TestCase):
+    def test_kurve(self):
+        from narrativ.kurve import kurve_von_paaren
+        on, mc, pct = kurve_von_paaren([{"dexId": "pumpfun", "marketCap": 10000, "priceUsd": "0.00001", "priceNative": "0.0000001"}])
+        self.assertTrue(on)
+        self.assertGreater(pct, 0)
+        self.assertFalse(kurve_von_paaren([{"dexId": "pumpswap", "marketCap": 50000}])[0])

@@ -40,7 +40,7 @@ async def pruefe_coin(http, ca: str, name: str, vol: float, fdv: float, alter_h:
         return
     cl = await cluster_pruefen(http, ca)
     pc = b.get("priceChange") or {}
-    await push(http, f"Welle: {name}",
+    await push(http, f"[NACH MIGRATION] Welle: {name}",
                f"{ca}\nMC {fdv/1000:,.0f}K $, Volumen 1 h {vol/1000:,.0f}K $, 1h {pc.get('h1', '?')} %, 24h {pc.get('h24', '?')} %, "
                f"Pool-Alter {alter_h:.0f} h\nX: {x}\nWebsite: {web or '-'}\nHolder: {h_info}"
                f"\nUNSICHER: plötzliche Aufmerksamkeit, Ursprung/Anlass nicht geprüft{chr(10) + cl if cl else ''}", ca)

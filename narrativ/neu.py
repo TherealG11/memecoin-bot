@@ -54,7 +54,7 @@ async def pruefe_coin(http, st, ca: str, name: str):
         return
     cl = await cluster_pruefen(http, ca)
     unsicher = "" if pl[0] >= MIN_LIKES_MEME or clip else "\nUNSICHER: Thema-Coin, Urheber des Coins unbelegt"
-    await push(http, f"Meme: {name} (andere Plattform)",
+    await push(http, f"[ANDERE PLATTFORM] Meme: {name}",
                f"{tw_url}\n{ca}\nX-Post von @{pl[1]} mit {pl[0]} Likes{' (Streamer-Clip: ' + clip + ')' if clip else ''}\n"
                f"MC {mc/1000:,.1f}K $. Holder: {h_info}\nLink: {web or '-'}{unsicher}{chr(10) + cl if cl else ''}", ca)
 
