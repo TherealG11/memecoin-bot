@@ -1,0 +1,37 @@
+name: Radar-Selbstprüfung (täglich)
+
+# Bewertet jede Meldung nach 1 h/24 h, sucht verpasste Gewinner, passt Momentum-Schwellen in festen Grenzen an
+# und schickt Amen morgens eine kurze Zusammenfassung per ntfy. Kauft/verkauft nie.
+on:
+  schedule:
+    - cron: "30 5 * * *"   # 06:30 Schweizer Zeit (Winter)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: selbstpruefung
+  cancel-in-progress: false
+
+jobs:
+  selbst:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx
+      - name: Selbstprüfung
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python -u -m narrativ.selbst
+      - name: Daten speichern
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add narrativ/daten
+          git diff --cached --quiet || git commit -m "Radar: Selbstprüfung Daten"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

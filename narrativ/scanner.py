@@ -28,11 +28,35 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, "alarme.jsonl")
 
 
+ALARM_LOG = os.path.join(HERE, "daten", "radar_alarme.jsonl")
+
+
+async def _logge(http, title: str, ca: str):
+    """Jede gesendete Meldung mit Preis zum Meldezeitpunkt festhalten (für die tägliche Selbstprüfung)."""
+    if not ca:
+        return
+    preis = mc = None
+    try:
+        for p in (await http.get(f"https://api.dexscreener.com/tokens/v1/solana/{ca}", timeout=10)).json():
+            if p.get("priceUsd"):
+                preis, mc = float(p["priceUsd"]), p.get("marketCap") or p.get("fdv")
+                break
+    except Exception:
+        pass
+    try:
+        os.makedirs(os.path.dirname(ALARM_LOG), exist_ok=True)
+        with open(ALARM_LOG, "a") as f:
+            f.write(json.dumps({"t": int(time.time()), "titel": title, "ca": ca, "preis": preis, "mc": mc}) + "\n")
+    except OSError:
+        pass
+
+
 async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     print(f"\n=== {title} ===\n{text}\n", flush=True)
     if "Holder nicht prüfbar" in text:   # Amen: ohne Holder-Prüfung keine Meldung
         print(f"[push] nicht gesendet, Holder nicht prüfbar: {title}", flush=True)
         return
+    await _logge(http, title, ca)
     topic, tg, chat = os.environ.get("NTFY_TOPIC"), os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     try:
         if topic:

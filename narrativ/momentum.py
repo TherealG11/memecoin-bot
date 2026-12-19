@@ -19,7 +19,9 @@ from narrativ.scanner import PP, load_meta, push
 
 BEOBACHTEN_S = 10 * 60      # jeden Coin 10 Min nach dem Start beobachten
 TAKT_S = 30                 # DexScreener alle 30 s (bis 30 Coins pro Aufruf)
-MIN_KAEUFE_5M, MIN_VOL_5M, MIN_MC = 80, 8_000.0, 4_000.0
+from narrativ.params import lade as _lade
+_P = _lade()
+MIN_KAEUFE_5M, MIN_VOL_5M, MIN_MC = _P["momentum_min_kaeufe_5m"], float(_P["momentum_min_vol_5m"]), 4_000.0
 MAX_VERKAUF_ANTEIL = 0.45
 MAX_PRO_STUNDE = 6
 # PumpPortal-Trade-Stream braucht einen bezahlten API-Key, darum Kurvenzahlen über DexScreener (Paar dexId=pumpfun).
