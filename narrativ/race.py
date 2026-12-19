@@ -54,6 +54,8 @@ async def fuehrender(http, name: str):
         score = p.get("marketCap") or 0   # Volumen ist leicht aufzublasen, deshalb zählt der Marktwert
         if any(x.get("type") == "twitter" for x in (p.get("info") or {}).get("socials", [])):
             score *= 1.6   # Coin mit X-Link vor gleich grossem Coin ohne Beleg
+        else:
+            score = min(score, 50_000) * 0.5   # ohne X-Konto zählt der Marktwert nur gedeckelt (Fake-Preise mit Mio-MC)
         if ca not in best or score > best[ca][0]:
             best[ca] = (score, p)
     return sorted(best.values(), key=lambda x: -x[0]), len(best)

@@ -16,10 +16,11 @@ from narrativ.scanner import push
 GT = "https://api.geckoterminal.com/api/v2/networks/solana"
 DS = "https://api.dexscreener.com"
 MIN_VOL_1H, MIN_MC, MAX_MC = 100_000, 30_000, 20_000_000
+MIN_VOL_GATE = 50_000   # Vorfilter: junge Projekte ab 50K, alte Revival-Coins ab 100K (siehe pruefe_coin)
 
 
 def ist_welle(vol_1h: float, fdv: float) -> bool:
-    return vol_1h >= MIN_VOL_1H and MIN_MC <= fdv <= MAX_MC
+    return vol_1h >= MIN_VOL_GATE and MIN_MC <= fdv <= MAX_MC
 
 
 MIN_ALTER_H, MIN_FALL = 24, 0.5
@@ -45,9 +46,50 @@ async def revival(http, pool: str) -> bool:
         return False
 
 
+MIN_HOLDER_PROJEKT, MAX_TOP10_PROJEKT, MIN_VOL_PROJEKT = 1000, 40.0, 50_000
+
+
+async def projekt_jung(http, ca: str, name: str, vol: float, fdv: float, alter_h: float):
+    """Junger migrierter Coin (<24 h) nur als Projekt: echte Website + X-Konto, >=1000 Holder, Top 10 <40 %, führender Coin des Namens.
+    Bots, die mitkaufen, sind bei einem echten Projekt kein Ausschlussgrund (Amen), nur Kopien ohne Beleg."""
+    from narrativ.profile import echte_website
+    from narrativ.race import fuehrender
+    from narrativ.kurve import tag_von
+    if vol < MIN_VOL_PROJEKT:
+        return
+    try:
+        d = (await http.get(f"{DS}/tokens/v1/solana/{ca}", timeout=15)).json()
+        b = max(d, key=lambda x: (x.get("liquidity") or {}).get("usd", 0)) if d else {}
+        info = b.get("info") or {}
+        x = next((s["url"] for s in info.get("socials", []) if s.get("type") == "twitter"), "")
+        web = next((w["url"] for w in info.get("websites", [])), "")
+        gt = (await http.get(f"{GT}/tokens/{ca}/info", timeout=15)).json()["data"]["attributes"]
+        holders = int(gt.get("holders", {}).get("count") or 0)
+        top10 = float((gt.get("holders", {}).get("distribution_percentage") or {}).get("top_10") or 100)
+        rang, anzahl = await fuehrender(http, name)
+    except Exception as e:
+        print(f"[welle] Projekt-Prüfung fehlgeschlagen {name}: {type(e).__name__}", flush=True)
+        return
+    if not (x and echte_website(web)) or holders < MIN_HOLDER_PROJEKT or top10 >= MAX_TOP10_PROJEKT:
+        print(f"[welle] junges Projekt nicht gemeldet: {name} X={bool(x)} Web={echte_website(web)} Holder={holders} Top10={top10:.0f}", flush=True)
+        return
+    if anzahl > 1 and rang and rang[0][1]["baseToken"]["address"] != ca:
+        print(f"[welle] {name}: nicht der führende Coin dieses Namens, nicht gemeldet", flush=True)
+        return
+    cl = await cluster_pruefen(http, ca)
+    ktag = (await tag_von(http, ca))[0]
+    pc = b.get("priceChange") or {}
+    await push(http, f"{ktag} Projekt: {name}",
+               f"{ca}\nMC {fdv/1000:,.0f}K $, Volumen 1 h {vol/1000:,.0f}K $, 1h {pc.get('h1', '?')} %, Pool-Alter {alter_h:.0f} h\n"
+               f"X: {x}\nWebsite: {web}\nHolder: {holders:,}, Top 10 {top10:.0f} %"
+               f"\nUNSICHER: junges Projekt mit Website und X-Konto; Anlass/Echtheit nicht geprüft{chr(10) + cl if cl else ''}", ca)
+
+
 async def pruefe_coin(http, ca: str, name: str, vol: float, fdv: float, alter_h: float, pool: str = ""):
     if alter_h < MIN_ALTER_H:
-        print(f"[welle] zu jung ({alter_h:.0f} h), nicht gemeldet: {name} {ca}", flush=True)
+        await projekt_jung(http, ca, name, vol, fdv, alter_h)
+        return
+    if vol < MIN_VOL_1H:
         return
     if pool and not await revival(http, pool):
         print(f"[welle] kein Revival (kein ATH + >=50 % Fall), nicht gemeldet: {name} {ca}", flush=True)
