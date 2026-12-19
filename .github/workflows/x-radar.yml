@@ -3,6 +3,8 @@ name: X-Radar (von Hand starten)
 # Sucht auf X nach Posts echter Konten mit Pump.fun-CA, prüft den Coin und meldet per ntfy.
 # Secrets: NTFY_TOPIC, X_BEARER_TOKEN. Kauft/verkauft nie.
 on:
+  schedule:
+    - cron: "0 */5 * * *"   # alle 5 h neu starten (ein Lauf dauert 330 Min), damit der Radar durchgehend läuft
   workflow_dispatch:
     inputs:
       minuten:
@@ -40,8 +42,8 @@ jobs:
           HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
           X_MAX_USD_DAY: "0.50"
           X_MAX_USD_MONTH: "10"
-          MIN: ${{ inputs.minuten }}
-          FOL: ${{ inputs.min_followers }}
+          MIN: ${{ inputs.minuten || '330' }}
+          FOL: ${{ inputs.min_followers || '1000' }}
           SUCHE: ${{ inputs.suche }}
         run: |
           if [ "$MIN" != "0" ]; then python -u -m narrativ.xkonten --dauer "$MIN" & fi
