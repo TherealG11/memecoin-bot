@@ -1,0 +1,50 @@
+name: Paper-Konto (Filter-Vergleich, 2 Wochen)
+
+# Liest die Radar-Meldungen aus dem ntfy-Topic mit, kauft jede virtuell (50 $) und wertet nach Methode getrennt aus.
+# Stand, Bericht (BERICHT.md) und trades.csv liegen auf dem Branch paper-konto. Kauft/verkauft nie echt.
+# Voraussetzung: Repo-Secret NTFY_TOPIC (dasselbe wie beim Radar). Alle 30 Min ein Lauf von ca. 27 Min.
+# Kaeufe enden nach 14 Tagen automatisch (Datum steht in state.json), offene Positionen laufen noch bis 24 h aus.
+# Abschalten: Workflow unter "Actions" deaktivieren oder diese Datei loeschen.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: papierkonto
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx
+      - name: Stand holen
+        run: |
+          git config user.name "paper-bot"
+          git config user.email "paper-bot@users.noreply.github.com"
+          if git fetch --depth=1 origin paper-konto:refs/remotes/origin/paper-konto 2>/dev/null; then
+            git worktree add -B paper-konto ../state origin/paper-konto
+          else
+            git worktree add --detach ../state
+            (cd ../state && git checkout -q --orphan paper-konto && git rm -rf -q . 2>/dev/null; true)
+          fi
+      - name: Lauf
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python -u -m papierkonto.run --state-dir ../state --dauer 26 --pause 60
+      - name: Stand speichern
+        if: always()
+        run: |
+          cd ../state
+          git add -A
+          git diff --cached --quiet || git commit -q -m "Paper-Konto $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git push origin paper-konto
