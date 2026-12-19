@@ -22,7 +22,36 @@ def ist_welle(vol_1h: float, fdv: float) -> bool:
     return vol_1h >= MIN_VOL_1H and MIN_MC <= fdv <= MAX_MC
 
 
-async def pruefe_coin(http, ca: str, name: str, vol: float, fdv: float, alter_h: float):
+MIN_ALTER_H, MIN_FALL = 24, 0.5
+
+
+def ist_revival(candles: list) -> bool:
+    """candles: [ts, o, h, l, c, v] aufsteigend. Revival = ATH gemacht, danach mind. 50 % gefallen (vor den letzten 2 h)."""
+    if len(candles) < 6:
+        return False
+    hi = max(range(len(candles)), key=lambda i: candles[i][2])
+    rest = candles[hi + 1:-2]
+    return bool(rest) and min(c[3] for c in rest) <= candles[hi][2] * MIN_FALL
+
+
+async def revival(http, pool: str) -> bool:
+    try:
+        r = await http.get(f"{GT}/pools/{pool}/ohlcv/hour?aggregate=1&limit=168", timeout=20)
+        if r.status_code != 200:
+            return False
+        c = sorted(r.json()["data"]["attributes"]["ohlcv_list"], key=lambda x: x[0])
+        return ist_revival([[float(v) for v in x] for x in c])
+    except Exception:
+        return False
+
+
+async def pruefe_coin(http, ca: str, name: str, vol: float, fdv: float, alter_h: float, pool: str = ""):
+    if alter_h < MIN_ALTER_H:
+        print(f"[welle] zu jung ({alter_h:.0f} h), nicht gemeldet: {name} {ca}", flush=True)
+        return
+    if pool and not await revival(http, pool):
+        print(f"[welle] kein Revival (kein ATH + >=50 % Fall), nicht gemeldet: {name} {ca}", flush=True)
+        return
     try:
         d = (await http.get(f"{DS}/tokens/v1/solana/{ca}", timeout=15)).json()
         b = max(d, key=lambda x: (x.get("liquidity") or {}).get("usd", 0)) if d else {}
@@ -40,10 +69,10 @@ async def pruefe_coin(http, ca: str, name: str, vol: float, fdv: float, alter_h:
         return
     cl = await cluster_pruefen(http, ca)
     pc = b.get("priceChange") or {}
-    await push(http, f"[NACH MIGRATION] Welle: {name}",
+    await push(http, f"[REVIVAL] Welle: {name}",
                f"{ca}\nMC {fdv/1000:,.0f}K $, Volumen 1 h {vol/1000:,.0f}K $, 1h {pc.get('h1', '?')} %, 24h {pc.get('h24', '?')} %, "
                f"Pool-Alter {alter_h:.0f} h\nX: {x}\nWebsite: {web or '-'}\nHolder: {h_info}"
-               f"\nUNSICHER: plötzliche Aufmerksamkeit, Ursprung/Anlass nicht geprüft{chr(10) + cl if cl else ''}", ca)
+               f"\nUNSICHER: alter Coin mit ATH und Fall, jetzt neue Aufmerksamkeit; Anlass nicht geprüft{chr(10) + cl if cl else ''}", ca)
 
 
 async def main_async(a):
@@ -65,7 +94,7 @@ async def main_async(a):
                         seen[ca] = now
                         import calendar
                         t = calendar.timegm(time.strptime(at["pool_created_at"][:19], "%Y-%m-%dT%H:%M:%S"))
-                        asyncio.create_task(pruefe_coin(http, ca, (at["name"] or "?").split(" / ")[0], vol, fdv, (now - t) / 3600))
+                        asyncio.create_task(pruefe_coin(http, ca, (at["name"] or "?").split(" / ")[0], vol, fdv, (now - t) / 3600, at.get("address", "")))
             except Exception as e:
                 print(f"[welle] Fehler {type(e).__name__} {e}", flush=True)
             await asyncio.sleep(60)

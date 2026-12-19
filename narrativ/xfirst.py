@@ -239,7 +239,10 @@ async def runde(http, st: dict, a, digest: list | None = None):
                 txt += "\nUNSICHER: " + "; ".join(gruende)
             if cl:
                 txt += "\n" + cl
-            ktag, _, _ = await tag_von(http, ca)
+            ktag, auf_kurve, _ = await tag_von(http, ca)
+            if not auf_kurve:   # nur Coins auf der Kurve
+                print(f"[x-first] schon migriert, nicht gemeldet: {ca}", flush=True)
+                continue
             await push(http, f"{ktag} {'Call' if rot else kat.split(' ')[0]}: {info.get('name')}", txt, ca)
     json.dump(st, open(SEEN, "w"))
 
