@@ -1,4 +1,4 @@
-"""Kopie-Rennen: starten >=5 Coins mit gleichem Namen innerhalb von 10 Min, steckt meist ein viraler Post/Video dahinter.
+"""Kopie-Rennen: starten >=5 Coins mit gleichem Namen innerhalb von 15 Min, steckt meist ein viraler Post/Video dahinter.
 Nach ~3 Min wird der führende Coin (höchstes Volumen/MC) gesucht, sein X-Post (Likes, Alter) und YouTube-Link geprüft,
 und er wird einmal gemeldet: «Kopie-Rennen, führend». Kauft/verkauft nie."""
 from __future__ import annotations
@@ -12,7 +12,7 @@ from narrativ.profile import post_likes
 from narrativ.scanner import push, push_ca
 
 DS = "https://api.dexscreener.com"
-FENSTER, MIN_ANZAHL, WARTE = 600, 5, 180
+FENSTER, MIN_ANZAHL, WARTE = 900, 5, 150
 
 
 def norm(name: str) -> str:
@@ -73,15 +73,20 @@ async def melde(http, name: str, anzeige: str):
     pl = await post_likes(http, tw) if tw else None
     mc = p.get("marketCap") or 0
     # Mindestbasis gegen Spam-Namen: belegter X-Ursprung oder grosser Marktwert (>=100K $)
-    if not (pl or tw) and mc < 100000:
+    if not (pl or tw) and mc < 10000:
         print(f"[race] «{anzeige}»: Führender {ca} ohne X-Link und nur {mc:,.0f} $ MC, nicht gemeldet", flush=True)
         return
     h_rot, h_info = await holder_pruefen(http, ca)
     if h_rot:
         print(f"[race] Holder rot, nicht gemeldet: {ca} {h_rot}", flush=True)
         return
-    zeilen = [tw or "(kein X-Link auf dem Coin)", ca, f"Holder: {h_info}"]
-    zeilen.append(f"Kopie-Rennen, führend: {anzahl} Coins «{anzeige}» in 10 Min. MC {(p.get('marketCap') or 0)/1000:,.1f}K $, "
+    from narrativ.holdercheck import cluster as cluster_pruefen
+    from narrativ.kurve import tag_von
+    ktag = (await tag_von(http, ca))[0]
+    web = next((w["url"] for w in info.get("websites", [])), "")
+    zeilen = [tw or "(kein X-Link auf dem Coin)", ca, f"Website: {web or '-'}", f"Holder: {h_info}"]
+    cl = await cluster_pruefen(http, ca)
+    zeilen.append(f"Kopie-Rennen, führend: {anzahl} Coins «{anzeige}» in 15 Min. MC {(p.get('marketCap') or 0)/1000:,.1f}K $, "
                   f"Volumen 1 h {(p.get('volume') or {}).get('h1', 0)/1000:,.0f}K $")
     if pl:
         zeilen.append(f"Ursprungspost: @{pl[1]} mit {pl[0]} Likes (72-Std-Grenze erfüllt)")
@@ -93,5 +98,6 @@ async def melde(http, name: str, anzeige: str):
             zeilen.append(f"YouTube: «{o.get('title')}» von {o.get('author_name')} {yt}")
         except Exception:
             zeilen.append(f"YouTube-Link: {yt}")
-    await push(http, f"Kopie-Rennen: {anzeige}", "\n".join(zeilen), ca)
+    zeilen.append("UNSICHER: viele Coins mit gleichem Namen = Thema ist gerade heiss; der Führende ist der mit X-Konto/Website/MC, nicht automatisch der echte" + (chr(10) + cl if cl else ""))
+    await push(http, f"{ktag} Kopie-Welle: {anzeige}", "\n".join(zeilen), ca)
     await push_ca(http, ca)

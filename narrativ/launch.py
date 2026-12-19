@@ -73,7 +73,7 @@ async def main_async(a):
                             continue
                         n += 1
                         rn = RACE.sehe(m.get("name") or m.get("symbol"))
-                        if rn and False:   # Kopie-Rennen abgeschaltet (nur Coins mit echtem Urheber-Post); >=5 Coins mit gleichem Namen in 10 Min: Kopie-Rennen
+                        if rn:   # >=5 Coins mit gleichem Namen in 15 Min = heisses Thema (Amen): Kopie-Welle, Führenden melden
                             asyncio.create_task(melde(http, rn, m.get("name") or rn))
                         if n % 200 == 0:
                             print(f"[launch] {n} Launches gelesen", flush=True)
