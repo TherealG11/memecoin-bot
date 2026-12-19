@@ -1,5 +1,7 @@
 name: Beobachter (Coins aus watchlist.json überwachen)
 on:
+  schedule:
+    - cron: "30 */5 * * *"
   workflow_dispatch:
     inputs:
       minuten:
