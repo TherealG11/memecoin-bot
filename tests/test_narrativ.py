@@ -317,6 +317,22 @@ class MomentumTest(unittest.TestCase):
         self.assertIsNone(bewerte({**ok, "marketCap": 2000}))
 
 
+class SelbstTest(unittest.TestCase):
+    def test_klasse_art(self):
+        from narrativ.selbst import klasse, art
+        self.assertEqual(klasse(0.5), "Treffer")
+        self.assertEqual(klasse(-0.5), "Fehlalarm")
+        self.assertEqual(klasse(0.0), "neutral")
+        self.assertEqual(art("[KURVE 5 %] Momentum: X"), "Momentum")
+        self.assertEqual(art("[REVIVAL] Welle: X"), "Welle")
+
+    def test_params_grenzen(self):
+        from narrativ.params import lade, GRENZEN
+        p = lade()
+        for k, v in GRENZEN.items():
+            self.assertTrue(v[1] <= p[k] <= v[2])
+
+
 class KurveTest(unittest.TestCase):
     def test_kurve(self):
         from narrativ.kurve import kurve_von_paaren
