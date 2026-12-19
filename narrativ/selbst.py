@@ -137,6 +137,8 @@ def bericht(bew: dict, verp: list[dict], aend: list[str], jetzt: float) -> str:
     for tag, n in (("h1", "nach 1 h"), ("h24", "nach 24 h")):
         c = z[tag]
         zeilen.append(f"Meldungen {n}: {c['Treffer']} Treffer, {c['Fehlalarm']} Fehlalarme, {c['neutral']} neutral, {c['keine Daten']} ohne Daten")
+    heute = sum(klasse(b.get("h1")) == "Treffer" for b in bew.values() if jetzt - b["t"] < 86400)
+    zeilen.append(f"Ziel: 4-5 gute frische Coins pro Tag. Letzte 24 h: {heute} Treffer (nach 1 h)")
     grund = Counter(v["grund"] for v in verp)
     zeilen.append(f"Verpasst (>=100K MC, nie gemeldet): {len(verp)}" + ("".join(f"\n- {n}x {g}" for g, n in grund.most_common(3))))
     top = sorted(verp, key=lambda v: -v["mc"])[:3]
