@@ -41,7 +41,8 @@ def cmd_run(cfg: dict, live: bool) -> None:
     eng = Engine(cfg, executor, journal_path="data/journal.jsonl")
     print(f"Modus: {'LIVE' if live else 'PAPER'} | Startkapital {eng.cash} SOL | Strategien: {', '.join(eng.strategies)}")
     try:
-        asyncio.run(run_feed(eng, cfg["feed"]["url"], cfg["feed"].get("record_file"), cfg["feed"].get("rpc_ws")))
+        asyncio.run(run_feed(eng, cfg["feed"]["url"], cfg["feed"].get("record_file"), cfg["feed"].get("rpc_ws"),
+                             tick_s=cfg["feed"].get("tick_s", 1.0)))
     except KeyboardInterrupt:
         pass
     finally:
