@@ -306,6 +306,17 @@ class WelleTest(unittest.TestCase):
         self.assertFalse(ist_revival([[i, 1, 2 + i, 1 + i, 1, 1] for i in range(10)]))  # nur Anstieg
 
 
+class MomentumTest(unittest.TestCase):
+    def test_momentum(self):
+        from narrativ.momentum import bewerte
+        ok = {"dexId": "pumpfun", "txns": {"m5": {"buys": 120, "sells": 30}}, "volume": {"m5": 15000}, "marketCap": 9000}
+        self.assertIsNotNone(bewerte(ok))
+        self.assertIsNone(bewerte({**ok, "dexId": "pumpswap"}))
+        self.assertIsNone(bewerte({**ok, "txns": {"m5": {"buys": 120, "sells": 80}}}))   # zu viele Verkäufe
+        self.assertIsNone(bewerte({**ok, "txns": {"m5": {"buys": 20, "sells": 2}}}))     # zu wenige Käufe
+        self.assertIsNone(bewerte({**ok, "marketCap": 2000}))
+
+
 class KurveTest(unittest.TestCase):
     def test_kurve(self):
         from narrativ.kurve import kurve_von_paaren
