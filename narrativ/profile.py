@@ -160,7 +160,10 @@ async def runde(http, st: dict):
         cl = await cluster_pruefen(http, ca)
         if cl:
             text += "\n" + cl
-        ktag, _, _ = await tag_von(http, ca)
+        ktag, auf_kurve, _ = await tag_von(http, ca)
+        if not auf_kurve:   # Amen: nur Coins auf der Kurve (früh); migrierte junge Coins nur über Welle/Revival
+            print(f"[profile] schon migriert, nicht gemeldet: {name} {ca}", flush=True)
+            continue
         await push(http, f"{ktag} {art}: {name}", text, ca)
         await push_ca(http, ca)
         DIP.add(ca, name, h or (pl[1] if pl else ""))

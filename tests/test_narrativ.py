@@ -298,6 +298,13 @@ class WelleTest(unittest.TestCase):
         self.assertFalse(ist_welle(20000, 281000))     # zu wenig Volumen
         self.assertFalse(ist_welle(500000, 5000))      # zu kleine MC
 
+    def test_revival(self):
+        from narrativ.welle import ist_revival
+        # ts, o, h, l, c, v: Anstieg auf 10, Fall auf 3, danach neuer Anstieg
+        k = [[i, 1, h, l, 1, 1] for i, (h, l) in enumerate([(2, 1), (10, 5), (6, 4), (4, 3), (4, 3), (5, 3), (6, 4), (9, 5)])]
+        self.assertTrue(ist_revival(k))
+        self.assertFalse(ist_revival([[i, 1, 2 + i, 1 + i, 1, 1] for i in range(10)]))  # nur Anstieg
+
 
 class KurveTest(unittest.TestCase):
     def test_kurve(self):

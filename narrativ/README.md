@@ -25,6 +25,3 @@ Fragt alle 2 Min GeckoTerminal (trending und neue Pools) ab, holt pro Coin Websi
 
 ## X-Prüfung (bezahlt, nur für gute Kandidaten)
 `narrativ/xcheck.py` fragt die X-API nur für Coins ab, die alle anderen Filter schon bestanden haben (keine roten Signale). Geprüft werden Follower, Konto-Alter und ob das verlinkte Konto die CA selbst gepostet hat. Ohne Secret `X_BEARER_TOKEN` passiert nichts. Limits: `X_MAX_USD_DAY` (0,50 $) und `X_MAX_USD_MONTH` (10 $), der Zähler liegt in `narrativ/x_ausgaben.json`. In GitHub Actions gilt der Zähler nur pro Lauf (das Limit pro Tag/Lauf schützt dann). Kostenannahme: 0,01 $ pro Konto-Abfrage, 0,005 $ pro gelesenem Post.
-
-## Paper-Konto (`papierkonto/`)
-Liest die Radar-Meldungen aus dem ntfy-Topic nur mit (Radar unverändert), kauft jede virtuell (50 $, 3 % Gebühr/Slippage pro Seite) und simuliert sechs Ausstiegs-Varianten auf demselben Kursverlauf (DexScreener, Minutentakt). Auswertung pro Meldungsart, GUT/UNSICHER, Cluster, Kategorie, Original, Phase (Bonding Curve oder migriert), Marktwert und Coin-Alter beim Kauf: `BERICHT.md` auf dem Branch `paper-konto`. Workflow «Paper-Konto», 14 Tage ab erstem Lauf. Lokal testen: `NTFY_TOPIC=… python -m papierkonto.run --state-dir /tmp/pk --dauer 5`.
