@@ -33,7 +33,7 @@ ALARM_LOG = os.path.join(HERE, "daten", "radar_alarme.jsonl")
 
 async def _logge(http, title: str, ca: str):
     """Jede gesendete Meldung mit Preis zum Meldezeitpunkt festhalten (für die tägliche Selbstprüfung)."""
-    if not ca:
+    if not ca or ca.startswith("0x"):   # BNB-Coins: Bewertung der Selbstprüfung gibt es nur für Solana
         return
     preis = mc = None
     try:
@@ -86,8 +86,9 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
         if topic:
             headers = {"Title": title.encode("utf-8").decode("latin-1", "ignore")}
             if ca:   # Antippen öffnet GMGN, Knopf kopiert die volle CA
-                headers["Click"] = f"https://gmgn.ai/sol/token/{ca}"
-                headers["Actions"] = f"copy, CA kopieren, {ca}; view, GMGN oeffnen, https://gmgn.ai/sol/token/{ca}"
+                link = f"https://dexscreener.com/bsc/{ca}" if ca.startswith("0x") else f"https://gmgn.ai/sol/token/{ca}"
+                headers["Click"] = link
+                headers["Actions"] = f"copy, CA kopieren, {ca}; view, Chart oeffnen, {link}"
             await http.post(f"https://ntfy.sh/{topic}", content=text.encode(), headers=headers)
         if tg and chat:
             await http.post(f"https://api.telegram.org/bot{tg}/sendMessage", data={"chat_id": chat, "text": f"{title}\n{text}"})
