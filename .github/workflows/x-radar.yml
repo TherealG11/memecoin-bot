@@ -21,12 +21,15 @@ on:
         required: false
         default: ""
 
+# Lange Läufe überlappen absichtlich (neuer startet 30 Min vor Ende des alten, Doppelmeldungen unterdrückt push() über den ntfy-Verlauf).
+# Nur die Einmal-Suche ersetzt sich selbst; bei Handstart beendet ein Schritt die alten Läufe (neuer Code).
 concurrency:
-  group: x-radar-${{ inputs.minuten == '0' && 'einmal' || 'lang' }}
-  cancel-in-progress: true
+  group: x-radar-${{ inputs.minuten == '0' && 'einmal' || format('lang-{0}', github.run_id) }}
+  cancel-in-progress: ${{ inputs.minuten == '0' }}
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   xradar:
@@ -38,6 +41,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install httpx websockets
+      - name: Alte Läufe beenden (nur bei Handstart, damit neuer Code gilt)
+        if: github.event_name == 'workflow_dispatch' && inputs.minuten != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh api "repos/${{ github.repository }}/actions/workflows/x-radar.yml/runs?status=in_progress&per_page=50" --jq '.workflow_runs[].id'); do
+            if [ "$id" != "${{ github.run_id }}" ]; then gh api -X POST "repos/${{ github.repository }}/actions/runs/$id/cancel" || true; fi
+          done
       - name: X-Radar
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
