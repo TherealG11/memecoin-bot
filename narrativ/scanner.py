@@ -51,10 +51,34 @@ async def _logge(http, title: str, ca: str):
         pass
 
 
+_GESENDET: dict[str, float] = {}
+DEDUPE_S = 3 * 3600
+
+
+async def schon_gesendet(http, topic: str, ca: str) -> bool:
+    """Doppelmeldungen unterdrücken, auch zwischen überlappenden Läufen: ntfy-Verlauf der letzten 3 h nach der CA durchsuchen."""
+    now = time.time()
+    if now - _GESENDET.get(ca, 0) < DEDUPE_S:
+        return True
+    try:
+        r = await http.get(f"https://ntfy.sh/{topic}/json", params={"poll": "1", "since": "3h"}, timeout=10)
+        if r.status_code == 200 and ca in r.text:
+            _GESENDET[ca] = now
+            return True
+    except httpx.HTTPError:
+        pass
+    _GESENDET[ca] = now
+    return False
+
+
 async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     print(f"\n=== {title} ===\n{text}\n", flush=True)
     if "Holder nicht prüfbar" in text:   # Amen: ohne Holder-Prüfung keine Meldung
         print(f"[push] nicht gesendet, Holder nicht prüfbar: {title}", flush=True)
+        return
+    _t = os.environ.get("NTFY_TOPIC")
+    if ca and _t and await schon_gesendet(http, _t, ca):
+        print(f"[push] Doppelmeldung unterdrückt (CA in den letzten 3 h schon gesendet): {title}", flush=True)
         return
     await _logge(http, title, ca)
     topic, tg, chat = os.environ.get("NTFY_TOPIC"), os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
