@@ -46,7 +46,7 @@ async def revival(http, pool: str) -> bool:
         return False
 
 
-MIN_HOLDER_PROJEKT, MAX_TOP10_PROJEKT, MIN_VOL_PROJEKT = 1000, 50.0, 50_000   # Top 10 laut GeckoTerminal zählt Pools mit
+MIN_HOLDER_PROJEKT, MAX_TOP10_PROJEKT, MIN_VOL_PROJEKT = 150, 50.0, 50_000   # Top 10 laut GeckoTerminal zählt Pools mit
 
 
 async def projekt_jung(http, ca: str, name: str, vol: float, fdv: float, alter_h: float, min_vol: float = MIN_VOL_PROJEKT) -> bool:
@@ -64,13 +64,18 @@ async def projekt_jung(http, ca: str, name: str, vol: float, fdv: float, alter_h
         x = next((s["url"] for s in info.get("socials", []) if s.get("type") == "twitter"), "")
         web = next((w["url"] for w in info.get("websites", [])), "")
         gt = (await http.get(f"{GT}/tokens/{ca}/info", timeout=15)).json()["data"]["attributes"]
+        # Website/X stehen oft nur in den Pump.fun-Metadaten (GeckoTerminal), nicht im DexScreener-Profil
+        if not web:
+            web = next((w_ for w_ in (gt.get("websites") or []) if w_), "")
+        if not x and gt.get("twitter_handle") and gt["twitter_handle"].lower() not in ("search", "home", "i"):
+            x = f"https://x.com/{gt['twitter_handle']}"
         holders = int(gt.get("holders", {}).get("count") or 0)
         top10 = float((gt.get("holders", {}).get("distribution_percentage") or {}).get("top_10") or 100)
         rang, anzahl = await fuehrender(http, name)
     except Exception as e:
         print(f"[welle] Projekt-Prüfung fehlgeschlagen {name}: {type(e).__name__}", flush=True)
         return False
-    if not (x and echte_website(web)) or holders < MIN_HOLDER_PROJEKT or top10 >= MAX_TOP10_PROJEKT:
+    if not (x or echte_website(web)) or holders < MIN_HOLDER_PROJEKT or top10 >= MAX_TOP10_PROJEKT:
         print(f"[welle] junges Projekt nicht gemeldet: {name} X={bool(x)} Web={echte_website(web)} Holder={holders} Top10={top10:.0f}", flush=True)
         return False
     if anzahl > 1 and rang and rang[0][1]["baseToken"]["address"] != ca:
