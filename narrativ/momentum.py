@@ -15,7 +15,10 @@ import websockets
 
 from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pruefen
 from narrativ.kurve import tag_von
+from narrativ.profile import echte_website, handle_von
+from narrativ.race import norm
 from narrativ.scanner import PP, load_meta, push
+from narrativ.xcheck import konto
 
 BEOBACHTEN_S = 10 * 60      # jeden Coin 10 Min nach dem Start beobachten
 TAKT_S = 30                 # DexScreener alle 30 s (bis 30 Coins pro Aufruf)
@@ -23,7 +26,8 @@ from narrativ.params import lade as _lade
 _P = _lade()
 MIN_KAEUFE_5M, MIN_VOL_5M, MIN_MC = _P["momentum_min_kaeufe_5m"], float(_P["momentum_min_vol_5m"]), 4_000.0
 MAX_VERKAUF_ANTEIL = 0.45
-MAX_PRO_STUNDE = 6
+MAX_PRO_STUNDE = 8
+KOPIE_FENSTER, KOPIE_ANZAHL = 900, 5   # >=5 gleichnamige Coins in 15 Min = Kopie-Welle (eigener Melder), hier nicht
 # PumpPortal-Trade-Stream braucht einen bezahlten API-Key, darum Kurvenzahlen über DexScreener (Paar dexId=pumpfun).
 
 
@@ -33,6 +37,7 @@ class Stat:
     twitter: str
     website: str
     start: float
+    projekt: bool = False   # eigenes X-Konto (kein Post-Link) oder echte erreichbare Website
     gemeldet: bool = False
 
 
@@ -49,19 +54,26 @@ def bewerte(pair: dict) -> str | None:
     return f"letzte 5 Min: {kauf} Käufe, {verk} Verkäufe, Volumen {vol/1000:,.1f}K $"
 
 
-async def melde_momentum(http, ca: str, s: Stat, grund: str, vergangen: float):
+async def melde_momentum(http, ca: str, s: Stat, grund: str, vergangen: float, kopien: int):
     ktag, auf_kurve, mc = await tag_von(http, ca)
     if not auf_kurve:
         print(f"[momentum] schon migriert, nicht gemeldet: {s.name}", flush=True)
+        return False
+    if kopien >= KOPIE_ANZAHL:
+        print(f"[momentum] Kopie-Welle ({kopien} gleichnamige), hier nicht gemeldet: {s.name}", flush=True)
         return False
     h_rot, h_info = await holder_pruefen(http, ca)
     if h_rot:
         print(f"[momentum] Holder rot, nicht gemeldet: {s.name} {h_rot}", flush=True)
         return False
+    h = handle_von(s.twitter)
+    kt = await konto(http, h) if (h and "/status/" not in s.twitter) else None
+    konto_txt = f"X-Konto @{h}: {kt[0]:,} Follower, {kt[1]:.0f} Tage alt" if kt else f"X: {s.twitter or '-'}"
     cl = await cluster_pruefen(http, ca)
-    await push(http, f"{ktag} Momentum: {s.name}",
-               f"{ca}\n{vergangen/60:.1f} Min nach Start (beobachtet), MC {mc/1000:,.1f}K $\n{grund}\nX: {s.twitter}\nWebsite: {s.website or '-'}\n"
-               f"Holder: {h_info}\nUNSICHER: reines Kaufmomentum, Ursprung/Anlass nicht geprüft{chr(10) + cl if cl else ''}", ca)
+    art = "Projekt" if s.projekt else "Meme"
+    await push(http, f"{ktag} {art} auf Kurve: {s.name}",
+               f"{ca}\n{vergangen/60:.1f} Min nach Start (beobachtet), MC {mc/1000:,.1f}K $\n{grund}\n{konto_txt}\nWebsite: {s.website or '-'}\n"
+               f"Holder: {h_info}\nUNSICHER: frühes Kaufinteresse bei Coin mit {'eigener Website/eigenem X-Konto' if s.projekt else 'X-Link'}; Echtheit nicht geprüft{chr(10) + cl if cl else ''}", ca)
     return True
 
 
@@ -70,10 +82,27 @@ async def main_async(a):
     gemeldet_t: list[float] = []
     end = time.time() + a.dauer * 60 if a.dauer else None
 
+    namen: dict[str, list] = {}
+
     async def neu(http, m):
         meta = await load_meta(http, m["uri"])
-        if meta and meta["twitter"]:
-            stats[m["mint"]] = Stat(m.get("name") or m.get("symbol") or "?", meta["twitter"], meta["website"], time.time())
+        if not meta:
+            return
+        nm = m.get("name") or m.get("symbol") or "?"
+        q = namen.setdefault(norm(nm), [])
+        q.append(time.time())
+        q[:] = [t for t in q if time.time() - t < KOPIE_FENSTER]
+        web = meta["website"] if echte_website(meta["website"]) else ""
+        eigenes_konto = bool(handle_von(meta["twitter"])) and "/status/" not in meta["twitter"]
+        if not (meta["twitter"] or web):
+            return
+        site_ok = False
+        if web:
+            try:
+                site_ok = (await http.get(web, timeout=8, follow_redirects=True)).status_code < 400
+            except Exception:
+                site_ok = False
+        stats[m["mint"]] = Stat(nm, meta["twitter"], web, time.time(), projekt=eigenes_konto or site_ok)
 
     async def takt(http):
         while not end or time.time() < end:
@@ -96,7 +125,7 @@ async def main_async(a):
                     if grund and len(gemeldet_t) < MAX_PRO_STUNDE:
                         s.gemeldet = True
                         gemeldet_t.append(now)
-                        asyncio.create_task(melde_momentum(http, ca, s, grund, now - s.start))
+                        asyncio.create_task(melde_momentum(http, ca, s, grund, now - s.start, len(namen.get(norm(s.name), []))))
 
     async with httpx.AsyncClient() as http:
         asyncio.create_task(takt(http))

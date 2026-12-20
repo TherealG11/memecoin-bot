@@ -32,9 +32,9 @@ def klasse(change: float | None) -> str:
 
 
 def art(titel: str) -> str:
-    for k in ("Momentum", "Kopie-Welle", "Welle", "Meme", "Projekt", "Call", "Revival"):
+    for k in ("Kopie-Welle", "Welle", "Revival", "auf Kurve", "Momentum", "Meme", "Projekt", "Call"):
         if k in titel:
-            return "Welle" if k == "Revival" else k
+            return "Welle" if k == "Revival" else "Momentum" if k == "auf Kurve" else k
     return "Sonstige"
 
 
