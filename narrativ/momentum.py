@@ -20,7 +20,7 @@ from narrativ.race import norm
 from narrativ.scanner import PP, load_meta, push
 from narrativ.xcheck import konto
 
-BEOBACHTEN_S = 10 * 60      # jeden Coin 10 Min nach dem Start beobachten
+BEOBACHTEN_S = 60 * 60      # jeden Kandidaten (Website/X) 60 Min beobachten: Gewinner starten oft langsam (Messung: nur ca. 1 von 10 Starts hat Website/X, kaum einer erreicht in 5 Min viele Käufe)
 TAKT_S = 30                 # DexScreener alle 30 s (bis 30 Coins pro Aufruf)
 from narrativ.params import lade as _lade
 _P = _lade()
@@ -49,7 +49,10 @@ def bewerte(pair: dict) -> str | None:
     kauf, verk = int(t.get("buys") or 0), int(t.get("sells") or 0)
     vol = float((pair.get("volume") or {}).get("m5") or 0)
     mc = float(pair.get("marketCap") or pair.get("fdv") or 0)
-    if kauf < MIN_KAEUFE_5M or vol < MIN_VOL_5M or mc < MIN_MC or verk > kauf * MAX_VERKAUF_ANTEIL:
+    if verk > kauf * MAX_VERKAUF_ANTEIL or mc < MIN_MC:
+        return None
+    spaet_stark = mc >= 15_000 and kauf >= 30 and vol >= 3_000    # langsamer Start, aber jetzt ca. 35 % der Kurve und regelmässig Käufer
+    if not spaet_stark and (kauf < MIN_KAEUFE_5M or vol < MIN_VOL_5M):
         return None
     return f"letzte 5 Min: {kauf} Käufe, {verk} Verkäufe, Volumen {vol/1000:,.1f}K $"
 
