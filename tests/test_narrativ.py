@@ -315,6 +315,9 @@ class MomentumTest(unittest.TestCase):
         self.assertIsNone(bewerte({**ok, "txns": {"m5": {"buys": 120, "sells": 80}}}))   # zu viele Verkäufe
         self.assertIsNone(bewerte({**ok, "txns": {"m5": {"buys": 20, "sells": 2}}}))     # zu wenige Käufe
         self.assertIsNone(bewerte({**ok, "marketCap": 2000}))
+        # langsamer Start: wenig Käufe, aber MC >= 15K und 30+ Käufe
+        self.assertIsNotNone(bewerte({**ok, "txns": {"m5": {"buys": 35, "sells": 8}}, "volume": {"m5": 4000}, "marketCap": 16000}))
+        self.assertIsNone(bewerte({**ok, "txns": {"m5": {"buys": 35, "sells": 8}}, "volume": {"m5": 4000}, "marketCap": 9000}))
 
 
 class SelbstTest(unittest.TestCase):
