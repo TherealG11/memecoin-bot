@@ -336,6 +336,16 @@ class SelbstTest(unittest.TestCase):
             self.assertTrue(v[1] <= p[k] <= v[2])
 
 
+class BnbTest(unittest.TestCase):
+    def test_kurve_signal(self):
+        from narrativ.bnb import kurve_signal
+        ok = {"transactions": {"m15": {"buyers": 30, "sellers": 5}}, "fdv_usd": "20000"}
+        self.assertIsNotNone(kurve_signal(ok))
+        self.assertIsNone(kurve_signal({**ok, "fdv_usd": "5000"}))
+        self.assertIsNone(kurve_signal({**ok, "transactions": {"m15": {"buyers": 30, "sellers": 20}}}))
+        self.assertIsNone(kurve_signal({**ok, "transactions": {"m15": {"buyers": 10, "sellers": 1}}}))
+
+
 class KurveTest(unittest.TestCase):
     def test_kurve(self):
         from narrativ.kurve import kurve_von_paaren

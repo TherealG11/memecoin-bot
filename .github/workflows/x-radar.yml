@@ -66,6 +66,7 @@ jobs:
           if [ "$MIN" != "0" ]; then python -u -m narrativ.neu --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.welle --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.momentum --dauer "$MIN" & fi
+          if [ "$MIN" != "0" ]; then python -u -m narrativ.bnb --dauer "$MIN" & fi
           # Meldungs-Log alle 20 Min ins Repo sichern (Grundlage der täglichen Selbstprüfung)
           if [ "$MIN" != "0" ]; then
             ( git config user.name "radar-bot"; git config user.email "radar-bot@users.noreply.github.com"
