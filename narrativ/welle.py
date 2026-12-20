@@ -46,17 +46,17 @@ async def revival(http, pool: str) -> bool:
         return False
 
 
-MIN_HOLDER_PROJEKT, MAX_TOP10_PROJEKT, MIN_VOL_PROJEKT = 1000, 40.0, 50_000
+MIN_HOLDER_PROJEKT, MAX_TOP10_PROJEKT, MIN_VOL_PROJEKT = 1000, 50.0, 50_000   # Top 10 laut GeckoTerminal zählt Pools mit
 
 
-async def projekt_jung(http, ca: str, name: str, vol: float, fdv: float, alter_h: float):
-    """Junger migrierter Coin (<24 h) nur als Projekt: echte Website + X-Konto, >=1000 Holder, Top 10 <40 %, führender Coin des Namens.
+async def projekt_jung(http, ca: str, name: str, vol: float, fdv: float, alter_h: float, min_vol: float = MIN_VOL_PROJEKT) -> bool:
+    """Junger migrierter Coin (<24 h) nur als Projekt: echte Website + X-Konto, >=1000 Holder, Top 10 <50 %, führender Coin des Namens.
     Bots, die mitkaufen, sind bei einem echten Projekt kein Ausschlussgrund (Amen), nur Kopien ohne Beleg."""
     from narrativ.profile import echte_website
     from narrativ.race import fuehrender
     from narrativ.kurve import tag_von
-    if vol < MIN_VOL_PROJEKT:
-        return
+    if vol < min_vol:
+        return False
     try:
         d = (await http.get(f"{DS}/tokens/v1/solana/{ca}", timeout=15)).json()
         b = max(d, key=lambda x: (x.get("liquidity") or {}).get("usd", 0)) if d else {}
@@ -69,20 +69,21 @@ async def projekt_jung(http, ca: str, name: str, vol: float, fdv: float, alter_h
         rang, anzahl = await fuehrender(http, name)
     except Exception as e:
         print(f"[welle] Projekt-Prüfung fehlgeschlagen {name}: {type(e).__name__}", flush=True)
-        return
+        return False
     if not (x and echte_website(web)) or holders < MIN_HOLDER_PROJEKT or top10 >= MAX_TOP10_PROJEKT:
         print(f"[welle] junges Projekt nicht gemeldet: {name} X={bool(x)} Web={echte_website(web)} Holder={holders} Top10={top10:.0f}", flush=True)
-        return
+        return False
     if anzahl > 1 and rang and rang[0][1]["baseToken"]["address"] != ca:
         print(f"[welle] {name}: nicht der führende Coin dieses Namens, nicht gemeldet", flush=True)
-        return
+        return False
     cl = await cluster_pruefen(http, ca)
     ktag = (await tag_von(http, ca))[0]
     pc = b.get("priceChange") or {}
-    await push(http, f"{ktag} Projekt: {name}",
+    await push(http, f"{ktag} Projekt{' (wieder im Fokus)' if alter_h >= MIN_ALTER_H else ''}: {name}",
                f"{ca}\nMC {fdv/1000:,.0f}K $, Volumen 1 h {vol/1000:,.0f}K $, 1h {pc.get('h1', '?')} %, Pool-Alter {alter_h:.0f} h\n"
                f"X: {x}\nWebsite: {web}\nHolder: {holders:,}, Top 10 {top10:.0f} %"
                f"\nUNSICHER: junges Projekt mit Website und X-Konto; Anlass/Echtheit nicht geprüft{chr(10) + cl if cl else ''}", ca)
+    return True
 
 
 async def pruefe_coin(http, ca: str, name: str, vol: float, fdv: float, alter_h: float, pool: str = ""):
@@ -90,6 +91,9 @@ async def pruefe_coin(http, ca: str, name: str, vol: float, fdv: float, alter_h:
         await projekt_jung(http, ca, name, vol, fdv, alter_h)
         return
     if vol < MIN_VOL_1H:
+        return
+    # Älteres Projekt (jede Plattform), das wieder Aufmerksamkeit bekommt: Website + X + viele Holder reichen, kein ATH-Fall nötig (Amen)
+    if await projekt_jung(http, ca, name, vol, fdv, alter_h, min_vol=MIN_VOL_1H):
         return
     if pool and not await revival(http, pool):
         print(f"[welle] kein Revival (kein ATH + >=50 % Fall), nicht gemeldet: {name} {ca}", flush=True)
