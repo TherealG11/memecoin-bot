@@ -95,9 +95,6 @@ async def pruefe_coin(http, ca: str, name: str, vol: float, fdv: float, alter_h:
     # Älteres Projekt (jede Plattform), das wieder Aufmerksamkeit bekommt: Website + X + viele Holder reichen, kein ATH-Fall nötig (Amen)
     if await projekt_jung(http, ca, name, vol, fdv, alter_h, min_vol=MIN_VOL_1H):
         return
-    if pool and not await revival(http, pool):
-        print(f"[welle] kein Revival (kein ATH + >=50 % Fall), nicht gemeldet: {name} {ca}", flush=True)
-        return
     try:
         d = (await http.get(f"{DS}/tokens/v1/solana/{ca}", timeout=15)).json()
         b = max(d, key=lambda x: (x.get("liquidity") or {}).get("usd", 0)) if d else {}
@@ -106,9 +103,22 @@ async def pruefe_coin(http, ca: str, name: str, vol: float, fdv: float, alter_h:
         web = next((w["url"] for w in info.get("websites", [])), "")
     except Exception:
         return
-    if not x:
-        print(f"[welle] kein X-Link, nicht gemeldet: {name} {ca}", flush=True)
+    # Aufmerksamkeits-Sprung: Volumen dieser Stunde mindestens das 3-Fache des Stundenschnitts der 23 Stunden davor (Amen: jeder ältere Coin, Meme oder Projekt)
+    v24 = float((b.get("volume") or {}).get("h24") or 0)
+    schnitt = max(v24 - vol, 0) / 23
+    if schnitt and vol < 3 * schnitt:
+        print(f"[welle] kein Sprung (Volumen {vol:,.0f} vs Schnitt {schnitt:,.0f}/h), nicht gemeldet: {name} {ca}", flush=True)
         return
+    # Echter Coin statt Kopie: bei gleichnamigen Coins nur der führende (Marktwert ohne X-Konto gedeckelt)
+    try:
+        from narrativ.race import fuehrender
+        rang, anzahl = await fuehrender(http, name)
+        if anzahl > 1 and rang and rang[0][1]["baseToken"]["address"] != ca and not x:
+            print(f"[welle] {name}: Kopie-Verdacht (nicht der führende Coin), nicht gemeldet", flush=True)
+            return
+    except Exception:
+        pass
+    fall = bool(pool) and await revival(http, pool)
     h_rot, h_info = await holder_pruefen(http, ca)
     if h_rot:
         print(f"[welle] Holder rot, nicht gemeldet: {ca} {h_rot}", flush=True)
@@ -117,8 +127,8 @@ async def pruefe_coin(http, ca: str, name: str, vol: float, fdv: float, alter_h:
     pc = b.get("priceChange") or {}
     await push(http, f"[REVIVAL] Welle: {name}",
                f"{ca}\nMC {fdv/1000:,.0f}K $, Volumen 1 h {vol/1000:,.0f}K $, 1h {pc.get('h1', '?')} %, 24h {pc.get('h24', '?')} %, "
-               f"Pool-Alter {alter_h:.0f} h\nX: {x}\nWebsite: {web or '-'}\nHolder: {h_info}"
-               f"\nUNSICHER: alter Coin mit ATH und Fall, jetzt neue Aufmerksamkeit; Anlass nicht geprüft{chr(10) + cl if cl else ''}", ca)
+               f"Pool-Alter {alter_h:.0f} h\nX: {x or '-'}\nWebsite: {web or '-'}\nHolder: {h_info}"
+               f"\nUNSICHER: älterer Coin{' (ATH und Fall)' if fall else ''}, plötzlich viel mehr Volumen; Anlass nicht geprüft{chr(10) + cl if cl else ''}", ca)
 
 
 async def main_async(a):
