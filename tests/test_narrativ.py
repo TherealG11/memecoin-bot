@@ -361,6 +361,17 @@ class PlattformenTest(unittest.TestCase):
         self.assertIsNone(pool_zu_kandidat({}, now))
 
 
+class FuehrerTest(unittest.TestCase):
+    def test_fuehrer(self):
+        from narrativ.race import fuehrer_problem
+        mk = lambda mc, liq, x=True: {"marketCap": mc, "liquidity": {"usd": liq}, "info": {"socials": [{"type": "twitter"}] if x else []}}
+        self.assertEqual(fuehrer_problem([(100, mk(50000, 9000)), (30, mk(10000, 3000))]), "")
+        self.assertIn("X-Link", fuehrer_problem([(100, mk(50000, 9000, False))]))
+        self.assertIn("klarer", fuehrer_problem([(100, mk(50000, 9000)), (80, mk(40000, 9000))]))
+        self.assertIn("Liquidität", fuehrer_problem([(100, mk(50000, 2000))]))
+        self.assertTrue(fuehrer_problem([]))
+
+
 class SelbstTest(unittest.TestCase):
     def test_klasse_art(self):
         from narrativ.selbst import klasse, art

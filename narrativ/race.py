@@ -61,11 +61,32 @@ async def fuehrender(http, name: str):
     return sorted(best.values(), key=lambda x: -x[0]), len(best)
 
 
+def fuehrer_problem(rang: list) -> str:
+    """'' wenn der Erste klar der echte ist, sonst der Grund, warum NICHT gemeldet wird (lieber keiner als der falsche)."""
+    if not rang:
+        return "keine Coins gefunden"
+    p = rang[0][1]
+    info = p.get("info") or {}
+    if not any(x.get("type") == "twitter" for x in info.get("socials", [])):
+        return "kein X-Link auf dem führenden Coin (Namens-Wellen ohne Beleg sind meist Bots)"
+    if len(rang) >= 2 and rang[0][0] < 2 * rang[1][0]:
+        return "kein klarer Führender (der zweite Coin ist weniger als doppelt so schwach)"
+    mc = float(p.get("marketCap") or 0)
+    liq = float((p.get("liquidity") or {}).get("usd") or 0)
+    if mc and liq < 0.10 * mc:
+        return f"Liquidität {liq:,.0f} $ unter 10 % der Market Cap {mc:,.0f} $ (Fake-Preis möglich)"
+    return ""
+
+
 async def melde(http, name: str, anzeige: str):
     import asyncio
     await asyncio.sleep(WARTE)
     rang, anzahl = await fuehrender(http, anzeige)
     if not rang:
+        return
+    grund = fuehrer_problem(rang)
+    if grund:
+        print(f"[race] «{anzeige}»: nicht gemeldet, {grund}", flush=True)
         return
     p = rang[0][1]
     ca = p["baseToken"]["address"]
