@@ -151,6 +151,7 @@ async def runde(http, gesehen: dict, a):
                 b["xinfo"] = x["info"]
                 b["rot"] += x["rot"]
                 b["x_ok"] = x["ok"]
+                b["x_offen"] = not x["ok"] and not x["rot"]   # X nicht prüfbar (Guthaben/Limit): trotzdem melden, mit Hinweis
                 b["x_warn"] = any("WARNUNG" in i for i in x["info"])
                 if x["rot"]:
                     b["urteil"] = "NEIN"
@@ -158,7 +159,7 @@ async def runde(http, gesehen: dict, a):
                     WARTE[ca] = WARTE.get(ca, 0) + 1
                     gesehen.pop(ca, None)
             # Aufs Handy nur, was wirklich passt: keine roten Signale, X erfolgreich geprüft, keine offene Warnung
-            if not b["rot"] and b.get("x_ok") and not b.get("x_warn"):
+            if not b["rot"] and (b.get("x_ok") or b.get("x_offen")) and not b.get("x_warn"):
                 await push(http, f"Radar-Treffer: {info.get('name')}", text(ca, info, b), ca)
                 await push_ca(http, ca)
             else:
