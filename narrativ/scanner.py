@@ -31,7 +31,31 @@ LOG = os.path.join(HERE, "alarme.jsonl")
 ALARM_LOG = os.path.join(HERE, "daten", "radar_alarme.jsonl")
 
 
-async def _logge(http, title: str, ca: str):
+def einstufung(text: str) -> tuple[str, list[str]]:
+    """Grobe Einstufung HOCH / MITTEL / NIEDRIG aus den Prüfungen, die in der Meldung stehen (Punkte + Gründe). Nie «sicher»: nur ein Anhaltspunkt,
+    nicht an Ergebnissen geeicht (siehe tägliche Selbstprüfung)."""
+    pt, gr = 0, []
+    def f(cond, p, txt):
+        nonlocal pt
+        if cond:
+            pt += p
+            gr.append(("+" if p > 0 else "-") + " " + txt)
+    f("CA steht auf der Website" in text or "GUT:" in text, 2, "CA steht auf der Website des Projekts")
+    f("Follower" in text and "NICHT GEPRÜFT" not in text, 1, "X-Konto geprüft")
+    f("NICHT GEPRÜFT" in text or "X nicht geprüft" in text, -1, "X nicht geprüft")
+    f("Ursprungspost" in text or "Likes" in text, 1, "X-Post mit Likes")
+    f("Cluster: grösste Gruppe" in text and "ACHTUNG" not in text, 1, "kein Funding-Cluster")
+    f("Cluster: ACHTUNG" in text or "Funding-Cluster:" in text, -3, "Funding-Cluster erkannt")
+    f("Cluster: nicht geprüft" in text or "Cluster: nicht prüfbar" in text or "Geldquellen nicht prüfbar" in text, -1, "Funding nicht prüfbar")
+    f("ACHTUNG Cluster" in text, -2, "Bundle/gleiche Sekunde")
+    f("KOPIE-WELLE" in text or "Kopie-Welle" in text or "Kopie:" in text, -1, "viele gleichnamige Coins")
+    f("kein X-Link" in text or "kein X-Konto" in text, -1, "kein X-Link")
+    f("UNSICHER: kein X-Konto" in text, -1, "Ursprung nur Website")
+    stufe = "HOCH" if pt >= 3 else "MITTEL" if pt >= 1 else "NIEDRIG"
+    return stufe, gr
+
+
+async def _logge(http, title: str, ca: str, stufe: str = ""):
     """Jede gesendete Meldung mit Preis zum Meldezeitpunkt festhalten (für die tägliche Selbstprüfung)."""
     if not ca or ca.startswith("0x"):   # BNB-Coins: Bewertung der Selbstprüfung gibt es nur für Solana
         return
@@ -46,7 +70,7 @@ async def _logge(http, title: str, ca: str):
     try:
         os.makedirs(os.path.dirname(ALARM_LOG), exist_ok=True)
         with open(ALARM_LOG, "a") as f:
-            f.write(json.dumps({"t": int(time.time()), "titel": title, "ca": ca, "preis": preis, "mc": mc}) + "\n")
+            f.write(json.dumps({"t": int(time.time()), "titel": title, "ca": ca, "preis": preis, "mc": mc, "einstufung": stufe}) + "\n")
     except OSError:
         pass
 
@@ -86,7 +110,9 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
             text += "\n" + await cluster_zeile(http, ca)
         except Exception:
             pass
-    await _logge(http, title, ca)
+    stufe, gruende = einstufung(text)
+    text += f"\nEinstufung (Echtheit/Sicherheit): {stufe} ({'; '.join(gruende) or 'keine Belege'}). Nur ein Anhaltspunkt, nie sicher."
+    await _logge(http, title, ca, stufe)
     topic, tg, chat = os.environ.get("NTFY_TOPIC"), os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     try:
         if topic:
