@@ -380,7 +380,7 @@ class EinstufungTest(unittest.TestCase):
         schlecht = "Cluster: ACHTUNG Funding-Cluster: 4 Top-Holder\nKOPIE-WELLE: 8 gleichnamige"
         self.assertEqual(einstufung(schlecht)[0], "NIEDRIG")
         mittel = "X-Post von @a (500 Follower): 90 Likes\nCluster: nicht geprüft (kein Helius-Schlüssel)"
-        self.assertEqual(einstufung(mittel)[0], "NIEDRIG")   # +1 Likes, -1 Funding nicht prüfbar = 0 Punkte
+        self.assertEqual(einstufung(mittel)[0], "MITTEL")   # +1 Follower, +1 Likes, -1 Funding nicht prüfbar
         self.assertIn(einstufung("")[0], ("NIEDRIG", "MITTEL"))
 
 
