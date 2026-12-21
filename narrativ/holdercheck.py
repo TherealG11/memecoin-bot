@@ -92,7 +92,7 @@ async def funding_cluster(http: httpx.AsyncClient, ca: str, url: str, max_holder
                         before = sig
                     if not sig:
                         return None
-                    tx = await rpc("getTransaction", [sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 0}])
+                    tx = await rpc("getTransaction", [sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}])
                     for ins in tx["transaction"]["message"]["instructions"]:
                         pi = (ins.get("parsed") or {}) if isinstance(ins.get("parsed"), dict) else {}
                         if ins.get("program") == "system" and pi.get("type") == "transfer" and pi["info"].get("destination") == owner:
