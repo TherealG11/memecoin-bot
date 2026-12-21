@@ -28,6 +28,7 @@ _P = _lade()
 MIN_KAEUFE_5M, MIN_VOL_5M, MIN_MC = _P["momentum_min_kaeufe_5m"], float(_P["momentum_min_vol_5m"]), 4_000.0
 MAX_VERKAUF_ANTEIL = 0.45
 MAX_PRO_STUNDE = 8
+DEV_FENSTER, DEV_SERIE = 24 * 3600, 3    # >=3 Starts desselben Dev-Wallets in 24 Std. = Serien-Starter, nicht melden
 KOPIE_FENSTER, KOPIE_ANZAHL = 900, 5   # >=5 gleichnamige Coins in 15 Min = Kopie-Welle (eigener Melder), hier nicht
 # PumpPortal-Trade-Stream braucht einen bezahlten API-Key, darum Kurvenzahlen über DexScreener (Paar dexId=pumpfun).
 
@@ -40,6 +41,7 @@ class Stat:
     start: float
     projekt: bool = False   # eigenes X-Konto (kein Post-Link) oder echte erreichbare Website
     gemeldet: bool = False
+    dev: str = ""
     frist: float = BEOBACHTEN_S   # Beobachtungsdauer in Sekunden
 
 
@@ -59,13 +61,16 @@ def bewerte(pair: dict) -> str | None:
     return f"letzte 5 Min: {kauf} Käufe, {verk} Verkäufe, Volumen {vol/1000:,.1f}K $"
 
 
-async def melde_momentum(http, ca: str, s: Stat, grund: str, vergangen: float, kopien: int):
+async def melde_momentum(http, ca: str, s: Stat, grund: str, vergangen: float, kopien: int, dev_starts: int = 1):
     ktag, auf_kurve, mc = await tag_von(http, ca)
     if not auf_kurve:
         print(f"[momentum] schon migriert, nicht gemeldet: {s.name}", flush=True)
         return False
     if kopien >= KOPIE_ANZAHL:
         print(f"[momentum] Kopie-Welle ({kopien} gleichnamige), hier nicht gemeldet: {s.name}", flush=True)
+        return False
+    if dev_starts >= DEV_SERIE:
+        print(f"[momentum] Dev-Serie ({dev_starts} Starts in 24 Std.), nicht gemeldet: {s.name}", flush=True)
         return False
     h_rot, h_info = await holder_pruefen(http, ca)
     if h_rot:
@@ -91,8 +96,14 @@ async def main_async(a):
     end = time.time() + a.dauer * 60 if a.dauer else None
 
     namen: dict[str, list] = {}
+    devs: dict[str, list] = {}
 
     async def neu(http, m):
+        dev = m.get("traderPublicKey") or ""
+        if dev:
+            q = devs.setdefault(dev, [])
+            q.append(time.time())
+            q[:] = [t for t in q if time.time() - t < DEV_FENSTER]
         meta = await load_meta(http, m["uri"])
         if not meta:
             return
@@ -111,7 +122,7 @@ async def main_async(a):
             except Exception:
                 site_ok = False
         frist = BEOBACHTEN_TWEET_S if "/status/" in (meta["twitter"] or "") else BEOBACHTEN_S
-        stats[m["mint"]] = Stat(nm, meta["twitter"], web, time.time(), projekt=eigenes_konto or site_ok, frist=frist)
+        stats[m["mint"]] = Stat(nm, meta["twitter"], web, time.time(), projekt=eigenes_konto or site_ok, frist=frist, dev=dev)
 
     async def takt(http):
         while not end or time.time() < end:
@@ -134,7 +145,7 @@ async def main_async(a):
                     if grund and len(gemeldet_t) < MAX_PRO_STUNDE:
                         s.gemeldet = True
                         gemeldet_t.append(now)
-                        asyncio.create_task(melde_momentum(http, ca, s, grund, now - s.start, len(namen.get(norm(s.name), []))))
+                        asyncio.create_task(melde_momentum(http, ca, s, grund, now - s.start, len(namen.get(norm(s.name), [])), len(devs.get(s.dev, []))))
 
     async with httpx.AsyncClient() as http:
         asyncio.create_task(takt(http))
