@@ -21,6 +21,7 @@ from narrativ.scanner import PP, load_meta, push
 from narrativ.xcheck import konto
 
 BEOBACHTEN_S = 60 * 60      # jeden Kandidaten (Website/X) 60 Min beobachten: Gewinner starten oft langsam (Messung: nur ca. 1 von 10 Starts hat Website/X, kaum einer erreicht in 5 Min viele Käufe)
+BEOBACHTEN_TWEET_S = 12 * 3600   # Meme mit verlinktem X-Post: bis zur Migration beobachten (Cheese: 11 Std. auf der Kurve, Meldung kam erst nach der Migration)
 TAKT_S = 30                 # DexScreener alle 30 s (bis 30 Coins pro Aufruf)
 from narrativ.params import lade as _lade
 _P = _lade()
@@ -39,6 +40,7 @@ class Stat:
     start: float
     projekt: bool = False   # eigenes X-Konto (kein Post-Link) oder echte erreichbare Website
     gemeldet: bool = False
+    frist: float = BEOBACHTEN_S   # Beobachtungsdauer in Sekunden
 
 
 def bewerte(pair: dict) -> str | None:
@@ -105,13 +107,14 @@ async def main_async(a):
                 site_ok = (await http.get(web, timeout=8, follow_redirects=True)).status_code < 400
             except Exception:
                 site_ok = False
-        stats[m["mint"]] = Stat(nm, meta["twitter"], web, time.time(), projekt=eigenes_konto or site_ok)
+        frist = BEOBACHTEN_TWEET_S if "/status/" in (meta["twitter"] or "") else BEOBACHTEN_S
+        stats[m["mint"]] = Stat(nm, meta["twitter"], web, time.time(), projekt=eigenes_konto or site_ok, frist=frist)
 
     async def takt(http):
         while not end or time.time() < end:
             await asyncio.sleep(TAKT_S)
             now = time.time()
-            for ca in [c for c, s in stats.items() if now - s.start > BEOBACHTEN_S or s.gemeldet]:
+            for ca in [c for c, s in stats.items() if now - s.start > s.frist or s.gemeldet]:
                 del stats[ca]
             cas = list(stats)
             for i in range(0, len(cas), 30):
