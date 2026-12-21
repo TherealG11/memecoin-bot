@@ -359,6 +359,12 @@ class PlattformenTest(unittest.TestCase):
         self.assertIsNone(pool_zu_kandidat(pool("pump-fun", 1), now))        # eigene Melder
         self.assertIsNone(pool_zu_kandidat(pool("raydium-launchlab", 90), now))   # zu alt
         self.assertIsNone(pool_zu_kandidat({}, now))
+        def pool2(dex, ca):
+            q = pool(dex, 5)
+            q["relationships"]["base_token"]["data"]["id"] = "solana_" + ca
+            return q
+        self.assertIsNone(pool_zu_kandidat(pool2("pumpswap", "Abc123pump"), now))     # migrierter pump.fun-Coin
+        self.assertIsNotNone(pool_zu_kandidat(pool2("pumpswap", "6tnF34oy1V414TLG5ESR7k1JpfVVgtUe2BgCVFh2rKgR"), now))   # OBLIT: anderswo gestartet
 
 
 class FuehrerTest(unittest.TestCase):
