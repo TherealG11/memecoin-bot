@@ -63,23 +63,27 @@ async def projekt_jung(http, ca: str, name: str, vol: float, fdv: float, alter_h
         info = b.get("info") or {}
         x = next((s["url"] for s in info.get("socials", []) if s.get("type") == "twitter"), "")
         web = next((w["url"] for w in info.get("websites", [])), "")
-        gt = (await http.get(f"{GT}/tokens/{ca}/info", timeout=15)).json()["data"]["attributes"]
+        gt = ((await http.get(f"{GT}/tokens/{ca}/info", timeout=15)).json().get("data") or {}).get("attributes") or {}   # fehlt bei neuen Coins manchmal
         # Website/X stehen oft nur in den Pump.fun-Metadaten (GeckoTerminal), nicht im DexScreener-Profil
         if not web:
             web = next((w_ for w_ in (gt.get("websites") or []) if w_), "")
         if not x and gt.get("twitter_handle") and gt["twitter_handle"].lower() not in ("search", "home", "i"):
             x = f"https://x.com/{gt['twitter_handle']}"
-        holders = int(gt.get("holders", {}).get("count") or 0)
-        top10 = float((gt.get("holders", {}).get("distribution_percentage") or {}).get("top_10") or 100)
+        holders = int((gt.get("holders") or {}).get("count") or 0)
+        top10 = float(((gt.get("holders") or {}).get("distribution_percentage") or {}).get("top_10") or 100)   # nur zur Anzeige: GT zählt Pools mit (SOLC: 92-100 %)
         rang, anzahl = await fuehrender(http, name)
     except Exception as e:
         print(f"[welle] Projekt-Prüfung fehlgeschlagen {name}: {type(e).__name__}", flush=True)
         return False
-    if not (x or echte_website(web)) or holders < MIN_HOLDER_PROJEKT or top10 >= MAX_TOP10_PROJEKT:
+    if not (x or echte_website(web)) or holders < MIN_HOLDER_PROJEKT:
         print(f"[welle] junges Projekt nicht gemeldet: {name} X={bool(x)} Web={echte_website(web)} Holder={holders} Top10={top10:.0f}", flush=True)
         return False
     if anzahl > 1 and rang and rang[0][1]["baseToken"]["address"] != ca:
         print(f"[welle] {name}: nicht der führende Coin dieses Namens, nicht gemeldet", flush=True)
+        return False
+    h_rot, h_info = await holder_pruefen(http, ca)   # Top 10 ohne den grössten Eintrag (Pool/Kurve), statt GT-Wert mit Pools
+    if h_rot:
+        print(f"[welle] junges Projekt, Holder rot, nicht gemeldet: {name} {h_rot}", flush=True)
         return False
     cl = await cluster_pruefen(http, ca)
     ktag = (await tag_von(http, ca))[0]
