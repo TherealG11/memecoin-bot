@@ -443,3 +443,19 @@ def test_devwatch_treffer_und_hoch():
     assert "CA1pump" in x and "WATCHLIST" in t
     assert einstufung(x)[0] == "HOCH"
     assert devwatch.lade()  # echte Liste ladbar
+
+
+def test_aufsteiger_zol_und_neuer_coin():
+    from narrativ.aufsteiger import ist_aufsteiger
+    now = 1797891000
+    zol = {"pool_created_at": "2026-11-20T03:51:19Z", "fdv_usd": "191000", "reserve_in_usd": "34000",
+           "volume_usd": {"h1": "400000", "h24": "842000"}, "price_change_percentage": {"h1": "149", "h6": "511", "h24": "2162"},
+           "transactions": {"h1": {"buys": 3000, "sells": 1500, "buyers": 900}}}
+    ok, gr = ist_aufsteiger(zol, now)
+    assert ok and len(gr) == 2
+    neu = dict(zol, pool_created_at="2026-12-21T20:00:00Z")
+    assert not ist_aufsteiger(neu, now)[0]
+    flach = dict(zol, price_change_percentage={"h1": "5", "h6": "10", "h24": "20"})
+    assert not ist_aufsteiger(flach, now)[0]
+    dump = dict(zol, transactions={"h1": {"buys": 500, "sells": 2500, "buyers": 400}})
+    assert not ist_aufsteiger(dump, now)[0]
