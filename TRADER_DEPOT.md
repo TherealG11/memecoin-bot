@@ -9,6 +9,7 @@ Hier handelt Claude wie ein Trader: mit Einschätzung der Lage, Einstieg in Teil
 | Plan | Status | Position | Ergebnis | Stopp |
 |---|---|---|---|---|
 | btc-nach-crash | geschlossen am 15.12.2026 | 0.00 $ in BTC | -1.92 $ | – |
+| btc-an-der-unterstuetzung | wartet auf Einstieg | 0.00 $ in BTC | +0.00 $ | – |
 
 ## Plan btc-nach-crash (BTC)
 
@@ -31,3 +32,19 @@ Zum Vergleich: dieselben 100 $ beim Einstieg komplett in BTC gekauft und gehalte
 |---|---|---|---|---|
 | 14.12.2026 | kauf | 46.881 $ | 33.33 $ | Einstieg |
 | 15.12.2026 | verkauf | 44.306 $ | 31.45 $ | Stopp |
+## Plan btc-an-der-unterstuetzung (BTC)
+
+Festgelegt am 2026-12-21 07:22:00 UTC, vor dem ersten Kauf.
+
+Begründung: Der erste Plan wurde am 15.12. ausgestoppt. Danach fiel BTC bis 42.507 $ und stieg bis zum 19.12. wieder auf 47.077 $. Der Stopp lag gut 4 % unter dem Einstieg, BTC schwankt zurzeit aber um rund 5 % pro Tag. Er war also zu eng. Lage jetzt: Seit dem Crash pendelt BTC zwischen 40.833 $ und 51.100 $ und steht mit rund 45.950 $ in der Mitte. Das Tief vom 16.12. liegt über dem Crash-Tief, ein erstes höheres Tief, und zwischen 42.500 und 44.000 $ haben Käufer vom 15. bis 18.12. jeden Rückgang aufgefangen. Das Volumen sinkt, der Verkaufsdruck lässt nach. Dagegen spricht: Die Angst ist extrem (Fear-&-Greed-Index 5 am 9.12.), die US-BTC-ETFs haben 2026 bis Mitte Dezember 6,9 Mrd. $ abgezogen, und die Zone um 49.000 bis 51.000 $ wirkt als Widerstand. In der Mitte einer Spanne wird nicht gekauft. Deshalb eine Kauforder an der Unterstützung, ein Stopp unter dem Crash-Tief, wo die Idee eines Bodens falsch wäre, und Nachkäufe erst über dem Hoch der letzten Woche.
+
+Regeln:
+- Kauforder für ein Drittel (32,69 $) bei 43.500 $, gültig vom 22.12.2026 bis 31.01.2027. Wird sie bis dahin nicht ausgeführt, verfällt der Plan ohne Kauf.
+- Zweites Drittel bei einem Tagesschluss über 48.000 $, über dem 20-Tage-Durchschnitt und dem Hoch der letzten Woche.
+- Letztes Drittel bei einem Tagesschluss über dem 50-Tage-Durchschnitt (wie die Trendregel).
+- Stopp: Tagesschluss unter 40.800 $, knapp unter dem Crash-Tief, dann alles verkaufen. Das kostet beim ersten Drittel etwa 2 $. Nach dem ersten Nachkauf rückt der Stopp auf 44.000 $.
+- Gewinne: bei 51.000 $, dem Hoch nach dem Crash, ein Drittel des Bestands verkaufen, bei 55.000 $ die Hälfte des Rests.
+- Den Rest verkaufen, sobald ein Tag unter dem tiefsten Schluss der 10 Tage davor schliesst.
+- Sobald Gewinne mitgenommen wurden, wird nicht mehr nachgekauft. Am Kauftag gilt nur der Stopp.
+
+Noch kein Kauf.
