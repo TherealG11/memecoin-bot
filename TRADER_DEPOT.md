@@ -1,14 +1,14 @@
 # Trader-Depot (Paper, kein echtes Geld)
 
-Stand: Einstieg, noch kein abgeschlossener Tag seit dem Kauf (bewertet zum Einstiegskurs). Startgeld 100 $, Kosten 0,15 % je Kauf oder Verkauf.
+Stand: Tagesschluss 20.12.2026 (UTC). Startgeld 100 $, Kosten 0,15 % je Kauf oder Verkauf.
 
-**Wert: 99.95 $ (-0.05 %)**, davon 33.28 $ in Coins und 66.67 $ in USDT.
+**Wert: 98.08 $ (-1.92 %)**, davon 0.00 $ in Coins und 98.08 $ in USDT.
 
 Hier handelt Claude wie ein Trader: mit Einschätzung der Lage, Einstieg in Teilen, festem Stopp und Gewinnmitnahmen. Jeder Plan wird vor dem Handel festgehalten und danach aus den Tageskursen nachgespielt. Die Trendregeln laufen getrennt und unverändert weiter (TREND_STATUS.md).
 
 | Plan | Status | Position | Ergebnis | Stopp |
 |---|---|---|---|---|
-| btc-nach-crash | offen | 33.28 $ in BTC | -0.05 $ | Schluss unter 44.900 $ |
+| btc-nach-crash | geschlossen am 15.12.2026 | 0.00 $ in BTC | -1.92 $ | – |
 
 ## Plan btc-nach-crash (BTC)
 
@@ -25,8 +25,9 @@ Regeln:
 - Den Rest verkaufen, sobald ein Tag unter dem tiefsten Schluss der 10 Tage davor schliesst.
 - Sobald Gewinne mitgenommen wurden, wird nicht mehr nachgekauft.
 
-Zum Vergleich: dieselben 100 $ beim Einstieg komplett in BTC gekauft und gehalten wären jetzt 99.85 $.
+Zum Vergleich: dieselben 100 $ beim Einstieg komplett in BTC gekauft und gehalten wären jetzt 98.92 $.
 
 | Tag (UTC) | Aktion | Kurs | Betrag | Grund |
 |---|---|---|---|---|
 | 14.12.2026 | kauf | 46.881 $ | 33.33 $ | Einstieg |
+| 15.12.2026 | verkauf | 44.306 $ | 31.45 $ | Stopp |
