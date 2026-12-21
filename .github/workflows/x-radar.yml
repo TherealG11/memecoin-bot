@@ -4,6 +4,7 @@ name: X-Radar (von Hand starten)
 # Secrets: NTFY_TOPIC, X_BEARER_TOKEN. Kauft/verkauft nie.
 on:
   schedule:
+    - cron: "5 7 * * *"     # morgens nach der Nachtpause (08:05 Winterzeit CH) sicher gestartet
     - cron: "0 */5 * * *"   # alle 5 h neu starten (ein Lauf dauert 330 Min), damit der Radar durchgehend läuft
   workflow_dispatch:
     inputs:
@@ -57,10 +58,23 @@ jobs:
           PUMPPORTAL_API_KEY: ${{ secrets.PUMPPORTAL_API_KEY }}
           X_MAX_USD_DAY: "0.50"
           X_MAX_USD_MONTH: "10"
+          NACHT_VON: ${{ vars.NACHT_VON || '23' }}
+          NACHT_BIS: ${{ vars.NACHT_BIS || '8' }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
           MIN: ${{ inputs.minuten || '330' }}
           FOL: ${{ inputs.min_followers || '1000' }}
           SUCHE: ${{ inputs.suche }}
         run: |
+          # Nachtpause (Schweizer Zeit): geplanter Start in der Nacht tut nichts, laufender Lauf endet zu Beginn der Pause
+          H=$(TZ=Europe/Zurich date +%-H)
+          if [ "$NACHT_VON" != "aus" ] && [ "$NACHT_BIS" != "aus" ] && [ "$MIN" != "0" ]; then
+            if python3 -c "import sys; v,b,h=$NACHT_VON,$NACHT_BIS,$H; sys.exit(0 if ((v<=h<b) if v<b else (h>=v or h<b)) else 1)"; then
+              if [ "${{ github.event_name }}" = "schedule" ]; then echo "Nachtpause ($H Uhr), kein Lauf"; exit 0; fi
+            fi
+            ( S=$(( ( ( $NACHT_VON - $(TZ=Europe/Zurich date +%-H) + 24 ) % 24 ) * 3600 - $(TZ=Europe/Zurich date +%-M) * 60 )); [ "$S" -le 0 ] && S=$(( S + 86400 ))
+              sleep "$S"; gh api -X POST "repos/${{ github.repository }}/actions/runs/$RUN_ID/cancel" ) &
+          fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.xkonten --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.profile --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.launch --dauer "$MIN" & fi

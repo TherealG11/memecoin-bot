@@ -133,8 +133,26 @@ async def schon_gesendet(http, topic: str, ca: str) -> bool:
     return False
 
 
+def nacht_pause(jetzt=None) -> bool:
+    """Nachtpause (Amen schläft): Schweizer Zeit, Standard 23:00–08:00. Env NACHT_VON / NACHT_BIS (volle Stunden), «aus» schaltet sie ab."""
+    von, bis = (os.environ.get("NACHT_VON") or "23").strip().lower(), (os.environ.get("NACHT_BIS") or "8").strip().lower()
+    if "aus" in (von, bis):
+        return False
+    try:
+        von, bis = int(von) % 24, int(bis) % 24
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        h = (jetzt or datetime.now(ZoneInfo("Europe/Zurich"))).hour
+    except (ValueError, OSError, KeyError):
+        return False
+    return (von <= h < bis) if von < bis else (h >= von or h < bis)
+
+
 async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     print(f"\n=== {title} ===\n{text}\n", flush=True)
+    if nacht_pause():
+        print(f"[push] Nachtpause, nicht gesendet: {title}", flush=True)
+        return
     if "Holder nicht prüfbar" in text:   # Amen: ohne Holder-Prüfung keine Meldung
         print(f"[push] nicht gesendet, Holder nicht prüfbar: {title}", flush=True)
         return

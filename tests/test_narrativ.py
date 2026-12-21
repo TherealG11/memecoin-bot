@@ -443,3 +443,14 @@ def test_devwatch_treffer_und_hoch():
     assert "CA1pump" in x and "WATCHLIST" in t
     assert einstufung(x)[0] == "HOCH"
     assert devwatch.lade()  # echte Liste ladbar
+
+
+def test_nacht_pause(monkeypatch):
+    from datetime import datetime
+    from narrativ.scanner import nacht_pause
+    for k in ("NACHT_VON", "NACHT_BIS"):
+        monkeypatch.delenv(k, raising=False)
+    assert nacht_pause(datetime(2026, 12, 21, 23, 30)) and nacht_pause(datetime(2026, 12, 22, 3)) and nacht_pause(datetime(2026, 12, 22, 7, 59))
+    assert not nacht_pause(datetime(2026, 12, 22, 8)) and not nacht_pause(datetime(2026, 12, 21, 22, 59))
+    monkeypatch.setenv("NACHT_VON", "aus")
+    assert not nacht_pause(datetime(2026, 12, 22, 3))
