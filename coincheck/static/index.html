@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin-Check</title>
+<meta name="description" content="Ist dieser Solana-Coin echt? CA einfügen, klares Urteil bekommen.">
+<meta property="og:title" content="Coin-Check">
+<meta property="og:description" content="Ist dieser Solana-Coin echt? CA einfügen, klares Urteil bekommen.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0b0f17; --card: #131a26; --line: #222c3d; --text: #e6ebf2; --muted: #8b97a8;
+    --rot: #f05252; --rot-bg: #2a1215; --gelb: #f5b544; --gelb-bg: #2a2110; --gruen: #34d399; --gruen-bg: #0f2a20; --akzent: #7aa2ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--akzent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 18px 60px; }
+  header { display: flex; align-items: center; gap: 14px; padding: 18px 0; }
+  header .logo { font-weight: 700; font-size: 19px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  header nav { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 15px; }
+  .sprache button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 3px 9px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 13px; }
+  .sprache button.an { color: var(--text); border-color: var(--muted); }
+  h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.15; margin: 34px 0 10px; letter-spacing: -0.01em; }
+  .unter { color: var(--muted); margin: 0 0 22px; }
+  form { display: flex; gap: 10px; flex-wrap: wrap; }
+  input { flex: 1 1 420px; min-width: 0; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 14px 16px; font: 15px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  input:focus { outline: 2px solid var(--akzent); outline-offset: 1px; }
+  button.los { background: var(--akzent); color: #08101f; border: 0; border-radius: 10px; padding: 14px 22px; font: inherit; font-weight: 650; cursor: pointer; }
+  button.los:disabled { opacity: .6; cursor: wait; }
+  .hinweis { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .karte { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-top: 16px; }
+  .urteil { border-width: 2px; }
+  .urteil.rot { border-color: var(--rot); background: var(--rot-bg); }
+  .urteil.gelb { border-color: var(--gelb); background: var(--gelb-bg); }
+  .urteil.gruen { border-color: var(--gruen); background: var(--gruen-bg); }
+  .urteil .kopf { display: flex; gap: 14px; align-items: center; }
+  .urteil img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--line); flex: none; }
+  .urteil .name { font-size: 15px; color: var(--muted); }
+  .urteil .wort { font-size: clamp(26px, 5vw, 34px); font-weight: 750; line-height: 1.1; }
+  .rot .wort { color: var(--rot); } .gelb .wort { color: var(--gelb); } .gruen .wort { color: var(--gruen); }
+  .urteil .satz { margin: 10px 0 0; }
+  .zahlen { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+  .zahlen b { color: var(--text); font-weight: 600; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .links a, .links button { font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; color: var(--text); background: rgba(255,255,255,.03); cursor: pointer; }
+  .ca { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); word-break: break-all; margin-top: 6px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .signal { display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .signal:first-of-type { border-top: 0; }
+  .punkt { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; }
+  .punkt.rot { background: var(--rot); } .punkt.gelb { background: var(--gelb); } .punkt.gruen { background: var(--gruen); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; border-top: 0; }
+  td.zahl, th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.ich td { background: rgba(122,162,255,.08); }
+  .marke { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; margin-left: 6px; white-space: nowrap; }
+  .marke.orig { color: var(--gruen); } .marke.ich { color: var(--akzent); } .marke.fake { color: var(--rot); }
+  .scroll { overflow-x: auto; }
+  .laden { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+  .spinner { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--akzent); border-radius: 50%; animation: d 0.8s linear infinite; }
+  @keyframes d { to { transform: rotate(360deg); } }
+  .fehler { color: var(--rot); }
+  .stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .stat .karte { margin: 0; }
+  .stat .gross { font-size: 28px; font-weight: 700; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .versteckt { display: none !important; }
+  .klein { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="/"><img src="/favicon.svg" width="24" height="24" alt="">Coin-Check</a>
+    <nav>
+      <a href="/verlauf" data-t="nav_verlauf">Trefferliste</a>
+      <span class="sprache"><button data-l="de">DE</button> <button data-l="en">EN</button></span>
+    </nav>
+  </header>
+
+  <main id="start">
+    <h1 data-t="titel">Ist dieser Solana-Coin echt?</h1>
+    <p class="unter" data-t="unter">CA einfügen. Wir prüfen in Sekunden: Kopie oder Original, Dev-Akte, Fake-Liquidität, Funding-Cluster, Holder und Vertrag.</p>
+    <form id="form">
+      <input id="ca" autocomplete="off" spellcheck="false" placeholder="Token-Adresse (CA), z. B. 3Fhbk…pump" aria-label="CA">
+      <button class="los" id="los" data-t="pruefen">Prüfen</button>
+    </form>
+    <p class="hinweis" data-t="hinweis">Kein Finanzrat. Ein grünes Urteil heisst nie «sicher», nur dass wir keine Warnsignale gefunden haben.</p>
+    <div id="ergebnis"></div>
+  </main>
+
+  <main id="verlauf" class="versteckt">
+    <h1 data-t="v_titel">Trefferliste</h1>
+    <p class="unter" data-t="v_unter">Jedes Urteil wird gespeichert und 24 Stunden später nachgeprüft. So siehst du, wie gut Coin-Check wirklich liegt.</p>
+    <div id="v_inhalt"><div class="laden"><div class="spinner"></div></div></div>
+  </main>
+
+  <footer data-t="fuss">Daten: DexScreener, GeckoTerminal, Solana-RPC. Coin-Check kauft und verkauft nichts und gibt keine Anlageberatung. Memecoins sind Glücksspiel: setz nur Geld ein, das du verlieren kannst.</footer>
+</div>
+
+<script>
+const T = {
+  de: {
+    nav_verlauf: "Trefferliste", titel: "Ist dieser Solana-Coin echt?",
+    unter: "CA einfügen. Wir prüfen in Sekunden: Kopie oder Original, Dev-Akte, Fake-Liquidität, Funding-Cluster, Holder und Vertrag.",
+    pruefen: "Prüfen", hinweis: "Kein Finanzrat. Ein grünes Urteil heisst nie «sicher», nur dass wir keine Warnsignale gefunden haben.",
+    v_titel: "Trefferliste", v_unter: "Jedes Urteil wird gespeichert und 24 Stunden später nachgeprüft. So siehst du, wie gut Coin-Check wirklich liegt.",
+    fuss: "Daten: DexScreener, GeckoTerminal, Solana-RPC. Coin-Check kauft und verkauft nichts und gibt keine Anlageberatung. Memecoins sind Glücksspiel: setz nur Geld ein, das du verlieren kannst.",
+    laeuft: "Prüfe Kopien, Dev, Holder und Vertrag …", ungueltig: "Das sieht nicht wie eine Solana-Adresse aus.",
+    kein_handel: "Für diese Adresse gibt es (noch) kein Handelspaar auf DexScreener.", zu_viele: "Zu viele Prüfungen. Bitte eine Minute warten.",
+    netz: "Prüfung fehlgeschlagen. Bitte nochmal versuchen.",
+    g_kopie: "Echt oder Kopie?", g_liquiditaet: "Liquidität", g_dev: "Dev-Akte", g_holder: "Holder und Cluster", g_vertrag: "Vertrag",
+    mc: "Market Cap", liq: "Liquidität", alter: "Alter", kurve: "Pump.fun-Kurve", migriert: "migriert",
+    teilen: "Link kopieren", kopiert: "Kopiert!", dev_wallet: "Dev-Wallet",
+    kopien_titel: n => `Alle ${n} Coins mit diesem Namen`, ich: "dieser", original: "Original", fake: "Fake-Preis",
+    sp_coin: "Coin", sp_erstellt: "Start", sp_x: "X",
+    launches_titel: "Frühere Coins dieser Dev-Wallet", tot: "tot", gewinn: s => `Dev-Handel mit diesem Coin: ${s >= 0 ? "+" : ""}${s.toFixed(2)} SOL`,
+    std: h => h < 1 ? `${Math.round(h * 60)} Min` : h < 48 ? `${h.toFixed(1)} Std` : `${Math.round(h / 24)} Tage`,
+    v_rot: "«Finger weg»", v_gelb: "«Vorsicht»", v_gruen: "«Keine Warnsignale»",
+    v_stat: (s) => s.geprueft ? `${s.tot} von ${s.geprueft} nach 24 h tot (${Math.round(100 * s.tot / s.geprueft)} %)` : "noch keine nachgeprüften Urteile",
+    v_offen: n => `${n} warten noch auf die 24-h-Prüfung`, v_urteil: "Urteil", v_danach: "Nach 24 h", v_zeit: "Geprüft",
+    e_tot: "tot", e_gefallen: "gefallen", e_gehalten: "gehalten", e_gestiegen: "gestiegen", e_offen: "offen", v_leer: "Noch keine Urteile.",
+    nicht_geprueft: "Ohne Helius-Schlüssel: Dev-Akte und Funding-Cluster nicht geprüft.",
+  },
+  en: {
+    nav_verlauf: "Track record", titel: "Is this Solana coin the real one?",
+    unter: "Paste the CA. In seconds we check: copy or original, dev history, fake liquidity, funding clusters, holders and contract.",
+    pruefen: "Check", hinweis: "Not financial advice. A green verdict never means safe, only that we found no red flags.",
+    v_titel: "Track record", v_unter: "Every verdict is saved and re-checked 24 hours later, so you can see how often Coin-Check is right.",
+    fuss: "Data: DexScreener, GeckoTerminal, Solana RPC. Coin-Check does not trade and gives no investment advice. Memecoins are gambling: only use money you can lose.",
+    laeuft: "Checking copies, dev, holders and contract …", ungueltig: "That does not look like a Solana address.",
+    kein_handel: "There is no trading pair on DexScreener for this address (yet).", zu_viele: "Too many checks. Please wait a minute.",
+    netz: "Check failed. Please try again.",
+    g_kopie: "Real or copy?", g_liquiditaet: "Liquidity", g_dev: "Dev history", g_holder: "Holders and clusters", g_vertrag: "Contract",
+    mc: "Market cap", liq: "Liquidity", alter: "Age", kurve: "pump.fun curve", migriert: "migrated",
+    teilen: "Copy link", kopiert: "Copied!", dev_wallet: "Dev wallet",
+    kopien_titel: n => `All ${n} coins with this name`, ich: "this one", original: "original", fake: "fake price",
+    sp_coin: "Coin", sp_erstellt: "Launched", sp_x: "X",
+    launches_titel: "Earlier coins from this dev wallet", tot: "dead", gewinn: s => `Dev trading in this coin: ${s >= 0 ? "+" : ""}${s.toFixed(2)} SOL`,
+    std: h => h < 1 ? `${Math.round(h * 60)} min` : h < 48 ? `${h.toFixed(1)} h` : `${Math.round(h / 24)} days`,
+    v_rot: "“Stay away”", v_gelb: "“Caution”", v_gruen: "“No red flags”",
+    v_stat: (s) => s.geprueft ? `${s.tot} of ${s.geprueft} dead after 24 h (${Math.round(100 * s.tot / s.geprueft)} %)` : "no re-checked verdicts yet",
+    v_offen: n => `${n} still waiting for the 24 h check`, v_urteil: "Verdict", v_danach: "After 24 h", v_zeit: "Checked",
+    e_tot: "dead", e_gefallen: "fell", e_gehalten: "held", e_gestiegen: "rose", e_offen: "pending", v_leer: "No verdicts yet.",
+    nicht_geprueft: "No Helius key: dev history and funding clusters not checked.",
+  },
+};
+let L = localStorage.getItem("sprache") || ((navigator.language || "de").startsWith("de") ? "de" : "en");
+let letztes = null, verlaufDaten = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const t = (k, ...a) => { const v = T[L][k]; return typeof v === "function" ? v(...a) : v; };
+const geld = x => !x ? "–" : x >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : x >= 1e3 ? `$${(x / 1e3).toFixed(1)}K` : `$${Math.round(x)}`;
+const kurz = ca => ca.slice(0, 4) + "…" + ca.slice(-4);
+const sicherUrl = u => /^https:\/\//.test(u || "") ? u : "";
+
+function sprache(l) {
+  L = l; localStorage.setItem("sprache", l); document.documentElement.lang = l;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll(".sprache button").forEach(b => b.classList.toggle("an", b.dataset.l === l));
+  $("#ca").placeholder = l === "de" ? "Token-Adresse (CA), z. B. 3Fhbk…pump" : "Token address (CA), e.g. 3Fhbk…pump";
+  if (letztes) zeige(letztes);
+  if (verlaufDaten) zeigeVerlauf(verlaufDaten);
+}
+document.querySelectorAll(".sprache button").forEach(b => b.onclick = () => sprache(b.dataset.l));
+
+async function pruefen(ca, push = true) {
+  ca = ca.trim();
+  const box = $("#ergebnis");
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(ca)) { box.innerHTML = `<div class="karte fehler">${t("ungueltig")}</div>`; return; }
+  if (push && location.pathname !== "/c/" + ca) history.pushState({}, "", "/c/" + ca);
+  $("#ca").value = ca; $("#los").disabled = true; letztes = null;
+  box.innerHTML = `<div class="karte laden"><div class="spinner"></div>${t("laeuft")}</div>`;
+  try {
+    const r = await fetch("/api/check/" + encodeURIComponent(ca));
+    const d = await r.json();
+    if (d.fehler) { box.innerHTML = `<div class="karte fehler">${t({ ungueltige_ca: "ungueltig", kein_handel: "kein_handel", zu_viele: "zu_viele" }[d.fehler] || "netz")}</div>`; return; }
+    letztes = d; zeige(d);
+  } catch (e) { box.innerHTML = `<div class="karte fehler">${t("netz")}</div>`; }
+  finally { $("#los").disabled = false; }
+}
+
+function zeige(d) {
+  const u = d.urteil, m = d.markt;
+  document.title = `${d.name} (${d.symbol}): ${u[L]} | Coin-Check`;
+  let h = `<section class="karte urteil ${u.farbe}">
+    <div class="kopf">${sicherUrl(m.bild) ? `<img src="${esc(m.bild)}" alt="">` : ""}
+      <div><div class="name">${esc(d.name)} · $${esc(d.symbol)}</div><div class="wort">${esc(u[L])}</div></div></div>
+    <p class="satz">${esc(u["satz_" + L])}</p>
+    <div class="zahlen"><span>${t("mc")} <b>${geld(m.mc)}</b></span><span>${t("liq")} <b>${m.auf_kurve && !m.liq ? t("kurve") : geld(m.liq)}</b></span>
+      ${m.alter_h != null ? `<span>${t("alter")} <b>${t("std", m.alter_h)}</b></span>` : ""}
+      ${m.auf_kurve ? `<span>${t("kurve")} <b>${m.kurve_pct != null ? Math.round(m.kurve_pct) + " %" : "?"}</b></span>` : `<span><b>${esc(m.dex || "")}</b></span>`}</div>
+    <div class="ca">${esc(d.ca)}</div>
+    <div class="links"><button id="teilen">${t("teilen")}</button>
+      ${[["DexScreener", d.links.dexscreener], ["Bubblemaps", d.links.bubblemaps], ["Solscan", d.links.solscan], ["X", m.x], ["Web", m.website], [t("dev_wallet"), d.links.dev]]
+        .filter(([, l]) => sicherUrl(l)).map(([n, l]) => `<a href="${esc(l)}" target="_blank" rel="noopener nofollow">${esc(n)}</a>`).join("")}</div>
+  </section>`;
+  for (const g of ["kopie", "liquiditaet", "dev", "holder", "vertrag"]) {
+    const s = d.gruppen[g] || [];
+    if (!s.length) continue;
+    h += `<section class="karte"><h2>${t("g_" + g)}</h2>${s.map(x => `<div class="signal"><span class="punkt ${x.stufe}"></span><span>${esc(x[L])}</span></div>`).join("")}`;
+    if (g === "kopie" && d.kopien.liste.length > 1) h += kopienTabelle(d);
+    if (g === "dev") h += devTabelle(d);
+    h += `</section>`;
+  }
+  if (!d.helius) h += `<p class="klein">${t("nicht_geprueft")}</p>`;
+  $("#ergebnis").innerHTML = h;
+  $("#teilen").onclick = async () => {
+    try { await navigator.clipboard.writeText(location.origin + "/c/" + d.ca); $("#teilen").textContent = t("kopiert"); } catch (e) {}
+  };
+  document.querySelectorAll("[data-ca]").forEach(a => a.onclick = ev => { ev.preventDefault(); pruefen(a.dataset.ca); scrollTo(0, 0); });
+}
+
+function kopienTabelle(d) {
+  const orig = d.kopien.original || (d.kopien.status === "original" ? d.ca : "");
+  const zeilen = d.kopien.liste.map(c => {
+    const fake = c.liq_bekannt && c.mc && c.liq < 0.05 * c.mc;
+    return `<tr class="${c.ca === d.ca ? "ich" : ""}"><td><a href="/c/${esc(c.ca)}" data-ca="${esc(c.ca)}">${esc(kurz(c.ca))}</a>
+      ${c.ca === d.ca ? `<span class="marke ich">${t("ich")}</span>` : ""}${c.ca === orig ? `<span class="marke orig">${t("original")}</span>` : ""}${fake ? `<span class="marke fake">${t("fake")}</span>` : ""}</td>
+      <td class="zahl">${geld(c.mc)}</td><td class="zahl">${c.liq_bekannt ? (c.liq ? geld(c.liq) : "$0") : "–"}</td>
+      <td>${sicherUrl(c.x) ? `<a href="${esc(c.x)}" target="_blank" rel="noopener nofollow">✓</a>` : "–"}</td>
+      <td class="klein">${c.erstellt ? new Date(c.erstellt * 1000).toLocaleString(L === "de" ? "de-CH" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}</td></tr>`;
+  }).join("");
+  return `<h2 style="margin-top:16px">${t("kopien_titel", d.kopien.anzahl)}</h2><div class="scroll"><table>
+    <tr><th>${t("sp_coin")}</th><th class="zahl">${t("mc")}</th><th class="zahl">${t("liq")}</th><th>${t("sp_x")}</th><th>${t("sp_erstellt")}</th></tr>${zeilen}</table></div>`;
+}
+
+function devTabelle(d) {
+  const dv = d.dev || {};
+  let h = "";
+  if (dv.handel && dv.handel.txs) h += `<p class="klein">${t("gewinn", dv.handel.sol_netto)}</p>`;
+  const andere = (dv.launches || []).filter(l => l.ca !== d.ca);
+  if (!andere.length) return h;
+  return h + `<h2 style="margin-top:16px">${t("launches_titel")}</h2><div class="scroll"><table>
+    <tr><th>${t("sp_coin")}</th><th class="zahl">${t("mc")}</th><th>${t("sp_erstellt")}</th></tr>
+    ${andere.map(l => `<tr><td><a href="/c/${esc(l.ca)}" data-ca="${esc(l.ca)}">${esc(l.name || kurz(l.ca))}</a> <span class="klein">${esc(l.symbol || "")}</span></td>
+      <td class="zahl">${!l.mc || l.mc < 10000 ? `<span style="color:var(--rot)">${t("tot")}</span>` : geld(l.mc)}</td>
+      <td class="klein">${l.zeit ? new Date(l.zeit * 1000).toLocaleString(L === "de" ? "de-CH" : "en-GB", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}</td></tr>`).join("")}</table></div>`;
+}
+
+async function ladeVerlauf() {
+  try { verlaufDaten = await (await fetch("/api/verlauf")).json(); zeigeVerlauf(verlaufDaten); }
+  catch (e) { $("#v_inhalt").innerHTML = `<p class="fehler">${t("netz")}</p>`; }
+}
+
+function zeigeVerlauf(v) {
+  const st = v.statistik;
+  let h = `<div class="stat">${["rot", "gelb", "gruen"].map(f => `<div class="karte urteil ${f}"><div class="wort" style="font-size:20px">${t("v_" + f)}</div>
+    <div class="gross">${st[f].geprueft ? Math.round(100 * st[f].tot / st[f].geprueft) + " %" : "–"}</div>
+    <div>${t("v_stat", st[f])}</div><div class="klein">${t("v_offen", st[f].offen)}</div></div>`).join("")}</div>`;
+  if (!v.liste.length) h += `<p class="klein" style="margin-top:20px">${t("v_leer")}</p>`;
+  else h += `<section class="karte scroll"><table><tr><th>${t("sp_coin")}</th><th>${t("v_urteil")}</th><th class="zahl">${t("mc")}</th><th>${t("v_danach")}</th><th>${t("v_zeit")}</th></tr>
+    ${v.liste.map(e => `<tr><td><a href="/c/${esc(e.ca)}">${esc(e.name)}</a> <span class="klein">${esc(e.symbol)} · ${esc(kurz(e.ca))}</span></td>
+      <td><span class="punkt ${esc(e.farbe)}" style="display:inline-block;margin:0 6px 0 0"></span>${esc({ rot: T[L].v_rot, gelb: T[L].v_gelb, gruen: T[L].v_gruen }[e.farbe])}</td>
+      <td class="zahl">${geld(e.mc)}</td><td>${t("e_" + (e.ergebnis || "offen"))}${e.ergebnis ? ` <span class="klein">(${geld(e.mc_24h)})</span>` : ""}</td>
+      <td class="klein">${new Date(e.zeit * 1000).toLocaleString(L === "de" ? "de-CH" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td></tr>`).join("")}</table></section>`;
+  $("#v_inhalt").innerHTML = h;
+}
+
+function route() {
+  const p = location.pathname;
+  $("#start").classList.toggle("versteckt", p === "/verlauf");
+  $("#verlauf").classList.toggle("versteckt", p !== "/verlauf");
+  if (p === "/verlauf") ladeVerlauf();
+  else if (p.startsWith("/c/")) pruefen(decodeURIComponent(p.slice(3)), false);
+  else { $("#ergebnis").innerHTML = ""; letztes = null; }
+}
+$("#form").onsubmit = e => { e.preventDefault(); pruefen($("#ca").value); };
+$("#ca").addEventListener("paste", () => setTimeout(() => { const v = $("#ca").value.trim(); if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v)) pruefen(v); }, 0));
+addEventListener("popstate", route);
+sprache(L);
+route();
+</script>
+</body>
+</html>
