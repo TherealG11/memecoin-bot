@@ -53,6 +53,14 @@ async def post_likes(http, tw: str):
             return int(d.get("favorite_count") or 0), m.group(1)
     except Exception:
         pass
+    # Syndication liefert oft 403: Ersatz fxtwitter (kostenlos)
+    try:
+        t = (await http.get(f"https://api.fxtwitter.com/{m.group(1)}/status/{m.group(2)}", timeout=10)).json()["tweet"]
+        alter_h = (time.time() * 1000 - ((int(m.group(2)) >> 22) + 1288834974657)) / 3_600_000
+        if alter_h <= 24 * 365 and t.get("text") and (t.get("author") or {}).get("screen_name", "").lower() == m.group(1).lower():
+            return int(t.get("likes") or 0), m.group(1)
+    except Exception:
+        pass
     return None
 
 

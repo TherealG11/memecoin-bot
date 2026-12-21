@@ -19,7 +19,7 @@ from narrativ.kurve import tag_von
 from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pruefen
 from narrativ.race import Rennen, melde
 from narrativ.profile import echte_website, handle_von, post_likes
-from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok, streamer_clip, post_alter_h
+from narrativ.xcheck import MIN_LIKES_MEME, konto, konto_gecacht, projekt_ok, streamer_clip, post_alter_h
 from narrativ.scanner import PP, load_meta, push, push_ca
 
 DIP = DipWatch()
@@ -48,9 +48,19 @@ async def beobachte(http, st: dict, coin: dict, meta: dict):
             if (await holder_pruefen(http, ca))[0]:
                 print(f"[launch] Holder rot, nicht gemeldet: {ca}", flush=True)
                 return
+            x_hinweis = ""
+            h = handle_von(tw)
+            if h and "/status/" not in tw:   # X-Konto erst NACH dem Holder-Check prüfen (spart X-API-Guthaben für Scam-Coins)
+                ko = await konto(http, h)
+                if not projekt_ok(ko):
+                    if ko is None and not konto_gecacht(h):
+                        x_hinweis = f"\nX NICHT GEPRÜFT (kein API-Guthaben/Limit): Follower und Alter von @{h} von Hand prüfen"
+                    else:
+                        print(f"[launch] X-Konto @{h} zu schwach, nicht gemeldet: {ca}", flush=True)
+                        return
             await push(http, f"{'UNSICHER' if ohne_x else 'GUT'}: {coin.get('symbol')} (Start vor {s} s)",
                        f"{ca}\nWebsite: {web}\nX: {tw or '-'}\nProjekt, CA steht auf der Website, {coin.get('name')}"
-                       + ("\nUNSICHER: kein X-Konto, Ursprung nur die Website" if ohne_x else ""), ca)
+                       + ("\nUNSICHER: kein X-Konto, Ursprung nur die Website" if ohne_x else "") + x_hinweis, ca)
             await push_ca(http, ca)
             DIP.add(ca, coin.get("symbol") or "?", handle_von(tw))
             return
@@ -126,8 +136,6 @@ async def verarbeite(http, st, m):
                 print(f"[launch] Kopie {m['mint']} (@{h})", flush=True)
                 return
             st["x"][h] = m["mint"]
-            if not projekt_ok(await konto(http, h)):
-                return
         else:   # kein X-Konto: Quelle ist egal, aber nur melden wenn die eigene Website die CA nennt (beobachte), dann UNSICHER
             dom = re.sub(r"^https?://(www\.)?", "", meta["website"]).split("/")[0].lower()
             if dom in st["x"] and st["x"][dom] != m["mint"]:
