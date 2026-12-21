@@ -345,6 +345,22 @@ class FundingTest(unittest.TestCase):
         self.assertEqual(fund_analyse({}, {})[0], [])
 
 
+class PlattformenTest(unittest.TestCase):
+    def test_pool_zu_kandidat(self):
+        import calendar, time
+        from narrativ.plattformen import pool_zu_kandidat
+        now = time.time()
+        iso = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+        def pool(dex, alter_min):
+            return {"relationships": {"dex": {"data": {"id": dex}}, "base_token": {"data": {"id": "solana_CA123"}}},
+                    "attributes": {"pool_created_at": iso(now - alter_min * 60), "name": "AUTON / SOL"}}
+        ca, k = pool_zu_kandidat(pool("raydium-launchlab", 5), now)
+        self.assertEqual((ca, k.name, k.dex), ("CA123", "AUTON", "raydium-launchlab"))
+        self.assertIsNone(pool_zu_kandidat(pool("pump-fun", 1), now))        # eigene Melder
+        self.assertIsNone(pool_zu_kandidat(pool("raydium-launchlab", 90), now))   # zu alt
+        self.assertIsNone(pool_zu_kandidat({}, now))
+
+
 class SelbstTest(unittest.TestCase):
     def test_klasse_art(self):
         from narrativ.selbst import klasse, art

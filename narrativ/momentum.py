@@ -63,9 +63,10 @@ class Stat:
     frist: float = BEOBACHTEN_S   # Beobachtungsdauer in Sekunden
 
 
-def bewerte(pair: dict) -> str | None:
-    """pair = DexScreener-Paar eines Coins auf der Kurve. None = kein Momentum, sonst Begründung."""
-    if pair.get("dexId") != "pumpfun":
+def bewerte(pair: dict, nur_pumpfun: bool = True) -> str | None:
+    """pair = DexScreener-Paar eines Coins auf der Kurve. None = kein Momentum, sonst Begründung.
+    nur_pumpfun=False: auch Paare anderer Plattformen (Launchlab, Meteora usw.), siehe plattformen.py."""
+    if nur_pumpfun and pair.get("dexId") != "pumpfun":
         return None
     t = (pair.get("txns") or {}).get("m5") or {}
     kauf, verk = int(t.get("buys") or 0), int(t.get("sells") or 0)
