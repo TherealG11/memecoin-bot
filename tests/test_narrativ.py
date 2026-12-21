@@ -447,10 +447,13 @@ def test_devwatch_treffer_und_hoch():
 
 def test_nacht_pause(monkeypatch):
     from datetime import datetime
-    from narrativ.scanner import nacht_pause
+    from narrativ.xcheck import nacht_pause, can_spend
     for k in ("NACHT_VON", "NACHT_BIS"):
         monkeypatch.delenv(k, raising=False)
     assert nacht_pause(datetime(2026, 12, 21, 23, 30)) and nacht_pause(datetime(2026, 12, 22, 3)) and nacht_pause(datetime(2026, 12, 22, 7, 59))
     assert not nacht_pause(datetime(2026, 12, 22, 8)) and not nacht_pause(datetime(2026, 12, 21, 22, 59))
     monkeypatch.setenv("NACHT_VON", "aus")
     assert not nacht_pause(datetime(2026, 12, 22, 3))
+    monkeypatch.delenv("NACHT_VON")
+    monkeypatch.setenv("NACHT_VON", "0"); monkeypatch.setenv("NACHT_BIS", "24")
+    assert not can_spend(0.01)   # Nachtpause sperrt bezahlte X-Abfragen

@@ -27,7 +27,25 @@ def _spent(st: dict, now: float) -> tuple[float, float]:
     return st.get("day", {}).get(day, 0.0), st.get("month", {}).get(month, 0.0)
 
 
+def nacht_pause(jetzt=None) -> bool:
+    """X-Nachtpause (Amen schläft, spart Guthaben): Schweizer Zeit, Standard 23:00–08:00. Env NACHT_VON / NACHT_BIS (volle Stunden), «aus» schaltet ab.
+    Nur die kostenpflichtigen X-Abfragen ruhen, der übrige Radar läuft weiter."""
+    von, bis = (os.environ.get("NACHT_VON") or "23").strip().lower(), (os.environ.get("NACHT_BIS") or "8").strip().lower()
+    if "aus" in (von, bis):
+        return False
+    try:
+        von, bis = int(von) % 24, int(bis) % 24
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        h = (jetzt or datetime.now(ZoneInfo("Europe/Zurich"))).hour
+    except (ValueError, OSError, KeyError):
+        return False
+    return (von <= h < bis) if von < bis else (h >= von or h < bis)
+
+
 def can_spend(cost: float, now: float | None = None) -> bool:
+    if nacht_pause():
+        return False
     now = now or time.time()
     d, m = _spent(_load(), now)
     return (d + cost <= float(os.environ.get("X_MAX_USD_DAY", "0.50"))
