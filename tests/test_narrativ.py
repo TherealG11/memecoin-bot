@@ -332,6 +332,19 @@ class LivePaarTest(unittest.TestCase):
         self.assertIsNone(bewerte(live_paar([], 150.0)))
 
 
+class FundingTest(unittest.TestCase):
+    def test_fund_analyse(self):
+        from narrativ.holdercheck import fund_analyse
+        an = {c: 0.02 for c in "abcdefgh"}
+        rot, _ = fund_analyse({"a": "X", "b": "X", "c": "X", "d": "Y", "e": "Z"}, an)
+        self.assertTrue(rot)                      # 3 mit gleicher Quelle
+        rot, _ = fund_analyse({"a": "X", "b": "X", "c": "W", "d": "Y"}, an)
+        self.assertFalse(rot)                     # 2 mit zusammen 4 % = kein Cluster
+        rot, _ = fund_analyse({"a": "X", "b": "X"}, {"a": 0.05, "b": 0.05})
+        self.assertTrue(rot)                      # 2 mit zusammen 10 %
+        self.assertEqual(fund_analyse({}, {})[0], [])
+
+
 class SelbstTest(unittest.TestCase):
     def test_klasse_art(self):
         from narrativ.selbst import klasse, art
