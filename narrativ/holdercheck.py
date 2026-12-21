@@ -46,7 +46,8 @@ def fund_analyse(funder: dict[str, str], anteile: dict[str, float]) -> tuple[lis
         return [], "Geldquellen nicht prüfbar"
     best = max(gr.items(), key=lambda kv: (len(kv[1]), sum(anteile.get(h, 0) for h in kv[1])))
     n, anteil = len(best[1]), sum(anteile.get(h, 0) for h in best[1])
-    info = f"grösste Gruppe mit gleicher Geldquelle: {n} von {len(funder)} Top-Holdern, {anteil:.0%} (Quelle {best[0][:6]}…)"
+    info = (f"grösste Gruppe mit gleicher Geldquelle: {n} von {len(funder)} Top-Holdern, {anteil:.0%} des Supplys "
+            f"(Quelle {best[0][:6]}…, {len(gr)} verschiedene Quellen)")
     if n >= FUND_MIN_GRUPPE or (n == 2 and anteil >= FUND_MIN_ANTEIL_ZWEI):
         return [f"Funding-Cluster: {n} Top-Holder mit derselben Geldquelle, zusammen {anteil:.0%}"], info
     return [], info
@@ -107,6 +108,24 @@ async def funding_cluster(http: httpx.AsyncClient, ca: str, url: str, max_holder
         out = ([], "Geldquellen nicht prüfbar")
     _FUND_CACHE[ca] = (time.time(), out)
     return out
+
+
+def bubblemap_link(ca: str) -> str:
+    return f"https://app.bubblemaps.io/sol/token/{ca}"
+
+
+async def cluster_zeile(http: httpx.AsyncClient, ca: str) -> str:
+    """Eine Zeile für jede Meldung: Funding-Cluster-Ergebnis (aus dem 10-Min-Speicher, sonst frisch geholt) und Bubblemap-Link."""
+    if not ca or ca.startswith("0x"):
+        return ""
+    link = f"Bubblemap: {bubblemap_link(ca)}"
+    if not os.environ.get("HELIUS_API_KEY"):
+        return f"Cluster: nicht geprüft (kein Helius-Schlüssel)\n{link}"
+    try:
+        rot, info = await funding_cluster(http, ca, "https://mainnet.helius-rpc.com/?api-key=" + os.environ["HELIUS_API_KEY"])
+    except Exception:
+        return f"Cluster: nicht prüfbar\n{link}"
+    return f"Cluster: {'ACHTUNG ' if rot else ''}{info}\n{link}"
 
 
 async def pruefe(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:

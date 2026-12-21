@@ -80,6 +80,12 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     if ca and _t and await schon_gesendet(http, _t, ca):
         print(f"[push] Doppelmeldung unterdrückt (CA in den letzten 3 h schon gesendet): {title}", flush=True)
         return
+    if ca and "bubblemaps.io" not in text:   # Cluster-Zeile + Bubblemap-Link in jede Meldung (Amen: schnell selbst nachsehen)
+        from narrativ.holdercheck import cluster_zeile
+        try:
+            text += "\n" + await cluster_zeile(http, ca)
+        except Exception:
+            pass
     await _logge(http, title, ca)
     topic, tg, chat = os.environ.get("NTFY_TOPIC"), os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     try:
