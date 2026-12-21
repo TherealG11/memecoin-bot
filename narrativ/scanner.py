@@ -51,6 +51,8 @@ def einstufung(text: str) -> tuple[str, list[str]]:
     f("KOPIE-WELLE" in text or "Kopie-Welle" in text or "Kopie:" in text, -1, "viele gleichnamige Coins")
     f("kein X-Link" in text or "kein X-Konto" in text, -1, "kein X-Link")
     f("UNSICHER: kein X-Konto" in text, -1, "Ursprung nur Website")
+    if "Dev auf Watchlist" in text:   # Amen: gelisteter Dev startet Coin -> immer HOCH
+        return "HOCH", ["+ Dev auf Watchlist"] + gr
     stufe = "HOCH" if pt >= 3 else "MITTEL" if pt >= 1 else "NIEDRIG"
     return stufe, gr
 

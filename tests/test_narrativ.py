@@ -429,3 +429,17 @@ class KurveTest(unittest.TestCase):
         self.assertTrue(on)
         self.assertGreater(pct, 0)
         self.assertFalse(kurve_von_paaren([{"dexId": "pumpswap", "marketCap": 50000}])[0])
+
+
+def test_devwatch_treffer_und_hoch():
+    from narrativ import devwatch
+    from narrativ.scanner import einstufung
+    devs = [{"wallet": "2w3zDW2e1KjYtM2pHTkgh78L8DjMrC6fuB9uhwKNigTs", "name": "PSC"}, {"wallet": "is6M…r8KV", "name": "Quelle"}]
+    assert devwatch.treffer("2w3zDW2e1KjYtM2pHTkgh78L8DjMrC6fuB9uhwKNigTs", devs)["name"] == "PSC"
+    assert devwatch.treffer("is6MabcdefgXYZr8KV", devs)["name"] == "Quelle"
+    assert devwatch.treffer("is6MabcdefgXYZr8KX", devs) is None
+    assert devwatch.treffer("", devs) is None
+    t, x = devwatch.meldung({"mint": "CA1pump", "name": "Neu", "symbol": "N", "traderPublicKey": "w"}, devs[0])
+    assert "CA1pump" in x and "WATCHLIST" in t
+    assert einstufung(x)[0] == "HOCH"
+    assert devwatch.lade()  # echte Liste ladbar

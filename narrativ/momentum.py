@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 import httpx
 import websockets
 
+from narrativ import devwatch
 from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pruefen
 from narrativ.kurve import tag_von
 from narrativ.profile import echte_website, handle_von, tweet_info
@@ -119,6 +120,7 @@ async def main_async(a):
     devs: dict[str, list] = {}
     sol_usd = [float(os.environ.get("SOL_USD") or 150)]
     live: dict[str, deque] = {}
+    dev_liste = devwatch.lade()
 
     def ausloesen(http, ca: str, s: Stat, grund: str, now: float):
         gemeldet_t[:] = [t for t in gemeldet_t if now - t < 3600]
@@ -130,6 +132,11 @@ async def main_async(a):
 
     async def neu(http, m):
         dev = m.get("traderPublicKey") or ""
+        d_ = devwatch.treffer(dev, dev_liste)
+        if d_:   # gelisteter Dev: sofort melden, vor allen Filtern
+            t_, x_ = devwatch.meldung(m, d_)
+            print(f"[momentum] {t_} CA {m['mint']}", flush=True)
+            await push(http, t_, x_, m["mint"])
         if dev:
             q = devs.setdefault(dev, [])
             q.append(time.time())
