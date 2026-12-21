@@ -15,7 +15,7 @@ import websockets
 
 from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pruefen
 from narrativ.kurve import tag_von
-from narrativ.profile import echte_website, handle_von
+from narrativ.profile import echte_website, handle_von, tweet_info
 from narrativ.race import norm
 from narrativ.scanner import PP, load_meta, push
 from narrativ.xcheck import konto
@@ -74,6 +74,9 @@ async def melde_momentum(http, ca: str, s: Stat, grund: str, vergangen: float, k
     h = handle_von(s.twitter)
     kt = await konto(http, h) if (h and "/status/" not in s.twitter) else None
     konto_txt = f"X-Konto @{h}: {kt[0]:,} Follower, {kt[1]:.0f} Tage alt" if kt else f"X: {s.twitter or '-'}"
+    ti = await tweet_info(http, s.twitter)
+    if ti:
+        konto_txt += f"\n{ti}"
     cl = await cluster_pruefen(http, ca)
     art = "Projekt" if s.projekt else "Meme"
     await push(http, f"{ktag} {art} auf Kurve: {s.name}",

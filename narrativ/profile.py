@@ -56,6 +56,22 @@ async def post_likes(http, tw: str):
     return None
 
 
+async def tweet_info(http, tw: str) -> str:
+    """Kurztext zu einem verlinkten X-Post (Likes, Reposts, Antworten, Views, Autor, Follower, Alter) über fxtwitter, oder ''."""
+    m = re.search(r"(?:x|twitter)\.com/([A-Za-z0-9_]+)/status/(\d+)", tw or "")
+    if not m:
+        return ""
+    try:
+        r = await http.get(f"https://api.fxtwitter.com/{m.group(1)}/status/{m.group(2)}", timeout=10)
+        t = r.json()["tweet"]
+        a = t.get("author") or {}
+        return (f"Post von @{a.get('screen_name', m.group(1))} ({int(a.get('followers') or 0):,} Follower): "
+                f"{int(t.get('likes') or 0):,} Likes, {int(t.get('retweets') or 0):,} Reposts, {int(t.get('replies') or 0):,} Antworten, "
+                f"{int(t.get('views') or 0):,} Views")
+    except Exception:
+        return ""
+
+
 def echte_website(url: str) -> bool:
     return bool(url) and not re.search(r"(x\.com|twitter\.com|t\.me|linktr\.ee|pump\.fun|youtu|fandom\.com|wikipedia)", url)
 
