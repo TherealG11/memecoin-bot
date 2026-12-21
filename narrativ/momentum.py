@@ -7,7 +7,9 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import time
+from collections import deque
 from dataclasses import dataclass, field
 
 import httpx
@@ -30,7 +32,21 @@ MAX_VERKAUF_ANTEIL = 0.45
 MAX_PRO_STUNDE = 8
 DEV_FENSTER, DEV_SERIE = 24 * 3600, 3    # >=3 Starts desselben Dev-Wallets in 24 Std. = Serien-Starter, nicht melden
 KOPIE_FENSTER, KOPIE_ANZAHL = 900, 5   # >=5 gleichnamige Coins in 15 Min = Kopie-Welle (eigener Melder), hier nicht
-# PumpPortal-Trade-Stream braucht einen bezahlten API-Key, darum Kurvenzahlen über DexScreener (Paar dexId=pumpfun).
+# Kurvenzahlen: mit PUMPPORTAL_API_KEY in Echtzeit über den PumpPortal-Trade-Stream (bezahlt: 0,01 SOL je 10'000 Nachrichten), sonst
+# oder bei Fehler/leerem Guthaben über DexScreener alle 30 s (Paar dexId=pumpfun). Beide laufen parallel, wer zuerst auslöst, meldet.
+PP_KEY_URL = "wss://pumpportal.fun/api/data?api-key="
+RT_FENSTER = 300             # Sekunden: Käufe/Verkäufe der letzten 5 Min
+RT_MAX_FEHLER = 3            # danach Rückfall auf DexScreener-Abfrage
+MAX_ABOS = 300               # höchstens so viele Coins gleichzeitig im Trade-Stream (Kosten)
+
+
+def live_paar(trades, sol_usd: float) -> dict:
+    """trades = Einträge (Zeit, ist_kauf, sol, mc_sol) der letzten 5 Min. Baut ein DexScreener-ähnliches Paar für bewerte()."""
+    kauf = sum(1 for t in trades if t[1])
+    verk = len(trades) - kauf
+    vol = sum(t[2] for t in trades) * sol_usd
+    mc = trades[-1][3] * sol_usd if trades else 0.0
+    return {"dexId": "pumpfun", "txns": {"m5": {"buys": kauf, "sells": verk}}, "volume": {"m5": vol}, "marketCap": mc}
 
 
 @dataclass
@@ -100,6 +116,16 @@ async def main_async(a):
 
     namen: dict[str, list] = {}
     devs: dict[str, list] = {}
+    sol_usd = [float(os.environ.get("SOL_USD") or 150)]
+    live: dict[str, deque] = {}
+
+    def ausloesen(http, ca: str, s: Stat, grund: str, now: float):
+        gemeldet_t[:] = [t for t in gemeldet_t if now - t < 3600]
+        if len(gemeldet_t) >= MAX_PRO_STUNDE or s.gemeldet:
+            return
+        s.gemeldet = True
+        gemeldet_t.append(now)
+        asyncio.create_task(melde_momentum(http, ca, s, grund, now - s.start, len(namen.get(norm(s.name), [])), len(devs.get(s.dev, []))))
 
     async def neu(http, m):
         dev = m.get("traderPublicKey") or ""
@@ -149,15 +175,80 @@ async def main_async(a):
                         t5 = (p.get("txns") or {}).get("m5") or {}
                         s.max_kauf = max(s.max_kauf, int(t5.get("buys") or 0))
                         s.max_vol = max(s.max_vol, float((p.get("volume") or {}).get("m5") or 0))
+                    try:
+                        sol_usd[0] = float(p["priceUsd"]) / float(p["priceNative"])
+                    except (KeyError, ValueError, ZeroDivisionError, TypeError):
+                        pass
                     grund = bewerte(p) if s and not s.gemeldet else None
-                    gemeldet_t[:] = [t for t in gemeldet_t if now - t < 3600]
-                    if grund and len(gemeldet_t) < MAX_PRO_STUNDE:
-                        s.gemeldet = True
-                        gemeldet_t.append(now)
-                        asyncio.create_task(melde_momentum(http, ca, s, grund, now - s.start, len(namen.get(norm(s.name), [])), len(devs.get(s.dev, []))))
+                    if grund:
+                        ausloesen(http, ca, s, grund, now)
+
+    async def echtzeit(http):
+        """Käufe/Verkäufe jedes beobachteten Coins live über PumpPortal (braucht PUMPPORTAL_API_KEY). Bei Fehler: Rückfall auf takt()."""
+        key = os.environ.get("PUMPPORTAL_API_KEY", "").strip()
+        if not key:
+            print("[momentum] kein PUMPPORTAL_API_KEY, Kurvenzahlen nur über DexScreener (alle 30 s)", flush=True)
+            return
+        fehler = 0
+        while (not end or time.time() < end) and fehler < RT_MAX_FEHLER:
+            try:
+                async with websockets.connect(PP_KEY_URL + key, ping_interval=20, max_size=2**22) as ws:
+                    abos: set[str] = set()
+
+                    async def abonnieren():
+                        while True:
+                            await asyncio.sleep(5)
+                            neu_ = [c for c, s_ in stats.items() if c not in abos and not s_.gemeldet][:max(0, MAX_ABOS - len(abos))]
+                            weg = [c for c in abos if c not in stats or stats[c].gemeldet]
+                            for i in range(0, len(neu_), 50):
+                                await ws.send(json.dumps({"method": "subscribeTokenTrade", "keys": neu_[i:i + 50]}))
+                            for i in range(0, len(weg), 50):
+                                await ws.send(json.dumps({"method": "unsubscribeTokenTrade", "keys": weg[i:i + 50]}))
+                            abos.update(neu_)
+                            abos.difference_update(weg)
+                            for c in weg:
+                                live.pop(c, None)
+                    t = asyncio.create_task(abonnieren())
+                    try:
+                        print("[momentum] PumpPortal-Echtzeit verbunden", flush=True)
+                        async for raw in ws:
+                            if end and time.time() > end:
+                                return
+                            m = json.loads(raw)
+                            if m.get("errors") or m.get("error") or (isinstance(m.get("message"), str) and "api" in m["message"].lower() and not m.get("txType")):
+                                print(f"[momentum] PumpPortal-Echtzeit Fehler: {str(m)[:200]}", flush=True)
+                                fehler += 1
+                                break
+                            ca, tx = m.get("mint"), m.get("txType")
+                            s_ = stats.get(ca)
+                            if not s_ or tx not in ("buy", "sell"):
+                                continue
+                            fehler = 0
+                            now = time.time()
+                            q = live.setdefault(ca, deque())
+                            q.append((now, tx == "buy", float(m.get("solAmount") or 0), float(m.get("marketCapSol") or 0)))
+                            while q and now - q[0][0] > RT_FENSTER:
+                                q.popleft()
+                            paar = live_paar(list(q), sol_usd[0])
+                            t5 = paar["txns"]["m5"]
+                            s_.max_kauf = max(s_.max_kauf, t5["buys"])
+                            s_.max_vol = max(s_.max_vol, paar["volume"]["m5"])
+                            if not s_.gemeldet:
+                                grund = bewerte(paar)
+                                if grund:
+                                    ausloesen(http, ca, s_, grund + " (Echtzeit)", now)
+                    finally:
+                        t.cancel()
+            except (OSError, websockets.WebSocketException, ValueError) as e:
+                fehler += 1
+                print(f"[momentum] PumpPortal-Echtzeit Verbindung weg ({type(e).__name__}), Versuch {fehler}/{RT_MAX_FEHLER}", flush=True)
+                await asyncio.sleep(5)
+        if fehler >= RT_MAX_FEHLER:
+            print("[momentum] PumpPortal-Echtzeit aus (Schlüssel/Guthaben?), Rückfall auf DexScreener alle 30 s", flush=True)
 
     async with httpx.AsyncClient() as http:
         asyncio.create_task(takt(http))
+        asyncio.create_task(echtzeit(http))
         while not end or time.time() < end:
             try:
                 async with websockets.connect(PP, ping_interval=20, max_size=2**22) as ws:

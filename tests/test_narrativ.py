@@ -321,6 +321,17 @@ class MomentumTest(unittest.TestCase):
         self.assertIsNone(bewerte({**ok, "txns": {"m5": {"buys": 25, "sells": 5}}, "volume": {"m5": 4000}, "marketCap": 9000}))
 
 
+class LivePaarTest(unittest.TestCase):
+    def test_live_paar(self):
+        from narrativ.momentum import live_paar, bewerte
+        trades = [(i, True, 1.0, 50.0) for i in range(40)] + [(41, False, 1.0, 50.0)]
+        p = live_paar(trades, 150.0)
+        self.assertEqual(p["txns"]["m5"], {"buys": 40, "sells": 1})
+        self.assertAlmostEqual(p["marketCap"], 7500.0)
+        self.assertIsNotNone(bewerte(p))
+        self.assertIsNone(bewerte(live_paar([], 150.0)))
+
+
 class SelbstTest(unittest.TestCase):
     def test_klasse_art(self):
         from narrativ.selbst import klasse, art
