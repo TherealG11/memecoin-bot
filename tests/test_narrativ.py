@@ -384,6 +384,18 @@ class EinstufungTest(unittest.TestCase):
         self.assertIn(einstufung("")[0], ("NIEDRIG", "MITTEL"))
 
 
+class PotenzialTest(unittest.TestCase):
+    def test_potenzial(self):
+        from narrativ.scanner import potenzial
+        gut = {"txns": {"m5": {"buys": 240, "sells": 120}}, "volume": {"m5": 40000}, "marketCap": 200000,
+               "liquidity": {"usd": 50000}, "priceChange": {"m5": 5}}
+        self.assertEqual(potenzial(gut)[0], "HOCH")
+        tot = {"txns": {"m5": {"buys": 2, "sells": 1}}, "volume": {"m5": 300}, "marketCap": 90000,
+               "liquidity": {"usd": 900}, "priceChange": {"m5": 0}}
+        self.assertEqual(potenzial(tot)[0], "NIEDRIG")
+        self.assertEqual(potenzial(None)[0], "NIEDRIG")
+
+
 class SelbstTest(unittest.TestCase):
     def test_klasse_art(self):
         from narrativ.selbst import klasse, art

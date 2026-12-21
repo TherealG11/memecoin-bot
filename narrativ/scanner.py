@@ -55,7 +55,43 @@ def einstufung(text: str) -> tuple[str, list[str]]:
     return stufe, gr
 
 
-async def _logge(http, title: str, ca: str, stufe: str = ""):
+def potenzial(pair: dict | None) -> tuple[str, list[str]]:
+    """Handels-Potenzial HOCH/MITTEL/NIEDRIG aus den Zahlen des Hauptpaars (DexScreener): Volumen, Käufer-Verhältnis, Zahl der Käufe,
+    Liquidität zur Market Cap, Dynamik. Rückblick auf die Meldungen vom 21.12.: nur «sehr wenig Volumen» trennte Nicht-Läufer ab, der Rest ist
+    ein Anhaltspunkt, nicht an Ergebnissen geeicht."""
+    if not pair:
+        return "NIEDRIG", ["keine Handelsdaten"]
+    pt, gr = 0, []
+    def f(p, txt):
+        nonlocal pt
+        pt += p
+        gr.append(("+" if p > 0 else "-") + " " + txt)
+    t5 = (pair.get("txns") or {}).get("m5") or {}
+    kauf, verk = int(t5.get("buys") or 0), int(t5.get("sells") or 0)
+    vol = float((pair.get("volume") or {}).get("m5") or 0)
+    mc = float(pair.get("marketCap") or pair.get("fdv") or 0)
+    liq = float((pair.get("liquidity") or {}).get("usd") or 0)
+    pc5 = float((pair.get("priceChange") or {}).get("m5") or 0)
+    if vol >= 20_000: f(2, f"Volumen 5 Min {vol/1000:,.0f}K $")
+    elif vol >= 5_000: f(1, f"Volumen 5 Min {vol/1000:,.1f}K $")
+    elif vol < 3_000: f(-2, f"kaum Volumen ({vol:,.0f} $ in 5 Min)")
+    if kauf + verk >= 20:
+        r = kauf / (kauf + verk)
+        if r >= 0.58: f(1, f"{r:.0%} Käufe")
+        elif r <= 0.45: f(-1, f"nur {r:.0%} Käufe")
+    if kauf >= 100: f(1, f"{kauf} Käufe in 5 Min")
+    if mc > 0:
+        q = liq / mc
+        if q >= 0.15: f(1, f"Liquidität {q:.0%} der Market Cap")
+        elif q < 0.05: f(-2, f"Liquidität nur {q:.1%} der Market Cap (Fake-Preis möglich)")
+    if pc5 > 40: f(-1, f"schon {pc5:.0f} % in 5 Min gestiegen (Nachlaufen)")
+    if 0 < mc < 500_000: f(1, "noch Platz nach oben (MC unter 500K $)")
+    elif mc > 3_000_000: f(-1, "MC über 3 Mio $")
+    stufe = "HOCH" if pt >= 4 else "MITTEL" if pt >= 2 else "NIEDRIG"
+    return stufe, gr
+
+
+async def _logge(http, title: str, ca: str, stufe: str = "", pot: str = ""):
     """Jede gesendete Meldung mit Preis zum Meldezeitpunkt festhalten (für die tägliche Selbstprüfung)."""
     if not ca or ca.startswith("0x"):   # BNB-Coins: Bewertung der Selbstprüfung gibt es nur für Solana
         return
@@ -70,7 +106,7 @@ async def _logge(http, title: str, ca: str, stufe: str = ""):
     try:
         os.makedirs(os.path.dirname(ALARM_LOG), exist_ok=True)
         with open(ALARM_LOG, "a") as f:
-            f.write(json.dumps({"t": int(time.time()), "titel": title, "ca": ca, "preis": preis, "mc": mc, "einstufung": stufe}) + "\n")
+            f.write(json.dumps({"t": int(time.time()), "titel": title, "ca": ca, "preis": preis, "mc": mc, "einstufung": stufe, "potenzial": pot}) + "\n")
     except OSError:
         pass
 
@@ -112,7 +148,15 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
             pass
     stufe, gruende = einstufung(text)
     text += f"\nEinstufung (Echtheit/Sicherheit): {stufe} ({'; '.join(gruende) or 'keine Belege'}). Nur ein Anhaltspunkt, nie sicher."
-    await _logge(http, title, ca, stufe)
+    pot, pgr = "", []
+    if ca and not ca.startswith("0x"):
+        try:
+            j = (await http.get(f"https://api.dexscreener.com/tokens/v1/solana/{ca}", timeout=10)).json()
+            pot, pgr = potenzial(max(j, key=lambda x: (x.get("liquidity") or {}).get("usd", 0)) if j else None)
+            text += f"\nPotenzial (Handel): {pot} ({'; '.join(pgr)}). Anhaltspunkt, kein Versprechen."
+        except Exception:
+            pass
+    await _logge(http, title, ca, stufe, pot)
     topic, tg, chat = os.environ.get("NTFY_TOPIC"), os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     try:
         if topic:
