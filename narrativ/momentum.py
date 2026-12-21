@@ -42,6 +42,8 @@ class Stat:
     projekt: bool = False   # eigenes X-Konto (kein Post-Link) oder echte erreichbare Website
     gemeldet: bool = False
     dev: str = ""
+    max_kauf: int = 0
+    max_vol: float = 0.0
     frist: float = BEOBACHTEN_S   # Beobachtungsdauer in Sekunden
 
 
@@ -66,7 +68,8 @@ async def melde_momentum(http, ca: str, s: Stat, grund: str, vergangen: float, k
     if not auf_kurve:
         print(f"[momentum] schon migriert, nicht gemeldet: {s.name}", flush=True)
         return False
-    if kopien >= KOPIE_ANZAHL:
+    mit_post = "/status/" in (s.twitter or "")
+    if kopien >= KOPIE_ANZAHL and not mit_post:
         print(f"[momentum] Kopie-Welle ({kopien} gleichnamige), hier nicht gemeldet: {s.name}", flush=True)
         return False
     if dev_starts >= DEV_SERIE:
@@ -129,7 +132,9 @@ async def main_async(a):
             await asyncio.sleep(TAKT_S)
             now = time.time()
             for ca in [c for c, s in stats.items() if now - s.start > s.frist or s.gemeldet]:
-                del stats[ca]
+                s = stats.pop(ca)
+                if not s.gemeldet:
+                    print(f"[momentum] nie ausgelöst: {s.name} {ca} max Käufe/5 Min {s.max_kauf}, max Volumen/5 Min {s.max_vol:,.0f} $", flush=True)
             cas = list(stats)
             for i in range(0, len(cas), 30):
                 try:
@@ -140,6 +145,10 @@ async def main_async(a):
                 for p in paare:
                     ca = (p.get("baseToken") or {}).get("address")
                     s = stats.get(ca)
+                    if s and p.get("dexId") == "pumpfun":
+                        t5 = (p.get("txns") or {}).get("m5") or {}
+                        s.max_kauf = max(s.max_kauf, int(t5.get("buys") or 0))
+                        s.max_vol = max(s.max_vol, float((p.get("volume") or {}).get("m5") or 0))
                     grund = bewerte(p) if s and not s.gemeldet else None
                     gemeldet_t[:] = [t for t in gemeldet_t if now - t < 3600]
                     if grund and len(gemeldet_t) < MAX_PRO_STUNDE:
