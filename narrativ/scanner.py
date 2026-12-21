@@ -31,7 +31,69 @@ LOG = os.path.join(HERE, "alarme.jsonl")
 ALARM_LOG = os.path.join(HERE, "daten", "radar_alarme.jsonl")
 
 
-async def _logge(http, title: str, ca: str):
+def einstufung(text: str) -> tuple[str, list[str]]:
+    """Grobe Einstufung HOCH / MITTEL / NIEDRIG aus den Prüfungen, die in der Meldung stehen (Punkte + Gründe). Nie «sicher»: nur ein Anhaltspunkt,
+    nicht an Ergebnissen geeicht (siehe tägliche Selbstprüfung)."""
+    pt, gr = 0, []
+    def f(cond, p, txt):
+        nonlocal pt
+        if cond:
+            pt += p
+            gr.append(("+" if p > 0 else "-") + " " + txt)
+    f("CA steht auf der Website" in text or "GUT:" in text, 2, "CA steht auf der Website des Projekts")
+    f("Follower" in text and "NICHT GEPRÜFT" not in text, 1, "X-Konto geprüft")
+    f("NICHT GEPRÜFT" in text or "X nicht geprüft" in text, -1, "X nicht geprüft")
+    f("Ursprungspost" in text or "Likes" in text, 1, "X-Post mit Likes")
+    f("Cluster: grösste Gruppe" in text and "ACHTUNG" not in text, 1, "kein Funding-Cluster")
+    f("Cluster: ACHTUNG" in text or "Funding-Cluster:" in text, -3, "Funding-Cluster erkannt")
+    f("Cluster: nicht geprüft" in text or "Cluster: nicht prüfbar" in text or "Geldquellen nicht prüfbar" in text, -1, "Funding nicht prüfbar")
+    f("ACHTUNG Cluster" in text, -2, "Bundle/gleiche Sekunde")
+    f("KOPIE-WELLE" in text or "Kopie-Welle" in text or "Kopie:" in text, -1, "viele gleichnamige Coins")
+    f("kein X-Link" in text or "kein X-Konto" in text, -1, "kein X-Link")
+    f("UNSICHER: kein X-Konto" in text, -1, "Ursprung nur Website")
+    if "Dev auf Watchlist" in text:   # Amen: gelisteter Dev startet Coin -> immer HOCH
+        return "HOCH", ["+ Dev auf Watchlist"] + gr
+    stufe = "HOCH" if pt >= 3 else "MITTEL" if pt >= 1 else "NIEDRIG"
+    return stufe, gr
+
+
+def potenzial(pair: dict | None) -> tuple[str, list[str]]:
+    """Handels-Potenzial HOCH/MITTEL/NIEDRIG aus den Zahlen des Hauptpaars (DexScreener): Volumen, Käufer-Verhältnis, Zahl der Käufe,
+    Liquidität zur Market Cap, Dynamik. Rückblick auf die Meldungen vom 21.12.: nur «sehr wenig Volumen» trennte Nicht-Läufer ab, der Rest ist
+    ein Anhaltspunkt, nicht an Ergebnissen geeicht."""
+    if not pair:
+        return "NIEDRIG", ["keine Handelsdaten"]
+    pt, gr = 0, []
+    def f(p, txt):
+        nonlocal pt
+        pt += p
+        gr.append(("+" if p > 0 else "-") + " " + txt)
+    t5 = (pair.get("txns") or {}).get("m5") or {}
+    kauf, verk = int(t5.get("buys") or 0), int(t5.get("sells") or 0)
+    vol = float((pair.get("volume") or {}).get("m5") or 0)
+    mc = float(pair.get("marketCap") or pair.get("fdv") or 0)
+    liq = float((pair.get("liquidity") or {}).get("usd") or 0)
+    pc5 = float((pair.get("priceChange") or {}).get("m5") or 0)
+    if vol >= 20_000: f(2, f"Volumen 5 Min {vol/1000:,.0f}K $")
+    elif vol >= 5_000: f(1, f"Volumen 5 Min {vol/1000:,.1f}K $")
+    elif vol < 3_000: f(-2, f"kaum Volumen ({vol:,.0f} $ in 5 Min)")
+    if kauf + verk >= 20:
+        r = kauf / (kauf + verk)
+        if r >= 0.58: f(1, f"{r:.0%} Käufe")
+        elif r <= 0.45: f(-1, f"nur {r:.0%} Käufe")
+    if kauf >= 100: f(1, f"{kauf} Käufe in 5 Min")
+    if mc > 0:
+        q = liq / mc
+        if q >= 0.15: f(1, f"Liquidität {q:.0%} der Market Cap")
+        elif q < 0.05: f(-2, f"Liquidität nur {q:.1%} der Market Cap (Fake-Preis möglich)")
+    if pc5 > 40: f(-1, f"schon {pc5:.0f} % in 5 Min gestiegen (Nachlaufen)")
+    if 0 < mc < 500_000: f(1, "noch Platz nach oben (MC unter 500K $)")
+    elif mc > 3_000_000: f(-1, "MC über 3 Mio $")
+    stufe = "HOCH" if pt >= 4 else "MITTEL" if pt >= 2 else "NIEDRIG"
+    return stufe, gr
+
+
+async def _logge(http, title: str, ca: str, stufe: str = "", pot: str = ""):
     """Jede gesendete Meldung mit Preis zum Meldezeitpunkt festhalten (für die tägliche Selbstprüfung)."""
     if not ca or ca.startswith("0x"):   # BNB-Coins: Bewertung der Selbstprüfung gibt es nur für Solana
         return
@@ -46,7 +108,7 @@ async def _logge(http, title: str, ca: str):
     try:
         os.makedirs(os.path.dirname(ALARM_LOG), exist_ok=True)
         with open(ALARM_LOG, "a") as f:
-            f.write(json.dumps({"t": int(time.time()), "titel": title, "ca": ca, "preis": preis, "mc": mc}) + "\n")
+            f.write(json.dumps({"t": int(time.time()), "titel": title, "ca": ca, "preis": preis, "mc": mc, "einstufung": stufe, "potenzial": pot}) + "\n")
     except OSError:
         pass
 
@@ -80,7 +142,23 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     if ca and _t and await schon_gesendet(http, _t, ca):
         print(f"[push] Doppelmeldung unterdrückt (CA in den letzten 3 h schon gesendet): {title}", flush=True)
         return
-    await _logge(http, title, ca)
+    if ca and "bubblemaps.io" not in text:   # Cluster-Zeile + Bubblemap-Link in jede Meldung (Amen: schnell selbst nachsehen)
+        from narrativ.holdercheck import cluster_zeile
+        try:
+            text += "\n" + await cluster_zeile(http, ca)
+        except Exception:
+            pass
+    stufe, gruende = einstufung(text)
+    text += f"\nEinstufung (Echtheit/Sicherheit): {stufe} ({'; '.join(gruende) or 'keine Belege'}). Nur ein Anhaltspunkt, nie sicher."
+    pot, pgr = "", []
+    if ca and not ca.startswith("0x"):
+        try:
+            j = (await http.get(f"https://api.dexscreener.com/tokens/v1/solana/{ca}", timeout=10)).json()
+            pot, pgr = potenzial(max(j, key=lambda x: (x.get("liquidity") or {}).get("usd", 0)) if j else None)
+            text += f"\nPotenzial (Handel): {pot} ({'; '.join(pgr)}). Anhaltspunkt, kein Versprechen."
+        except Exception:
+            pass
+    await _logge(http, title, ca, stufe, pot)
     topic, tg, chat = os.environ.get("NTFY_TOPIC"), os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     try:
         if topic:

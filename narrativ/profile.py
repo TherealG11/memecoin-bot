@@ -17,7 +17,7 @@ from narrativ.dipwatch import DipWatch
 from narrativ.kurve import tag_von
 from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pruefen
 from narrativ.scanner import push, push_ca
-from narrativ.xcheck import MIN_LIKES_MEME, konto, projekt_ok, streamer_clip, post_alter_h
+from narrativ.xcheck import MIN_LIKES_MEME, konto, konto_gecacht, projekt_ok, streamer_clip, post_alter_h
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "profile_gesehen.json")
@@ -53,7 +53,31 @@ async def post_likes(http, tw: str):
             return int(d.get("favorite_count") or 0), m.group(1)
     except Exception:
         pass
+    # Syndication liefert oft 403: Ersatz fxtwitter (kostenlos)
+    try:
+        t = (await http.get(f"https://api.fxtwitter.com/{m.group(1)}/status/{m.group(2)}", timeout=10)).json()["tweet"]
+        alter_h = (time.time() * 1000 - ((int(m.group(2)) >> 22) + 1288834974657)) / 3_600_000
+        if alter_h <= 24 * 365 and t.get("text") and (t.get("author") or {}).get("screen_name", "").lower() == m.group(1).lower():
+            return int(t.get("likes") or 0), m.group(1)
+    except Exception:
+        pass
     return None
+
+
+async def tweet_info(http, tw: str) -> str:
+    """Kurztext zu einem verlinkten X-Post (Likes, Reposts, Antworten, Views, Autor, Follower, Alter) über fxtwitter, oder ''."""
+    m = re.search(r"(?:x|twitter)\.com/([A-Za-z0-9_]+)/status/(\d+)", tw or "")
+    if not m:
+        return ""
+    try:
+        r = await http.get(f"https://api.fxtwitter.com/{m.group(1)}/status/{m.group(2)}", timeout=10)
+        t = r.json()["tweet"]
+        a = t.get("author") or {}
+        return (f"Post von @{a.get('screen_name', m.group(1))} ({int(a.get('followers') or 0):,} Follower): "
+                f"{int(t.get('likes') or 0):,} Likes, {int(t.get('retweets') or 0):,} Reposts, {int(t.get('replies') or 0):,} Antworten, "
+                f"{int(t.get('views') or 0):,} Views")
+    except Exception:
+        return ""
 
 
 def echte_website(url: str) -> bool:
@@ -101,7 +125,7 @@ async def runde(http, st: dict):
             except Exception:
                 pass
         # Mindestbasis: Projekt = echte Website + X-Konto mit >=1000 Followern; Meme = X-Post des Urhebers mit >=500 Likes
-        art, basis, gross = None, "", False
+        art, basis, gross, x_offen = None, "", False, False
         pl = await post_likes(http, lk.get("twitter", ""))
         st_name = streamer_clip(lk.get("website", ""))
         if pl and st_name:   # Clip eines grossen Streamers + frischer X-Post dazu: Quelle zählt auch bei wenig Likes
@@ -111,16 +135,11 @@ async def runde(http, st: dict):
         elif pl and pl[0] >= MIN_LIKES_MEME:
             art, basis = "Meme", f"X-Post von @{pl[1]} mit {pl[0]} Likes"
         elif echte_website(lk.get("website", "")) and h and "/status/" not in lk.get("twitter", ""):   # Konto-Link nötig, ein fremder Post-Link beweist kein Coin-Konto
-            ko = await konto(http, h)
-            if ko is None:
-                print(f"[profile] X-Konto @{h} nicht prüfbar (Limit/Guthaben?), nicht gemeldet", flush=True)
-            if projekt_ok(ko):
-                art, basis = "Projekt", f"@{h}: {ko[0]:,} Follower, Konto {ko[1]/365:.1f} Jahre"
-                gross = ko[0] >= 20000   # grosses, etabliertes Konto: Holder-Auffälligkeiten sind kein Ausschluss
+            x_offen = True   # X-Konto erst NACH den Holder-/Scam-Checks prüfen (spart X-API-Guthaben für Scam-Coins)
         if not art and not h and echte_website(lk.get("website", "")) and soc:   # kein X: echte Website + Instagram/TikTok/YouTube zählt als Ursprung (immer UNSICHER, Alter <=60 Min unten)
             art, basis = "Projekt", f"Website + {', '.join(soc)} (kein X-Konto)"
             site_ok = False
-        if not art:
+        if not art and not x_offen:
             print(f"[profile] zu schwach, nicht gemeldet: {ca} (@{h or '-'})", flush=True)
             continue
         name, alter, mc = "?", "?", "?"
@@ -149,6 +168,19 @@ async def runde(http, st: dict):
                 continue
         except ValueError:
             pass
+        if x_offen:
+            if h_rot:   # Scam-Verdacht: kein X-API-Guthaben ausgeben
+                print(f"[profile] Holder rot, X nicht geprüft, nicht gemeldet: {ca} {h_rot}", flush=True)
+                continue
+            ko = await konto(http, h)
+            if projekt_ok(ko):
+                art, basis = "Projekt", f"@{h}: {ko[0]:,} Follower, Konto {ko[1]/365:.1f} Jahre"
+            elif ko is None and not konto_gecacht(h):
+                art, basis = "Projekt", f"@{h} (X NICHT GEPRÜFT: kein API-Guthaben/Limit, Follower und Alter von Hand prüfen)"
+                print(f"[profile] X-Konto @{h} nicht prüfbar, trotzdem gemeldet: {ca}", flush=True)
+            else:
+                print(f"[profile] zu schwach, nicht gemeldet: {ca} (@{h})", flush=True)
+                continue
         if h_rot and not gross:
             print(f"[profile] Holder rot, nicht gemeldet: {ca} {h_rot}", flush=True)
             continue

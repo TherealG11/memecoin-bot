@@ -317,7 +317,83 @@ class MomentumTest(unittest.TestCase):
         self.assertIsNone(bewerte({**ok, "marketCap": 2000}))
         # langsamer Start: wenig Käufe, aber MC >= 15K und 30+ Käufe
         self.assertIsNotNone(bewerte({**ok, "txns": {"m5": {"buys": 35, "sells": 8}}, "volume": {"m5": 4000}, "marketCap": 16000}))
-        self.assertIsNone(bewerte({**ok, "txns": {"m5": {"buys": 35, "sells": 8}}, "volume": {"m5": 4000}, "marketCap": 9000}))
+        self.assertIsNotNone(bewerte({**ok, "txns": {"m5": {"buys": 35, "sells": 8}}, "volume": {"m5": 4000}, "marketCap": 9000}))   # neue Schwelle: 30 Käufe, 3K $
+        self.assertIsNone(bewerte({**ok, "txns": {"m5": {"buys": 25, "sells": 5}}, "volume": {"m5": 4000}, "marketCap": 9000}))
+
+
+class LivePaarTest(unittest.TestCase):
+    def test_live_paar(self):
+        from narrativ.momentum import live_paar, bewerte
+        trades = [(i, True, 1.0, 50.0) for i in range(40)] + [(41, False, 1.0, 50.0)]
+        p = live_paar(trades, 150.0)
+        self.assertEqual(p["txns"]["m5"], {"buys": 40, "sells": 1})
+        self.assertAlmostEqual(p["marketCap"], 7500.0)
+        self.assertIsNotNone(bewerte(p))
+        self.assertIsNone(bewerte(live_paar([], 150.0)))
+
+
+class FundingTest(unittest.TestCase):
+    def test_fund_analyse(self):
+        from narrativ.holdercheck import fund_analyse
+        an = {c: 0.02 for c in "abcdefgh"}
+        rot, _ = fund_analyse({"a": "X", "b": "X", "c": "X", "d": "Y", "e": "Z"}, an)
+        self.assertTrue(rot)                      # 3 mit gleicher Quelle
+        rot, _ = fund_analyse({"a": "X", "b": "X", "c": "W", "d": "Y"}, an)
+        self.assertFalse(rot)                     # 2 mit zusammen 4 % = kein Cluster
+        rot, _ = fund_analyse({"a": "X", "b": "X"}, {"a": 0.05, "b": 0.05})
+        self.assertTrue(rot)                      # 2 mit zusammen 10 %
+        self.assertEqual(fund_analyse({}, {})[0], [])
+
+
+class PlattformenTest(unittest.TestCase):
+    def test_pool_zu_kandidat(self):
+        import calendar, time
+        from narrativ.plattformen import pool_zu_kandidat
+        now = time.time()
+        iso = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+        def pool(dex, alter_min):
+            return {"relationships": {"dex": {"data": {"id": dex}}, "base_token": {"data": {"id": "solana_CA123"}}},
+                    "attributes": {"pool_created_at": iso(now - alter_min * 60), "name": "AUTON / SOL"}}
+        ca, k = pool_zu_kandidat(pool("raydium-launchlab", 5), now)
+        self.assertEqual((ca, k.name, k.dex), ("CA123", "AUTON", "raydium-launchlab"))
+        self.assertIsNone(pool_zu_kandidat(pool("pump-fun", 1), now))        # eigene Melder
+        self.assertIsNone(pool_zu_kandidat(pool("raydium-launchlab", 90), now))   # zu alt
+        self.assertIsNone(pool_zu_kandidat({}, now))
+
+
+class FuehrerTest(unittest.TestCase):
+    def test_fuehrer(self):
+        from narrativ.race import fuehrer_problem
+        mk = lambda mc, liq, x=True: {"marketCap": mc, "liquidity": {"usd": liq}, "info": {"socials": [{"type": "twitter"}] if x else []}}
+        self.assertEqual(fuehrer_problem([(100, mk(50000, 9000)), (30, mk(10000, 3000))]), "")
+        self.assertIn("X-Link", fuehrer_problem([(100, mk(50000, 9000, False))]))
+        self.assertIn("klarer", fuehrer_problem([(100, mk(50000, 9000)), (80, mk(40000, 9000))]))
+        self.assertIn("Liquidität", fuehrer_problem([(100, mk(50000, 2000))]))
+        self.assertTrue(fuehrer_problem([]))
+
+
+class EinstufungTest(unittest.TestCase):
+    def test_einstufung(self):
+        from narrativ.scanner import einstufung
+        gut = "GUT: CA steht auf der Website\nX-Konto @a: 9,000 Follower\nCluster: grösste Gruppe mit gleicher Geldquelle: 1 von 12"
+        self.assertEqual(einstufung(gut)[0], "HOCH")
+        schlecht = "Cluster: ACHTUNG Funding-Cluster: 4 Top-Holder\nKOPIE-WELLE: 8 gleichnamige"
+        self.assertEqual(einstufung(schlecht)[0], "NIEDRIG")
+        mittel = "X-Post von @a (500 Follower): 90 Likes\nCluster: nicht geprüft (kein Helius-Schlüssel)"
+        self.assertEqual(einstufung(mittel)[0], "MITTEL")   # +1 Follower, +1 Likes, -1 Funding nicht prüfbar
+        self.assertIn(einstufung("")[0], ("NIEDRIG", "MITTEL"))
+
+
+class PotenzialTest(unittest.TestCase):
+    def test_potenzial(self):
+        from narrativ.scanner import potenzial
+        gut = {"txns": {"m5": {"buys": 240, "sells": 120}}, "volume": {"m5": 40000}, "marketCap": 200000,
+               "liquidity": {"usd": 50000}, "priceChange": {"m5": 5}}
+        self.assertEqual(potenzial(gut)[0], "HOCH")
+        tot = {"txns": {"m5": {"buys": 2, "sells": 1}}, "volume": {"m5": 300}, "marketCap": 90000,
+               "liquidity": {"usd": 900}, "priceChange": {"m5": 0}}
+        self.assertEqual(potenzial(tot)[0], "NIEDRIG")
+        self.assertEqual(potenzial(None)[0], "NIEDRIG")
 
 
 class SelbstTest(unittest.TestCase):
@@ -353,3 +429,17 @@ class KurveTest(unittest.TestCase):
         self.assertTrue(on)
         self.assertGreater(pct, 0)
         self.assertFalse(kurve_von_paaren([{"dexId": "pumpswap", "marketCap": 50000}])[0])
+
+
+def test_devwatch_treffer_und_hoch():
+    from narrativ import devwatch
+    from narrativ.scanner import einstufung
+    devs = [{"wallet": "2w3zDW2e1KjYtM2pHTkgh78L8DjMrC6fuB9uhwKNigTs", "name": "PSC"}, {"wallet": "is6M…r8KV", "name": "Quelle"}]
+    assert devwatch.treffer("2w3zDW2e1KjYtM2pHTkgh78L8DjMrC6fuB9uhwKNigTs", devs)["name"] == "PSC"
+    assert devwatch.treffer("is6MabcdefgXYZr8KV", devs)["name"] == "Quelle"
+    assert devwatch.treffer("is6MabcdefgXYZr8KX", devs) is None
+    assert devwatch.treffer("", devs) is None
+    t, x = devwatch.meldung({"mint": "CA1pump", "name": "Neu", "symbol": "N", "traderPublicKey": "w"}, devs[0])
+    assert "CA1pump" in x and "WATCHLIST" in t
+    assert einstufung(x)[0] == "HOCH"
+    assert devwatch.lade()  # echte Liste ladbar

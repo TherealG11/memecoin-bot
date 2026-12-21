@@ -4,7 +4,7 @@ import os
 
 PFAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "daten", "params.json")
 # name: (Standard, Minimum, Maximum, Schritt)
-GRENZEN = {"momentum_min_kaeufe_5m": (50, 30, 200, 10), "momentum_min_vol_5m": (5000, 3000, 30000, 2000)}
+GRENZEN = {"momentum_min_kaeufe_5m": (30, 30, 200, 10), "momentum_min_vol_5m": (3000, 3000, 30000, 2000)}
 
 
 def lade() -> dict:

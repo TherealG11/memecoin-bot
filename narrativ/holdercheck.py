@@ -32,6 +32,102 @@ def analyse(amounts: list[float], supply: float) -> tuple[list[str], str]:
     return rot, f"Top 10 {top10:.0%}, grösstes Wallet {shares[0]:.0%}" if shares else "Holder nicht prüfbar"
 
 
+FUND_MIN_GRUPPE, FUND_MIN_ANTEIL_ZWEI = 3, 0.08   # >= 3 Top-Holder mit derselben Geldquelle, oder 2 mit zusammen >= 8 % = ein Cluster
+_FUND_CACHE: dict[str, tuple[float, tuple[list[str], str]]] = {}
+
+
+def fund_analyse(funder: dict[str, str], anteile: dict[str, float]) -> tuple[list[str], str]:
+    """funder: Halter -> Wallet, das ihm die ersten SOL geschickt hat. anteile: Halter -> Anteil am Supply (0..1)."""
+    from collections import defaultdict
+    gr = defaultdict(list)
+    for h, f in funder.items():
+        gr[f].append(h)
+    if not gr:
+        return [], "Geldquellen nicht prüfbar"
+    best = max(gr.items(), key=lambda kv: (len(kv[1]), sum(anteile.get(h, 0) for h in kv[1])))
+    n, anteil = len(best[1]), sum(anteile.get(h, 0) for h in best[1])
+    info = (f"grösste Gruppe mit gleicher Geldquelle: {n} von {len(funder)} Top-Holdern, {anteil:.0%} des Supplys "
+            f"(Quelle {best[0][:6]}…, {len(gr)} verschiedene Quellen)")
+    if n >= FUND_MIN_GRUPPE or (n == 2 and anteil >= FUND_MIN_ANTEIL_ZWEI):
+        return [f"Funding-Cluster: {n} Top-Holder mit derselben Geldquelle, zusammen {anteil:.0%}"], info
+    return [], info
+
+
+async def funding_cluster(http: httpx.AsyncClient, ca: str, url: str, max_holder: int = 12) -> tuple[list[str], str]:
+    """Wer hat den Top-Holdern (ohne den grössten Eintrag = Pool/Kurve) ihre ersten SOL geschickt? Braucht Helius (viele Abfragen). Ergebnis 10 Min gemerkt."""
+    import asyncio
+    import time
+    hit = _FUND_CACHE.get(ca)
+    if hit and time.time() - hit[0] < 600:
+        return hit[1]
+
+    async def rpc(m, p):
+        r = (await http.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=20)).json()
+        return r["result"]
+    try:
+        sup = float((await rpc("getTokenSupply", [ca]))["value"]["uiAmount"])
+        la = (await rpc("getTokenLargestAccounts", [ca]))["value"][1:max_holder + 1]
+        accs = (await rpc("getMultipleAccounts", [[a["address"] for a in la], {"encoding": "jsonParsed"}]))["value"]
+        anteile = {}
+        for a, acc in zip(la, accs):
+            try:
+                owner = acc["data"]["parsed"]["info"]["owner"]
+            except (KeyError, TypeError):
+                continue
+            anteile[owner] = anteile.get(owner, 0) + float(a["uiAmount"]) / sup
+        sem = asyncio.Semaphore(4)
+
+        async def quelle(owner):
+            async with sem:
+                try:
+                    before, sig = None, None
+                    for _ in range(3):   # bis 3000 Signaturen zurück, dann gilt die älteste gesehene
+                        par = {"limit": 1000, **({"before": before} if before else {})}
+                        sigs = await rpc("getSignaturesForAddress", [owner, par])
+                        if not sigs:
+                            break
+                        sig = sigs[-1]["signature"]
+                        if len(sigs) < 1000:
+                            break
+                        before = sig
+                    if not sig:
+                        return None
+                    tx = await rpc("getTransaction", [sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}])
+                    for ins in tx["transaction"]["message"]["instructions"]:
+                        pi = (ins.get("parsed") or {}) if isinstance(ins.get("parsed"), dict) else {}
+                        if ins.get("program") == "system" and pi.get("type") == "transfer" and pi["info"].get("destination") == owner:
+                            return pi["info"]["source"]
+                except Exception:
+                    return None
+                return None
+        owners = list(anteile)
+        res = await asyncio.gather(*[quelle(o) for o in owners])
+        funder = {o: f for o, f in zip(owners, res) if f and f != o}
+        out = fund_analyse(funder, anteile) if len(funder) >= 4 else ([], "Geldquellen nicht prüfbar")
+    except Exception:
+        out = ([], "Geldquellen nicht prüfbar")
+    _FUND_CACHE[ca] = (time.time(), out)
+    return out
+
+
+def bubblemap_link(ca: str) -> str:
+    return f"https://app.bubblemaps.io/sol/token/{ca}"
+
+
+async def cluster_zeile(http: httpx.AsyncClient, ca: str) -> str:
+    """Eine Zeile für jede Meldung: Funding-Cluster-Ergebnis (aus dem 10-Min-Speicher, sonst frisch geholt) und Bubblemap-Link."""
+    if not ca or ca.startswith("0x"):
+        return ""
+    link = f"Bubblemap: {bubblemap_link(ca)}"
+    if not os.environ.get("HELIUS_API_KEY"):
+        return f"Cluster: nicht geprüft (kein Helius-Schlüssel)\n{link}"
+    try:
+        rot, info = await funding_cluster(http, ca, "https://mainnet.helius-rpc.com/?api-key=" + os.environ["HELIUS_API_KEY"])
+    except Exception:
+        return f"Cluster: nicht prüfbar\n{link}"
+    return f"Cluster: {'ACHTUNG ' if rot else ''}{info}\n{link}"
+
+
 async def pruefe(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:
     url = ("https://mainnet.helius-rpc.com/?api-key=" + os.environ["HELIUS_API_KEY"]) if os.environ.get("HELIUS_API_KEY") \
         else "https://api.mainnet-beta.solana.com"
@@ -40,7 +136,11 @@ async def pruefe(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:
             return (await http.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=20)).json()["result"]
         sup = float((await rpc("getTokenSupply", [ca]))["value"]["uiAmount"])
         la = (await rpc("getTokenLargestAccounts", [ca]))["value"]
-        return analyse([float(a["uiAmount"]) for a in la], sup)
+        rot, info = analyse([float(a["uiAmount"]) for a in la], sup)
+        if os.environ.get("HELIUS_API_KEY") and not rot:   # Funding-Cluster (InsightX/Bubblemaps-Art): gemeinsame Geldquelle der Top-Holder
+            frot, finfo = await funding_cluster(http, ca, url)
+            rot, info = rot + frot, f"{info}; {finfo}"
+        return rot, info
     except Exception:
         return await _gt_fallback(http, ca)
 

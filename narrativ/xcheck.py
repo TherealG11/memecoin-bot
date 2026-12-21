@@ -130,6 +130,14 @@ async def konto(http: httpx.AsyncClient, handle: str):
         return None
 
 
+def konto_gecacht(handle: str) -> bool:
+    """True, wenn das Konto schon einmal geprüft wurde (dann bedeutet konto() == None: gibt es nicht). Sonst heisst None: nicht prüfbar (Guthaben/Limit)."""
+    try:
+        return handle.lower() in json.load(open(CACHE))
+    except (OSError, ValueError):
+        return False
+
+
 def projekt_ok(follower_alter) -> bool:
     return bool(follower_alter) and follower_alter[0] >= MIN_FOLLOWERS and follower_alter[1] >= 30
 

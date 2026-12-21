@@ -54,6 +54,7 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+          PUMPPORTAL_API_KEY: ${{ secrets.PUMPPORTAL_API_KEY }}
           X_MAX_USD_DAY: "0.50"
           X_MAX_USD_MONTH: "10"
           MIN: ${{ inputs.minuten || '330' }}
@@ -66,6 +67,7 @@ jobs:
           if [ "$MIN" != "0" ]; then python -u -m narrativ.neu --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.welle --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.momentum --dauer "$MIN" & fi
+          if [ "$MIN" != "0" ]; then python -u -m narrativ.plattformen --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.bnb --dauer "$MIN" & fi
           # Meldungs-Log alle 20 Min ins Repo sichern (Grundlage der täglichen Selbstprüfung)
           if [ "$MIN" != "0" ]; then
