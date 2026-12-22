@@ -116,7 +116,7 @@ _RPC_NAECHSTER = 0.0
 _RPC_ABSTAND = 0.14
 
 
-def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None) -> tuple[list[str], str]:
+def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None, anteile: dict[str, float] | None = None) -> tuple[list[str], str]:
     """Hart (Amen 22.12.): finanziert EIN Wallet viele der geprüften Holder (Bundler-Stern in der Bubblemap), ist der Coin ein Scam, keine Meldung.
     Rot ab >= 6 Holdern von derselben Quelle UND >= 50 % der aufgelösten Stichprobe (mindestens 12 aufgelöst)."""
     from collections import Counter
@@ -125,8 +125,10 @@ def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None) 
     eltern = eltern or {}
     # verbundene Zentren: Quellen, die selbst von derselben Wallet finanziert wurden, zählen als eine Gruppe
     quelle, n = Counter(eltern.get(f, f) for f in funder.values()).most_common(1)[0]
-    info = f"breiter Funding-Check: grösste Quelle {quelle[:6]}… finanziert {n} von {len(funder)} geprüften Holdern"
-    if n >= BREIT_MIN_GRUPPE and n / len(funder) >= BREIT_MIN_ANTEIL:
+    anteil = sum((anteile or {}).get(o, 0.0) for o, f in funder.items() if eltern.get(f, f) == quelle)
+    info = (f"breiter Funding-Check: grösste Quelle {quelle[:6]}… finanziert {n} von {len(funder)} geprüften Holdern"
+            + (f", zusammen {anteil:.0%} des Supplys" if anteil else ""))
+    if (n >= BREIT_MIN_GRUPPE and n / len(funder) >= BREIT_MIN_ANTEIL) or (n >= 3 and anteil >= 0.30):
         return [f"Bundler: eine Wallet ({quelle[:6]}…, direkt oder über verbundene Zentren) finanziert {n} von {len(funder)} Holdern"], info
     return [], info
 
@@ -162,11 +164,16 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
     try:
         res = await rpc("getTokenAccounts", {"mint": ca, "limit": 1000, "page": 1})
         konten = sorted(((float(a.get("amount") or 0), a["owner"]) for a in res.get("token_accounts", []) if a.get("owner")), reverse=True)
-        owners = [o for amt, o in konten[1:] if amt > 0]
+        gesamt = sum(amt for amt, _ in konten) or 1.0
+        anteile = {}
+        for amt, o in konten:
+            anteile[o] = anteile.get(o, 0.0) + amt / gesamt
+        owners = [o for amt, o in konten if amt > 0]   # auch der grösste Eintrag: finanziert die Hub-Wallet ihn, zählt er als Bundler-Anteil (Pool hat keine Geldquelle, fällt von selbst raus)
         probe = owners[:BREIT_STICHPROBE // 2]
         rest = owners[BREIT_STICHPROBE // 2:]
         probe += random.sample(rest, min(len(rest), BREIT_STICHPROBE // 2))
         sem = asyncio.Semaphore(8)
+        fehler: dict[str, int] = {}
 
         async def quelle(owner, tief=False):
             async with sem:
@@ -182,11 +189,21 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
                     if not sigs or zu_aktiv:
                         return None
                     tx = await rpc("getTransaction", [sigs[-1]["signature"], {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}])
-                    for ins in tx["transaction"]["message"]["instructions"]:
+                    inst = list(tx["transaction"]["message"]["instructions"])
+                    for inner in (tx.get("meta") or {}).get("innerInstructions") or []:   # Verteil-Programme überweisen oft «innen»
+                        inst += inner.get("instructions") or []
+                    for ins in inst:
                         pi = ins.get("parsed") if isinstance(ins.get("parsed"), dict) else {}
-                        if ins.get("program") == "system" and pi.get("type") == "transfer" and pi["info"].get("destination") == owner:
+                        if ins.get("program") == "system" and pi.get("type") in ("transfer", "transferWithSeed") and pi["info"].get("destination") == owner:
                             return pi["info"]["source"]
-                except Exception:
+                    # Rückfall: Wallet hat SOL bekommen, Zahler der Transaktion = Geldquelle
+                    keys = [k["pubkey"] if isinstance(k, dict) else k for k in tx["transaction"]["message"]["accountKeys"]]
+                    if owner in keys and keys[0] != owner:
+                        i, meta = keys.index(owner), tx.get("meta") or {}
+                        if meta.get("postBalances", [0] * (i + 1))[i] > meta.get("preBalances", [0] * (i + 1))[i]:
+                            return keys[0]
+                except Exception as e:
+                    fehler[type(e).__name__] = fehler.get(type(e).__name__, 0) + 1
                     return None
                 return None
         res2 = await asyncio.gather(*[quelle(o) for o in probe])
@@ -194,7 +211,8 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
         from collections import Counter
         hubs = [q for q, c in Counter(funder.values()).most_common(8) if c >= 2]
         el = await asyncio.gather(*[quelle(h, True) for h in hubs])
-        out = breit_analyse(funder, {h: e for h, e in zip(hubs, el) if e and e != h})
+        out = breit_analyse(funder, {h: e for h, e in zip(hubs, el) if e and e != h}, anteile)
+        print(f"[holder] {ca}: Stichprobe {len(probe)}, Quellen aufgelöst {len(funder)}, Fehler {fehler}", flush=True)
     except Exception as e:
         print(f"[holder] breiter Funding-Check Fehler {type(e).__name__} {e}", flush=True)
         return [], "breiter Funding-Check FEHLGESCHLAGEN (Bundler nicht ausgeschlossen)"
@@ -237,6 +255,8 @@ async def pruefe(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:
             rot, info = rot + frot, f"{info}; {finfo}"
             if not rot:   # Bundler-Stern: ein Wallet finanziert viele Holder (breite Stichprobe)
                 brot, binfo = await breit_cluster(http, ca, url)
+                if not brot and ("nicht prüfbar" in binfo or "FEHLGESCHLAGEN" in binfo):   # Amen 22.12.: Bundler nicht ausgeschlossen = keine Meldung
+                    brot = ["Bundler-Check nicht möglich, deshalb nicht gemeldet"]
                 rot, info = rot + brot, f"{info}; {binfo}"
         return rot, info
     except Exception:
