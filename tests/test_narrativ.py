@@ -475,3 +475,12 @@ def test_breit_analyse():
     sauber = {f"h{i}": f"Q{i}" for i in range(20)} | {"a": "Q1"}
     assert breit_analyse(sauber)[0] == []
     assert breit_analyse({"a": "Q"})[0] == []   # zu wenige aufgelöst: nicht rot, aber Info
+
+
+def test_breit_analyse_verbundene_zentren():
+    from narrativ.holdercheck import breit_analyse
+    # 3 Zentren (je 3 Holder), alle vom selben Eltern-Wallet finanziert; ein Rest mit einzelnen Quellen
+    f = {f"a{i}": "Z1" for i in range(3)} | {f"b{i}": "Z2" for i in range(3)} | {f"c{i}": "Z3" for i in range(3)} | {f"x{i}": f"Q{i}" for i in range(11)}
+    assert breit_analyse(f)[0] == []                                   # einzeln zu klein
+    rot, _ = breit_analyse(f, {"Z1": "ROOT", "Z2": "ROOT", "Z3": "ROOT"})
+    assert rot and "9 von 20" in rot[0]

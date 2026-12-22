@@ -114,7 +114,7 @@ BREIT_STICHPROBE, BREIT_MIN_AUFGELOEST, BREIT_MIN_GRUPPE, BREIT_MIN_ANTEIL = 60,
 _BREIT_CACHE: dict[str, tuple[float, tuple[list[str], str]]] = {}
 
 
-def breit_analyse(funder: dict[str, str]) -> tuple[list[str], str]:
+def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None) -> tuple[list[str], str]:
     """Hart (Amen 22.12.): finanziert EIN Wallet viele der geprüften Holder (Bundler-Stern in der Bubblemap), ist der Coin ein Scam, keine Meldung.
     Rot ab >= 6 Holdern von derselben Quelle UND >= 25 % der aufgelösten Stichprobe (mindestens 12 aufgelöst)."""
     from collections import Counter
@@ -123,7 +123,7 @@ def breit_analyse(funder: dict[str, str]) -> tuple[list[str], str]:
     quelle, n = Counter(funder.values()).most_common(1)[0]
     info = f"breiter Funding-Check: grösste Quelle {quelle[:6]}… finanziert {n} von {len(funder)} geprüften Holdern"
     if n >= BREIT_MIN_GRUPPE and n / len(funder) >= BREIT_MIN_ANTEIL:
-        return [f"Bundler: eine Wallet ({quelle[:6]}…) finanziert {n} von {len(funder)} Holdern"], info
+        return [f"Bundler: eine Wallet ({quelle[:6]}…, direkt oder über verbundene Zentren) finanziert {n} von {len(funder)} Holdern"], info
     return [], info
 
 
@@ -149,11 +149,18 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
         probe += random.sample(rest, min(len(rest), BREIT_STICHPROBE // 2))
         sem = asyncio.Semaphore(8)
 
-        async def quelle(owner):
+        async def quelle(owner, tief=False):
             async with sem:
                 try:
-                    sigs = await rpc("getSignaturesForAddress", [owner, {"limit": 1000}])
-                    if not sigs or len(sigs) >= 1000:   # alte/aktive Wallets sagen nichts über Bundles
+                    sigs, before = [], None
+                    for _ in range(3 if tief else 1):   # Zentren sind aktiv: dort bis 3000 Signaturen zurück
+                        seite = await rpc("getSignaturesForAddress", [owner, {"limit": 1000, **({"before": before} if before else {})}])
+                        sigs = seite or sigs
+                        if not seite or len(seite) < 1000:
+                            break
+                        before = seite[-1]["signature"]
+                    zu_aktiv = len(sigs) >= 1000 and not tief   # alte/aktive Wallets sagen bei Holdern nichts über Bundles
+                    if not sigs or zu_aktiv:
                         return None
                     tx = await rpc("getTransaction", [sigs[-1]["signature"], {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}])
                     for ins in tx["transaction"]["message"]["instructions"]:
@@ -164,7 +171,11 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
                     return None
                 return None
         res2 = await asyncio.gather(*[quelle(o) for o in probe])
-        out = breit_analyse({o: f for o, f in zip(probe, res2) if f and f != o})
+        funder = {o: f for o, f in zip(probe, res2) if f and f != o}
+        from collections import Counter
+        hubs = [q for q, c in Counter(funder.values()).most_common(8) if c >= 2]
+        el = await asyncio.gather(*[quelle(h, True) for h in hubs])
+        out = breit_analyse(funder, {h: e for h, e in zip(hubs, el) if e and e != h})
     except Exception:
         out = ([], "breiter Funding-Check nicht prüfbar")
     _BREIT_CACHE[ca] = (time.time(), out)
