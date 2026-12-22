@@ -33,9 +33,43 @@ async def ntfy_verlauf():
         print(time.strftime("%H:%M", time.gmtime(m.get("time", 0))), (m.get("title") or "")[:70], "::", txt[:700], flush=True)
 
 
+async def wallets(ca: str):
+    """Wallet-Profil der Stichprobe: Anzahl Transaktionen (max 1000), Alter der ersten Transaktion, Alter der letzten, Anteil am Supply."""
+    import random
+    import time
+    url = "https://mainnet.helius-rpc.com/?api-key=" + os.environ["HELIUS_API_KEY"]
+    async with httpx.AsyncClient() as http:
+        async def rpc(m, p):
+            for i in range(5):
+                r = await http.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=30)
+                if r.status_code == 429:
+                    await asyncio.sleep(1.5 * (i + 1))
+                    continue
+                return r.json().get("result")
+        res = await rpc("getTokenAccounts", {"mint": ca, "limit": 1000, "page": 1})
+        konten = sorted(((float(a.get("amount") or 0), a["owner"]) for a in res["token_accounts"]), reverse=True)
+        gesamt = sum(a for a, _ in konten) or 1
+        print(f"Konten gesamt {len(konten)}", flush=True)
+        probe = konten[:15] + random.sample(konten[15:], min(25, max(0, len(konten) - 15)))
+        zeilen = []
+        for amt, o in probe:
+            await asyncio.sleep(0.15)
+            sigs = await rpc("getSignaturesForAddress", [o, {"limit": 1000}]) or []
+            now = time.time()
+            alt = (now - sigs[-1]["blockTime"]) / 86400 if sigs and sigs[-1].get("blockTime") else -1
+            neu = (now - sigs[0]["blockTime"]) / 3600 if sigs and sigs[0].get("blockTime") else -1
+            zeilen.append((len(sigs), alt, neu, amt / gesamt))
+        for z in zeilen:
+            print(f"  Tx {z[0]:4d}  erste Tx vor {z[1]:6.1f} Tagen  letzte Tx vor {z[2]:6.1f} Std  Anteil {z[3]:.2%}", flush=True)
+        a = [z[1] for z in zeilen if z[1] >= 0]
+        print(f"  Median Alter {sorted(a)[len(a)//2]:.1f} Tage; Wallets mit >=1000 Tx: {sum(1 for z in zeilen if z[0] >= 1000)}; jünger als 2 Tage: {sum(1 for x in a if x < 2)}; jünger als 14 Tage: {sum(1 for x in a if x < 14)}", flush=True)
+
+
 async def main(ca: str):
     if ca == "ntfy":
         return await ntfy_verlauf()
+    if ca.startswith("w:"):
+        return await wallets(ca[2:])
     print(f"Helius-Schlüssel gesetzt: {bool(os.environ.get('HELIUS_API_KEY'))}, STRENG={os.environ.get('STRENG', 'an')}", flush=True)
     async with httpx.AsyncClient() as http:
         paare = (await http.get(f"https://api.dexscreener.com/tokens/v1/solana/{ca}", timeout=20)).json()
