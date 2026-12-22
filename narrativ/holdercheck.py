@@ -110,13 +110,13 @@ async def funding_cluster(http: httpx.AsyncClient, ca: str, url: str, max_holder
     return out
 
 
-BREIT_STICHPROBE, BREIT_MIN_AUFGELOEST, BREIT_MIN_GRUPPE, BREIT_MIN_ANTEIL = 60, 12, 6, 0.25
+BREIT_STICHPROBE, BREIT_MIN_AUFGELOEST, BREIT_MIN_GRUPPE, BREIT_MIN_ANTEIL = 60, 12, 6, 0.5
 _BREIT_CACHE: dict[str, tuple[float, tuple[list[str], str]]] = {}
 
 
 def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None) -> tuple[list[str], str]:
     """Hart (Amen 22.12.): finanziert EIN Wallet viele der geprüften Holder (Bundler-Stern in der Bubblemap), ist der Coin ein Scam, keine Meldung.
-    Rot ab >= 6 Holdern von derselben Quelle UND >= 25 % der aufgelösten Stichprobe (mindestens 12 aufgelöst)."""
+    Rot ab >= 6 Holdern von derselben Quelle UND >= 50 % der aufgelösten Stichprobe (mindestens 12 aufgelöst)."""
     from collections import Counter
     if len(funder) < BREIT_MIN_AUFGELOEST:
         return [], "breiter Funding-Check nicht prüfbar (zu wenige Geldquellen aufgelöst)"

@@ -363,7 +363,7 @@ class PlattformenTest(unittest.TestCase):
             q = pool(dex, 5)
             q["relationships"]["base_token"]["data"]["id"] = "solana_" + ca
             return q
-        self.assertIsNone(pool_zu_kandidat(pool2("pumpswap", "Abc123pump"), now))     # migrierter pump.fun-Coin
+        self.assertIsNotNone(pool_zu_kandidat(pool2("pumpswap", "Abc123pump"), now))  # migrierter pump.fun-Coin: Läufer nach Migration
         self.assertIsNotNone(pool_zu_kandidat(pool2("pumpswap", "6tnF34oy1V414TLG5ESR7k1JpfVVgtUe2BgCVFh2rKgR"), now))   # OBLIT: anderswo gestartet
 
 
@@ -469,9 +469,10 @@ def test_aufsteiger_zol_und_neuer_coin():
 
 def test_breit_analyse():
     from narrativ.holdercheck import breit_analyse
-    stern = {f"h{i}": "HUB" for i in range(9)} | {f"x{i}": f"Q{i}" for i in range(11)}
+    stern = {f"h{i}": "HUB" for i in range(12)} | {f"x{i}": f"Q{i}" for i in range(8)}
     rot, _ = breit_analyse(stern)
-    assert rot and "9 von 20" in rot[0]
+    assert rot and "12 von 20" in rot[0]
+    assert breit_analyse({f"h{i}": "HUB" for i in range(8)} | {f"x{i}": f"Q{i}" for i in range(12)})[0] == []   # Bundler dabei, aber nicht nur
     sauber = {f"h{i}": f"Q{i}" for i in range(20)} | {"a": "Q1"}
     assert breit_analyse(sauber)[0] == []
     assert breit_analyse({"a": "Q"})[0] == []   # zu wenige aufgelöst: nicht rot, aber Info
@@ -480,7 +481,7 @@ def test_breit_analyse():
 def test_breit_analyse_verbundene_zentren():
     from narrativ.holdercheck import breit_analyse
     # 3 Zentren (je 3 Holder), alle vom selben Eltern-Wallet finanziert; ein Rest mit einzelnen Quellen
-    f = {f"a{i}": "Z1" for i in range(3)} | {f"b{i}": "Z2" for i in range(3)} | {f"c{i}": "Z3" for i in range(3)} | {f"x{i}": f"Q{i}" for i in range(11)}
+    f = {f"a{i}": "Z1" for i in range(4)} | {f"b{i}": "Z2" for i in range(4)} | {f"c{i}": "Z3" for i in range(4)} | {f"x{i}": f"Q{i}" for i in range(8)}
     assert breit_analyse(f)[0] == []                                   # einzeln zu klein
     rot, _ = breit_analyse(f, {"Z1": "ROOT", "Z2": "ROOT", "Z3": "ROOT"})
-    assert rot and "9 von 20" in rot[0]
+    assert rot and "12 von 20" in rot[0]

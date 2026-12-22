@@ -47,7 +47,7 @@ def pool_zu_kandidat(pool: dict, now: float) -> tuple[str, Kandidat] | None:
         created = calendar.timegm(time.strptime(a["pool_created_at"][:19], "%Y-%m-%dT%H:%M:%S"))
     except (KeyError, ValueError, IndexError):
         return None
-    if dex == "pump-fun" or (dex == "pumpswap" and ca.endswith("pump")) or (now - created) / 60 > MAX_POOL_ALTER_MIN:
+    if dex == "pump-fun" or (now - created) / 60 > MAX_POOL_ALTER_MIN:
         return None
     return ca, Kandidat((a.get("name") or "?").split(" / ")[0], dex, created)
 
@@ -61,13 +61,14 @@ async def hole(http, url: str):
     return {}
 
 
-async def melde(http, ca: str, k: Kandidat, grund: str, pair: dict):
+async def melde(http, ca: str, k: Kandidat, grund: str, pair: dict, kopien: int = 0):
     info = ((await hole(http, f"{GT}/tokens/{ca}/info")).get("data") or {}).get("attributes") or {}
     web = next((w for w in (info.get("websites") or []) if w), "")
     tw = info.get("twitter_handle") or ""
     tw = f"https://x.com/{tw}" if tw else ""
-    if not (tw or echte_website(web)):
-        print(f"[plattformen] kein X/Website, nicht gemeldet: {k.name} {ca} ({k.dex})", flush=True)
+    ohne_link = not (tw or echte_website(web))
+    if ohne_link and (k.dex != "pumpswap" or not ca.endswith("pump") or kopien >= 3):
+        print(f"[plattformen] kein X/Website, nicht gemeldet: {k.name} {ca} ({k.dex}, {kopien} gleichnamige)", flush=True)
         return False
     h_rot, h_info = await holder_pruefen(http, ca)
     if h_rot:
@@ -77,10 +78,12 @@ async def melde(http, ca: str, k: Kandidat, grund: str, pair: dict):
     ti = await tweet_info(http, tw)
     mc = float(pair.get("marketCap") or pair.get("fdv") or 0)
     liq = float((pair.get("liquidity") or {}).get("usd") or 0)
-    await push(http, f"[{k.dex}] Neu: {k.name}",
+    mig = k.dex == "pumpswap" and ca.endswith("pump")
+    zusatz = "\nOHNE X/Website: reines Handels-Signal nach Migration (Amen: Läufer nicht verpassen), selbst prüfen" if ohne_link else ""
+    await push(http, f"{'[NACH MIGRATION] Läufer' if mig else f'[{k.dex}] Neu'}: {k.name}",
                f"{ca}\n{(time.time() - k.start) / 60:.0f} Min nach Pool-Start, MC {mc/1000:,.1f}K $, Liquidität {liq/1000:,.1f}K $\n{grund}\n"
                f"X: {tw or '-'}\nWebsite: {web or '-'}\n{ti + chr(10) if ti else ''}Holder: {h_info}"
-               f"\nUNSICHER: früher Coin auf {k.dex} (nicht pump.fun); Echtheit nicht geprüft{chr(10) + cl if cl else ''}", ca)
+               f"{zusatz}\nUNSICHER: {'migrierter pump.fun-Coin' if mig else f'früher Coin auf {k.dex} (nicht pump.fun)'}; Echtheit nicht geprüft{chr(10) + cl if cl else ''}", ca)
     return True
 
 
@@ -126,7 +129,7 @@ async def main_async(a):
                     if grund and len(gemeldet_t) < MAX_PRO_STUNDE:
                         k.gemeldet = True
                         gemeldet_t.append(now)
-                        asyncio.create_task(melde(http, ca, k, grund, p))
+                        asyncio.create_task(melde(http, ca, k, grund, p, sum(1 for o in kand.values() if o.name.lower() == k.name.lower()) - 1))
 
     async with httpx.AsyncClient() as http:
         await asyncio.gather(neue_pools(http), takt(http))
