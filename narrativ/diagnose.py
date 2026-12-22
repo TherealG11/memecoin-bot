@@ -70,6 +70,23 @@ async def main(ca: str):
         return await ntfy_verlauf()
     if ca.startswith("w:"):
         return await wallets(ca[2:])
+    if ca.startswith("b:"):
+        from narrativ.belegt import ca_belegt
+        ca = ca[2:]
+        async with httpx.AsyncClient() as http:
+            links = []
+            for p in (await http.get(f"https://api.dexscreener.com/tokens/v1/solana/{ca}", timeout=20)).json()[:3]:
+                inf = p.get("info") or {}
+                links += [x.get("url") for x in inf.get("socials") or []] + [x.get("url") for x in inf.get("websites") or []]
+            info = (await http.get(f"https://api.geckoterminal.com/api/v2/networks/solana/tokens/{ca}/info", timeout=20)).json()
+            a = (info.get("data") or {}).get("attributes") or {}
+            if a.get("twitter_handle"):
+                links.append("https://x.com/" + a["twitter_handle"])
+            links += a.get("websites") or []
+            links = list(dict.fromkeys(l for l in links if l))
+            print("Links:", links, flush=True)
+            print("Beleg:", await ca_belegt(http, ca, links), flush=True)
+        return
     print(f"Helius-Schlüssel gesetzt: {bool(os.environ.get('HELIUS_API_KEY'))}, STRENG={os.environ.get('STRENG', 'an')}", flush=True)
     async with httpx.AsyncClient() as http:
         paare = (await http.get(f"https://api.dexscreener.com/tokens/v1/solana/{ca}", timeout=20)).json()
