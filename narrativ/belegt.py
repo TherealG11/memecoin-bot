@@ -5,7 +5,8 @@ from __future__ import annotations
 
 import re
 
-from narrativ.profile import handle_von, echte_website
+from narrativ.profile import echte_website
+from narrativ.vertrauen import handle_orig as handle_von
 
 MAX_SEITE = 400_000
 
