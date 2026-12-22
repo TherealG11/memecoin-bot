@@ -36,6 +36,7 @@ class Kandidat:
     gemeldet: bool = False
     max_kauf: int = 0
     max_vol: float = 0.0
+    liq: float = 0.0
 
 
 def pool_zu_kandidat(pool: dict, now: float) -> tuple[str, Kandidat] | None:
@@ -61,14 +62,14 @@ async def hole(http, url: str):
     return {}
 
 
-async def melde(http, ca: str, k: Kandidat, grund: str, pair: dict, kopien: int = 0):
+async def melde(http, ca: str, k: Kandidat, grund: str, pair: dict, kopien: int = 0, fuehrt: bool = True):
     info = ((await hole(http, f"{GT}/tokens/{ca}/info")).get("data") or {}).get("attributes") or {}
     web = next((w for w in (info.get("websites") or []) if w), "")
     tw = info.get("twitter_handle") or ""
     tw = f"https://x.com/{tw}" if tw else ""
     ohne_link = not (tw or echte_website(web))
-    if ohne_link and (k.dex != "pumpswap" or not ca.endswith("pump") or kopien >= 3):
-        print(f"[plattformen] kein X/Website, nicht gemeldet: {k.name} {ca} ({k.dex}, {kopien} gleichnamige)", flush=True)
+    if ohne_link and (k.dex != "pumpswap" or not ca.endswith("pump") or not fuehrt):
+        print(f"[plattformen] kein X/Website, nicht gemeldet: {k.name} {ca} ({k.dex}, {kopien} gleichnamige, führend: {fuehrt})", flush=True)
         return False
     h_rot, h_info = await holder_pruefen(http, ca)
     if h_rot:
@@ -122,14 +123,19 @@ async def main_async(a):
                 for p in paare:
                     ca = (p.get("baseToken") or {}).get("address")
                     k = kand.get(ca)
-                    if not k or k.gemeldet:
+                    if not k:
+                        continue
+                    k.liq = max(k.liq, float((p.get("liquidity") or {}).get("usd") or 0))
+                    if k.gemeldet:
                         continue
                     grund = bewerte({**p, "dexId": "pumpfun"})   # Schwellen wie bei der Kurve
                     gemeldet_t[:] = [t for t in gemeldet_t if now - t < 3600]
                     if grund and len(gemeldet_t) < MAX_PRO_STUNDE:
                         k.gemeldet = True
                         gemeldet_t.append(now)
-                        asyncio.create_task(melde(http, ca, k, grund, p, sum(1 for o in kand.values() if o.name.lower() == k.name.lower()) - 1))
+                        gleich = [o for o in kand.values() if o.name.lower() == k.name.lower()]
+                        fuehrt = k.liq >= 10_000 and k.liq >= max(o.liq for o in gleich)   # unter Namens-Kopien nur der mit der grössten Liquidität
+                        asyncio.create_task(melde(http, ca, k, grund, p, len(gleich) - 1, fuehrt))
 
     async with httpx.AsyncClient() as http:
         await asyncio.gather(neue_pools(http), takt(http))

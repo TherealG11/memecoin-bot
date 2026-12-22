@@ -223,6 +223,21 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
     return out
 
 
+async def breit_tor(http: httpx.AsyncClient, ca: str) -> tuple[bool, str]:
+    """Strenger Modus (Amen 22.12.): gemeldet wird nur, wenn der breite Bundler-Check erfolgreich lief UND sauber war. Im Zweifel nicht melden.
+    Gibt (durchgelassen, Grund) zurück. Ohne Helius-Schlüssel nie durchgelassen."""
+    if os.environ.get("STRENG", "an").lower() == "aus":
+        return True, "strenger Modus aus"
+    if not os.environ.get("HELIUS_API_KEY"):
+        return False, "kein Helius-Schlüssel"
+    rot, info = await breit_cluster(http, ca, "https://mainnet.helius-rpc.com/?api-key=" + os.environ["HELIUS_API_KEY"])
+    if rot:
+        return False, rot[0]
+    if "grösste Quelle" not in info:
+        return False, info
+    return True, info
+
+
 def bubblemap_link(ca: str) -> str:
     return f"https://app.bubblemaps.io/sol/token/{ca}"
 
