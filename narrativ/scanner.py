@@ -158,6 +158,15 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     if "Holder nicht prüfbar" in text:   # Amen: ohne Holder-Prüfung keine Meldung
         print(f"[push] nicht gesendet, Holder nicht prüfbar: {title}", flush=True)
         return
+    if ca and not ca.startswith("0x") and not title.startswith("DEV-WATCHLIST"):   # strenger Modus: ohne erfolgreichen, sauberen Bundler-Check keine Meldung
+        from narrativ.holdercheck import breit_tor
+        try:
+            frei, grund = await breit_tor(http, ca)
+        except Exception as e:
+            frei, grund = False, f"Fehler {type(e).__name__}"
+        if not frei:
+            print(f"[push] STRENG: nicht gesendet ({grund}): {title} {ca}", flush=True)
+            return
     _t = os.environ.get("NTFY_TOPIC")
     if ca and _t and await schon_gesendet(http, _t, ca):
         print(f"[push] Doppelmeldung unterdrückt (CA in den letzten 3 h schon gesendet): {title}", flush=True)

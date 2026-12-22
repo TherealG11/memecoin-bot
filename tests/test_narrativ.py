@@ -532,3 +532,27 @@ def test_dringlichkeit():
     assert dringlichkeit("MITTEL", "MITTEL", "Ursprungspost ...") == (True, False)
     assert dringlichkeit("MITTEL", "HOCH", "kein Link") == (False, False)
     assert dringlichkeit("NIEDRIG", "HOCH", "Likes") == (False, False)
+
+
+def test_breit_tor(monkeypatch):
+    import asyncio
+    from narrativ import holdercheck as hc
+    monkeypatch.delenv("HELIUS_API_KEY", raising=False)
+    monkeypatch.delenv("STRENG", raising=False)
+    assert asyncio.run(hc.breit_tor(None, "CA"))[0] is False          # kein Schlüssel: nicht melden
+    monkeypatch.setenv("STRENG", "aus")
+    assert asyncio.run(hc.breit_tor(None, "CA"))[0] is True
+    monkeypatch.delenv("STRENG")
+    monkeypatch.setenv("HELIUS_API_KEY", "x")
+
+    async def sauber(http, ca, url):
+        return [], "breiter Funding-Check: grösste Quelle ABCDEF… finanziert 2 von 30 geprüften Holdern"
+
+    async def unklar(http, ca, url):
+        return [], "breiter Funding-Check nicht prüfbar (zu wenige Geldquellen aufgelöst)"
+
+    async def rot(http, ca, url):
+        return ["Bundler: eine Wallet finanziert 30 von 30"], "x"
+    for fn, erwartet in ((sauber, True), (unklar, False), (rot, False)):
+        monkeypatch.setattr(hc, "breit_cluster", fn)
+        assert asyncio.run(hc.breit_tor(None, "CA"))[0] is erwartet
