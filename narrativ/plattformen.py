@@ -68,7 +68,7 @@ async def melde(http, ca: str, k: Kandidat, grund: str, pair: dict, kopien: int 
     tw = info.get("twitter_handle") or ""
     tw = f"https://x.com/{tw}" if tw else ""
     ohne_link = not (tw or echte_website(web))
-    if ohne_link and (k.dex != "pumpswap" or not ca.endswith("pump") or not fuehrt):
+    if ohne_link and not fuehrt:
         print(f"[plattformen] kein X/Website, nicht gemeldet: {k.name} {ca} ({k.dex}, {kopien} gleichnamige, führend: {fuehrt})", flush=True)
         return False
     h_rot, h_info = await holder_pruefen(http, ca)
@@ -80,7 +80,7 @@ async def melde(http, ca: str, k: Kandidat, grund: str, pair: dict, kopien: int 
     mc = float(pair.get("marketCap") or pair.get("fdv") or 0)
     liq = float((pair.get("liquidity") or {}).get("usd") or 0)
     mig = k.dex == "pumpswap" and ca.endswith("pump")
-    zusatz = "\nOHNE X/Website: reines Handels-Signal nach Migration (Amen: Läufer nicht verpassen), selbst prüfen" if ohne_link else ""
+    zusatz = "\nOHNE X/Website: reines Handels-Signal (Amen: egal auf welchem Launchpad), selbst prüfen" if ohne_link else ""
     await push(http, f"{'[NACH MIGRATION] Läufer' if mig else f'[{k.dex}] Neu'}: {k.name}",
                f"{ca}\n{(time.time() - k.start) / 60:.0f} Min nach Pool-Start, MC {mc/1000:,.1f}K $, Liquidität {liq/1000:,.1f}K $\n{grund}\n"
                f"X: {tw or '-'}\nWebsite: {web or '-'}\n{ti + chr(10) if ti else ''}Holder: {h_info}"
@@ -96,7 +96,7 @@ async def main_async(a):
     async def neue_pools(http):
         while not end or time.time() < end:
             now = time.time()
-            for seite in (1, 2):
+            for seite in (1, 2, 3, 4, 5):   # der Feed dreht sich ~1 Pool/s (zu 95 % pump.fun): 5 Seiten = ~100 s Rückblick, Abfrage alle ~40 s
                 try:
                     for p in (await hole(http, f"{GT}/new_pools?include=base_token&page={seite}")).get("data", []):
                         r = pool_zu_kandidat(p, now)
@@ -105,7 +105,7 @@ async def main_async(a):
                 except Exception as e:
                     print(f"[plattformen] {type(e).__name__}", flush=True)
                 await asyncio.sleep(2.5)
-            await asyncio.sleep(8)
+            await asyncio.sleep(20)
 
     async def takt(http):
         while not end or time.time() < end:
