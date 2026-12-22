@@ -523,3 +523,12 @@ def test_breit_anteil_und_inner_fallback():
     assert breit_analyse(f)[0] == []
     rot, info = breit_analyse(f, None, {"big": 0.25, "a": 0.03, "b": 0.03})
     assert rot and "31%" in info   # Hub finanziert auch die grösste Wallet: Anteil zählt
+
+
+def test_dringlichkeit():
+    from narrativ.scanner import dringlichkeit
+    assert dringlichkeit("HOCH", "NIEDRIG", "x") == (True, True)
+    assert dringlichkeit("MITTEL", "HOCH", "X-Post: 20 Likes") == (True, True)
+    assert dringlichkeit("MITTEL", "MITTEL", "Ursprungspost ...") == (True, False)
+    assert dringlichkeit("MITTEL", "HOCH", "kein Link") == (False, False)
+    assert dringlichkeit("NIEDRIG", "HOCH", "Likes") == (False, False)
