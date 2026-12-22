@@ -110,8 +110,10 @@ async def funding_cluster(http: httpx.AsyncClient, ca: str, url: str, max_holder
     return out
 
 
-BREIT_STICHPROBE, BREIT_MIN_AUFGELOEST, BREIT_MIN_GRUPPE, BREIT_MIN_ANTEIL = 60, 12, 6, 0.5
+BREIT_STICHPROBE, BREIT_MIN_AUFGELOEST, BREIT_MIN_GRUPPE, BREIT_MIN_ANTEIL = 40, 10, 6, 0.5
 _BREIT_CACHE: dict[str, tuple[float, tuple[list[str], str]]] = {}
+_RPC_NAECHSTER = 0.0
+_RPC_ABSTAND = 0.14
 
 
 def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None) -> tuple[list[str], str]:
@@ -140,8 +142,23 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
         return hit[1]
 
     async def rpc(m, p):
-        r = (await http.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=25)).json()
-        return r["result"]
+        global _RPC_NAECHSTER
+        for versuch in range(5):   # Helius-Ratenlimit: gleichmässig ~7 Abfragen/s für alle Prüfungen zusammen, bei 429/Fehler warten und neu
+            jetzt = time.monotonic()
+            warte = max(0.0, _RPC_NAECHSTER - jetzt)
+            _RPC_NAECHSTER = max(jetzt, _RPC_NAECHSTER) + _RPC_ABSTAND
+            await asyncio.sleep(warte)
+            r = await http.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=25)
+            if r.status_code == 429:
+                await asyncio.sleep(1.5 * (versuch + 1))
+                continue
+            j = r.json()
+            if "result" in j:
+                return j["result"]
+            if "error" in j and "not found" in str(j["error"]).lower():
+                return None
+            await asyncio.sleep(1.0 * (versuch + 1))
+        raise RuntimeError("RPC nicht erreichbar")
     try:
         res = await rpc("getTokenAccounts", {"mint": ca, "limit": 1000, "page": 1})
         konten = sorted(((float(a.get("amount") or 0), a["owner"]) for a in res.get("token_accounts", []) if a.get("owner")), reverse=True)
@@ -178,8 +195,12 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
         hubs = [q for q, c in Counter(funder.values()).most_common(8) if c >= 2]
         el = await asyncio.gather(*[quelle(h, True) for h in hubs])
         out = breit_analyse(funder, {h: e for h, e in zip(hubs, el) if e and e != h})
-    except Exception:
-        out = ([], "breiter Funding-Check nicht prüfbar")
+    except Exception as e:
+        print(f"[holder] breiter Funding-Check Fehler {type(e).__name__} {e}", flush=True)
+        return [], "breiter Funding-Check FEHLGESCHLAGEN (Bundler nicht ausgeschlossen)"
+    print(f"[holder] {ca}: {out[1]}", flush=True)
+    if not out[0] and "nicht prüfbar" in out[1]:
+        return out   # nicht merken: beim nächsten Mal neu versuchen
     _BREIT_CACHE[ca] = (time.time(), out)
     return out
 

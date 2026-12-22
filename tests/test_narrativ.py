@@ -485,3 +485,33 @@ def test_breit_analyse_verbundene_zentren():
     assert breit_analyse(f)[0] == []                                   # einzeln zu klein
     rot, _ = breit_analyse(f, {"Z1": "ROOT", "Z2": "ROOT", "Z3": "ROOT"})
     assert rot and "12 von 20" in rot[0]
+
+
+def test_breit_cluster_mit_ratenlimit_und_hub():
+    import asyncio, json, httpx
+    from narrativ import holdercheck as hc
+    hc._RPC_NAECHSTER = 0.0
+    hc._BREIT_CACHE.clear()
+    hc._RPC_ABSTAND = 0.0  # Test ohne Wartezeit
+    owners = [f"W{i:03d}" for i in range(30)]
+    n = {"c": 0}
+
+    def handler(req):
+        n["c"] += 1
+        b = json.loads(req.content)
+        m, p = b["method"], b["params"]
+        if n["c"] % 7 == 0:
+            return httpx.Response(429, json={})
+        if m == "getTokenAccounts":
+            return httpx.Response(200, json={"result": {"token_accounts": [{"owner": "POOL", "amount": "99999"}] + [{"owner": o, "amount": str(500 - i)} for i, o in enumerate(owners)]}})
+        if m == "getSignaturesForAddress":
+            return httpx.Response(200, json={"result": [{"signature": "sig_" + p[0]}]})
+        o = p[0][4:]
+        return httpx.Response(200, json={"result": {"transaction": {"message": {"instructions": [
+            {"program": "system", "parsed": {"type": "transfer", "info": {"source": "HUB" if o in owners else "ROOT", "destination": o}}}]}}}})
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as h:
+            return await hc.breit_cluster(h, "CAX", "http://x")
+    rot, info = asyncio.run(run())
+    assert rot and "30 von 30" in rot[0]
