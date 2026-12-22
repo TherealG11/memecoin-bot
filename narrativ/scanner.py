@@ -183,6 +183,13 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
         print(f"[push] nicht gesendet, Holder nicht prüfbar: {title}", flush=True)
         return
     zeitspur(ca, "push_start", titel=title[:40])
+    if not title.startswith("DEV-WATCHLIST") and os.environ.get("X_VERTRAUEN", "an") != "aus":   # Amen: nur Coins mit vertrauenswürdigem X-Auftritt (kostenlos über fxtwitter, auch nachts)
+        from narrativ.vertrauen import x_vertrauen, x_links_aus
+        ok_x, grund_x = await x_vertrauen(http, x_links_aus(text))
+        zeitspur(ca, "x_vertrauen", ok=ok_x)
+        if not ok_x:
+            print(f"[push] X-VERTRAUEN: nicht gesendet ({grund_x}): {title} {ca}", flush=True)
+            return
     if ca and not ca.startswith("0x") and not title.startswith("DEV-WATCHLIST"):   # strenger Modus: ohne erfolgreichen, sauberen Bundler-Check keine Meldung
         from narrativ.holdercheck import breit_tor
         try:

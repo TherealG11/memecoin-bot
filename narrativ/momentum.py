@@ -56,6 +56,7 @@ class Stat:
     twitter: str
     website: str
     start: float
+    stark: bool = False     # X-Konto vertrauenswürdig und gross: lockere Schwelle
     projekt: bool = False   # eigenes X-Konto (kein Post-Link) oder echte erreichbare Website
     gemeldet: bool = False
     dev: str = ""
@@ -64,7 +65,7 @@ class Stat:
     frist: float = BEOBACHTEN_S   # Beobachtungsdauer in Sekunden
 
 
-def bewerte(pair: dict, nur_pumpfun: bool = True) -> str | None:
+def bewerte(pair: dict, nur_pumpfun: bool = True, locker: bool = False) -> str | None:
     """pair = DexScreener-Paar eines Coins auf der Kurve. None = kein Momentum, sonst Begründung.
     nur_pumpfun=False: auch Paare anderer Plattformen (Launchlab, Meteora usw.), siehe plattformen.py."""
     if nur_pumpfun and pair.get("dexId") != "pumpfun":
@@ -76,7 +77,8 @@ def bewerte(pair: dict, nur_pumpfun: bool = True) -> str | None:
     if verk > kauf * MAX_VERKAUF_ANTEIL or mc < MIN_MC:
         return None
     spaet_stark = mc >= 15_000 and kauf >= 30 and vol >= 3_000    # langsamer Start, aber jetzt ca. 35 % der Kurve und regelmässig Käufer
-    if not spaet_stark and (kauf < MIN_KAEUFE_5M or vol < MIN_VOL_5M):
+    min_k, min_v = (MIN_KAEUFE_5M // 2, MIN_VOL_5M / 2) if locker else (MIN_KAEUFE_5M, MIN_VOL_5M)   # starkes X-Konto: halbe Schwelle, damit früher gemeldet wird
+    if not spaet_stark and (kauf < min_k or vol < min_v):
         return None
     return f"letzte 5 Min: {kauf} Käufe, {verk} Verkäufe, Volumen {vol/1000:,.1f}K $"
 
@@ -171,6 +173,8 @@ async def main_async(a):
                 site_ok = False
         frist = BEOBACHTEN_TWEET_S if "/status/" in (meta["twitter"] or "") else BEOBACHTEN_S
         stats[m["mint"]] = Stat(nm, meta["twitter"], web, time.time(), projekt=eigenes_konto or site_ok, frist=frist, dev=dev)
+        from narrativ.vertrauen import stark as x_stark
+        stats[m["mint"]].stark = await x_stark(http, [meta["twitter"]])
         zeitspur(m["mint"], "beobachtet_ab", name=nm)
 
     async def takt(http):
@@ -199,7 +203,7 @@ async def main_async(a):
                         sol_usd[0] = float(p["priceUsd"]) / float(p["priceNative"])
                     except (KeyError, ValueError, ZeroDivisionError, TypeError):
                         pass
-                    grund = bewerte(p) if s and not s.gemeldet else None
+                    grund = bewerte(p, locker=s.stark) if s and not s.gemeldet else None
                     if grund:
                         ausloesen(http, ca, s, grund, now)
 
@@ -257,7 +261,7 @@ async def main_async(a):
                                 if t5["buys"] >= MIN_KAEUFE_5M and paar["volume"]["m5"] >= MIN_VOL_5M and (ca, "kv") not in markiert:   # Menge erreicht: warum noch nicht gemeldet?
                                     markiert.add((ca, "kv"))
                                     zeitspur(ca, "menge_erreicht", kauf=t5["buys"], verk=t5["sells"], vol=round(paar["volume"]["m5"]), mc=round(paar["marketCap"]), nach_s=round(now - s_.start))
-                                grund = bewerte(paar)
+                                grund = bewerte(paar, locker=s_.stark)
                                 if grund:
                                     ausloesen(http, ca, s_, grund + " (Echtzeit)", now)
                     finally:

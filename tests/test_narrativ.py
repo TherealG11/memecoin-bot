@@ -614,3 +614,13 @@ def test_enthaelt_ca():
     from narrativ.belegt import enthaelt_ca
     assert enthaelt_ca("CA: 6TgoFJeHY1ATAh1ZJPa5AGYBnJqJj22Vecra9g6hpump", "6TgoFJeHY1ATAh1ZJPa5AGYBnJqJj22Vecra9g6hpump")
     assert not enthaelt_ca("", "abc") and not enthaelt_ca("nur Text", "abc")
+
+
+def test_x_vertrauen_regeln():
+    from narrativ.vertrauen import konto_ok, x_links_aus
+    assert konto_ok({"followers": 145, "following": 5, "tweets": 10, "alter_tage": 0, "verifiziert": True, "beschreibung": ""})[0]       # Munara
+    assert konto_ok({"followers": 242, "following": 7, "tweets": 27, "alter_tage": 68, "verifiziert": True, "beschreibung": ""})[0]    # Qavvi
+    assert not konto_ok({"followers": 40, "following": 20, "tweets": 100, "alter_tage": 90, "verifiziert": False, "beschreibung": ""})[0]
+    assert not konto_ok({"followers": 500, "following": 4000, "tweets": 100, "alter_tage": 90, "verifiziert": False, "beschreibung": ""})[0]
+    assert not konto_ok({"fehlt": True})[0] and not konto_ok(None)[0]
+    assert x_links_aus("X: https://x.com/Wrizzy_/status/2135 und https://x.com/MunaraAgent") == ["https://x.com/Wrizzy_/status/2135", "https://x.com/MunaraAgent"]

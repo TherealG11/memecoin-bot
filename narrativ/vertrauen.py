@@ -2,6 +2,7 @@
 Amen: nur Coins melden, die auf X vertrauenswürdig wirken."""
 from __future__ import annotations
 
+import asyncio
 import re
 import time
 
@@ -21,7 +22,11 @@ def handle_orig(url: str) -> str:
 async def profil(http, handle: str):
     """dict (followers, following, tweets, alter_tage, verifiziert, beschreibung) oder None, wenn nicht gefunden/nicht lesbar. 'fehlt': True bei 404."""
     try:
-        r = await http.get(f"https://api.fxtwitter.com/{handle}", timeout=12)
+        for versuch in range(3):   # fxtwitter liefert gelegentlich fälschlich 404 (Zetch): erst nach 3 Versuchen als «fehlt» werten
+            r = await http.get(f"https://api.fxtwitter.com/{handle}", timeout=12)
+            if r.status_code != 404:
+                break
+            await asyncio.sleep(1.5)
         if r.status_code == 404:
             return {"fehlt": True}
         u = r.json()["user"]
@@ -65,3 +70,18 @@ async def x_vertrauen(http, links: list[str]) -> tuple[bool, str]:
             return True, f"@{h}: {txt}"
         gruende.append(f"@{h}: {txt}")
     return False, "; ".join(gruende) if gruende else "kein X-Konto/-Post verlinkt"
+
+
+def x_links_aus(text: str) -> list[str]:
+    return list(dict.fromkeys(re.findall(r"https?://(?:www\.)?(?:x|twitter)\.com/[A-Za-z0-9_]+(?:/status/\d+)?", text or "")))
+
+
+async def stark(http, links: list[str]) -> bool:
+    """Starkes X-Konto (>=1000 Follower, sonst vertrauenswürdig): Momentum-Schwelle darf niedriger liegen, damit die Meldung früher kommt."""
+    for u in links:
+        h = handle_orig(u or "")
+        if h:
+            p = await profil(http, h)
+            if p and not p.get("fehlt") and konto_ok(p)[0] and p["followers"] >= 1000:
+                return True
+    return False
