@@ -133,6 +133,26 @@ async def schon_gesendet(http, topic: str, ca: str) -> bool:
     return False
 
 
+def dringlichkeit(stufe: str, pot: str, text: str) -> tuple[bool, bool]:
+    """(dringend, spammen). Spammen = Einstufung HOCH (inkl. Dev-Watchlist) oder MITTEL mit X-Post mit Likes und Potenzial HOCH.
+    Dringend ohne Spam = MITTEL mit Potenzial HOCH/MITTEL und X-Post."""
+    x_post = "Ursprungspost" in text or "Likes" in text or "/status/" in text
+    hoch = stufe == "HOCH" or (stufe == "MITTEL" and x_post and pot == "HOCH")
+    return hoch or (stufe == "MITTEL" and x_post and pot in ("HOCH", "MITTEL")), hoch
+
+
+async def _wiederhole(http, topic: str, headers: dict, title: str, text: str, abstaende=(25, 45, 60)):
+    """Zwei bis drei Wiederholungen derselben Meldung, damit sie nicht untergeht (nur bei guten Coins)."""
+    for i, w in enumerate(abstaende, 1):
+        await asyncio.sleep(w)
+        try:
+            h = dict(headers)
+            h["Title"] = f"({i + 1}x) " + headers.get("Title", title)
+            await http.post(f"https://ntfy.sh/{topic}", content=text.encode(), headers=h)
+        except httpx.HTTPError:
+            return
+
+
 async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     print(f"\n=== {title} ===\n{text}\n", flush=True)
     if "Holder nicht prüfbar" in text:   # Amen: ohne Holder-Prüfung keine Meldung
@@ -167,7 +187,13 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
                 link = f"https://dexscreener.com/bsc/{ca}" if ca.startswith("0x") else f"https://gmgn.ai/sol/token/{ca}"
                 headers["Click"] = link
                 headers["Actions"] = f"copy, CA kopieren, {ca}; view, Chart oeffnen, {link}"
+            dringend, hoch = dringlichkeit(stufe, pot, text)
+            if dringend:   # Amen 22.12.: bei einem guten frischen Coin spammen (laut + Wiederholungen)
+                headers["Priority"] = "5" if hoch else "4"
+                headers["Tags"] = "rotating_light" if hoch else "mega"
             await http.post(f"https://ntfy.sh/{topic}", content=text.encode(), headers=headers)
+            if hoch:
+                asyncio.create_task(_wiederhole(http, topic, headers, title, text))
         if tg and chat:
             await http.post(f"https://api.telegram.org/bot{tg}/sendMessage", data={"chat_id": chat, "text": f"{title}\n{text}"})
     except httpx.HTTPError as e:
