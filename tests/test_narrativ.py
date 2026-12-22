@@ -514,4 +514,12 @@ def test_breit_cluster_mit_ratenlimit_und_hub():
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as h:
             return await hc.breit_cluster(h, "CAX", "http://x")
     rot, info = asyncio.run(run())
-    assert rot and "30 von 30" in rot[0]
+    assert rot and "31 von 31" in rot[0]   # inkl. grösstem Eintrag (hier ebenfalls vom Hub-Stamm finanziert)
+
+
+def test_breit_anteil_und_inner_fallback():
+    from narrativ.holdercheck import breit_analyse
+    f = {"big": "HUB", "a": "HUB", "b": "HUB"} | {f"x{i}": f"Q{i}" for i in range(12)}
+    assert breit_analyse(f)[0] == []
+    rot, info = breit_analyse(f, None, {"big": 0.25, "a": 0.03, "b": 0.03})
+    assert rot and "31%" in info   # Hub finanziert auch die grösste Wallet: Anteil zählt
