@@ -12,7 +12,30 @@ from narrativ.holdercheck import breit_cluster, breit_tor, pruefe
 from narrativ.momentum import bewerte
 
 
+async def ntfy_verlauf():
+    """Letzte Meldungen aus dem ntfy-Verlauf (Titel + CA-Zeilen), damit klar ist, was der Radar wirklich gesendet hat."""
+    import json
+    t = os.environ.get("NTFY_TOPIC")
+    if not t:
+        print("kein NTFY_TOPIC")
+        return
+    async with httpx.AsyncClient() as http:
+        r = await http.get(f"https://ntfy.sh/{t}/json?poll=1&since=3h", timeout=30)
+    import time
+    for l in r.text.splitlines():
+        try:
+            m = json.loads(l)
+        except ValueError:
+            continue
+        if m.get("event") != "message":
+            continue
+        txt = (m.get("message") or "").replace("\n", " | ")
+        print(time.strftime("%H:%M", time.gmtime(m.get("time", 0))), (m.get("title") or "")[:70], "::", txt[:700], flush=True)
+
+
 async def main(ca: str):
+    if ca == "ntfy":
+        return await ntfy_verlauf()
     print(f"Helius-Schlüssel gesetzt: {bool(os.environ.get('HELIUS_API_KEY'))}, STRENG={os.environ.get('STRENG', 'an')}", flush=True)
     async with httpx.AsyncClient() as http:
         paare = (await http.get(f"https://api.dexscreener.com/tokens/v1/solana/{ca}", timeout=20)).json()
@@ -29,5 +52,11 @@ async def main(ca: str):
         print("Tor (strenger Modus):", await breit_tor(http, ca), flush=True)
 
 
+async def alle(cas):
+    for c in cas:
+        print(f"\n##### {c}", flush=True)
+        await main(c)
+
+
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1]))
+    asyncio.run(alle(sys.argv[1].split()))

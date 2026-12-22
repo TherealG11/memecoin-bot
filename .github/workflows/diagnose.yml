@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       ca:
-        description: "Solana-CA"
+        description: "Solana-CA (mehrere durch Leerzeichen) oder ntfy = Meldungsverlauf der letzten 3 h"
         required: true
 permissions:
   contents: read
@@ -20,5 +20,6 @@ jobs:
       - name: Diagnose
         env:
           HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           CA: ${{ inputs.ca }}
         run: python -u -m narrativ.diagnose "$CA"
