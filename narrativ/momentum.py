@@ -20,7 +20,7 @@ from narrativ.holdercheck import cluster as cluster_pruefen, pruefe as holder_pr
 from narrativ.kurve import tag_von
 from narrativ.profile import echte_website, handle_von, tweet_info
 from narrativ.race import norm
-from narrativ.scanner import PP, load_meta, push
+from narrativ.scanner import PP, load_meta, push, zeitspur
 from narrativ.xcheck import konto
 
 BEOBACHTEN_S = 60 * 60      # jeden Kandidaten (Website/X) 60 Min beobachten: Gewinner starten oft langsam (Messung: nur ca. 1 von 10 Starts hat Website/X, kaum einer erreicht in 5 Min viele Käufe)
@@ -100,7 +100,9 @@ async def melde_momentum(http, ca: str, s: Stat, grund: str, vergangen: float, k
     if dev_starts >= DEV_SERIE:
         print(f"[momentum] Dev-Serie ({dev_starts} Starts in 24 Std.), nicht gemeldet: {s.name}", flush=True)
         return False
+    zeitspur(ca, "melde_start")
     h_rot, h_info = await holder_pruefen(http, ca)
+    zeitspur(ca, "holder_fertig", rot=bool(h_rot))
     if h_rot:
         print(f"[momentum] Holder rot, nicht gemeldet: {s.name} {h_rot}", flush=True)
         return False
@@ -127,6 +129,7 @@ async def main_async(a):
     devs: dict[str, list] = {}
     sol_usd = [float(os.environ.get("SOL_USD") or 150)]
     live: dict[str, deque] = {}
+    markiert: set = set()
     dev_liste = devwatch.lade()
 
     def ausloesen(http, ca: str, s: Stat, grund: str, now: float):
@@ -135,6 +138,7 @@ async def main_async(a):
             return
         s.gemeldet = True
         gemeldet_t.append(now)
+        zeitspur(ca, "ausgeloest", name=s.name, nach_s=round(now - s.start), grund=grund[:60])
         asyncio.create_task(melde_momentum(http, ca, s, grund, now - s.start, len(namen.get(norm(s.name), [])), len(devs.get(s.dev, []))))
 
     async def neu(http, m):
@@ -167,6 +171,7 @@ async def main_async(a):
                 site_ok = False
         frist = BEOBACHTEN_TWEET_S if "/status/" in (meta["twitter"] or "") else BEOBACHTEN_S
         stats[m["mint"]] = Stat(nm, meta["twitter"], web, time.time(), projekt=eigenes_konto or site_ok, frist=frist, dev=dev)
+        zeitspur(m["mint"], "beobachtet_ab", name=nm)
 
     async def takt(http):
         while not end or time.time() < end:
@@ -249,6 +254,9 @@ async def main_async(a):
                             s_.max_kauf = max(s_.max_kauf, t5["buys"])
                             s_.max_vol = max(s_.max_vol, paar["volume"]["m5"])
                             if not s_.gemeldet:
+                                if t5["buys"] >= MIN_KAEUFE_5M and paar["volume"]["m5"] >= MIN_VOL_5M and (ca, "kv") not in markiert:   # Menge erreicht: warum noch nicht gemeldet?
+                                    markiert.add((ca, "kv"))
+                                    zeitspur(ca, "menge_erreicht", kauf=t5["buys"], verk=t5["sells"], vol=round(paar["volume"]["m5"]), mc=round(paar["marketCap"]), nach_s=round(now - s_.start))
                                 grund = bewerte(paar)
                                 if grund:
                                     ausloesen(http, ca, s_, grund + " (Echtzeit)", now)

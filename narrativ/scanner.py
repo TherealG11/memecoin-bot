@@ -155,6 +155,15 @@ async def _wiederhole(http, topic: str, headers: dict, title: str, text: str, ab
             return
 
 
+def zeitspur(ca: str, schritt: str, **kw):
+    """Zeitstempel je Schritt (Start, erstmals gesehen, ausgelöst, Prüfung fertig, gesendet) nach narrativ/daten/zeitspur.jsonl, damit Verspätungen messbar sind."""
+    try:
+        with open(Path(__file__).parent / "daten" / "zeitspur.jsonl", "a") as f:
+            f.write(json.dumps({"t": round(time.time(), 1), "ca": ca, "schritt": schritt, **kw}, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
 def gesperrt(title: str, ca: str) -> bool:
     """Sperrliste (narrativ/sperre.json): vom Nutzer als Scam bestätigte CAs und Ticker-Namen werden nie gesendet."""
     try:
@@ -173,12 +182,14 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     if "Holder nicht prüfbar" in text:   # Amen: ohne Holder-Prüfung keine Meldung
         print(f"[push] nicht gesendet, Holder nicht prüfbar: {title}", flush=True)
         return
+    zeitspur(ca, "push_start", titel=title[:40])
     if ca and not ca.startswith("0x") and not title.startswith("DEV-WATCHLIST"):   # strenger Modus: ohne erfolgreichen, sauberen Bundler-Check keine Meldung
         from narrativ.holdercheck import breit_tor
         try:
             frei, grund = await breit_tor(http, ca)
         except Exception as e:
             frei, grund = False, f"Fehler {type(e).__name__}"
+        zeitspur(ca, "bundler_fertig", frei=bool(frei))
         if not frei:
             print(f"[push] STRENG: nicht gesendet ({grund}): {title} {ca}", flush=True)
             return
