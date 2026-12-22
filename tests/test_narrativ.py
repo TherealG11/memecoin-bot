@@ -574,3 +574,16 @@ def test_breit_nur_alte_wallets():
     from narrativ.holdercheck import breit_analyse
     rot, info = breit_analyse({}, None, None, 30)
     assert rot == [] and "grösste Quelle" in info and "nicht prüfbar" not in info
+
+
+def test_kohorte_lion_score_munara():
+    from narrativ.holdercheck import kohorte
+    tag = 86400.0
+    lion = [0.1 + 0.001 * i for i in range(1)] + [0.5 + 0.01 * i for i in range(14)] + [32.0 + 0.025 * i for i in range(25)]
+    score = [6.1 + 0.09 * i for i in range(15)] + [52.2 + 0.1 * i for i in range(25)]
+    munara = [0.0, 6.8, 73.5, 584, 0.3, 1.0, 77.9, 19.2, 74.3, 54.1, 35.3, 11.8, 9.0, 94.9, 11.5, 2.9, 37.4, 54.0, 5.1, 10.8,
+              23.0, 33.9, 79.1, 30.3, 16.0, 25.8, 4.8, 36.0, 34.3, 138.4, 2.4, 2.9, 208.9, 23.4, 31.4, 50.2, 25.9, 7.9, 56.1, 6.9]
+    ok = lambda ages: kohorte([1_000_000_000 - a * tag for a in ages])
+    assert ok(lion)[0] >= 20 and ok(score)[0] >= 12
+    n, m = ok(munara)
+    assert n <= 5 and m == 40

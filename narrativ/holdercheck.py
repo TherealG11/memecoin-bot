@@ -136,6 +136,21 @@ def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None, 
     return [], info
 
 
+KOHORTE_FENSTER_S, KOHORTE_MIN, KOHORTE_ANTEIL = int(1.5 * 86400), 8, 0.25
+
+
+def kohorte(zeiten: list[float]) -> tuple[int, int]:
+    """(grösste Zahl von Wallets, deren älteste abrufbare Transaktion in ein Zeitfenster von 1,5 Tagen fällt, Zahl der Wallets mit Zeit).
+    Bot-Farmen legen ihre Wallets gleichzeitig an und handeln gleich viel: LION 25 von 40, SCORE ca. 16 von 40, Munara (echt) höchstens 4 von 40."""
+    z = sorted(t for t in zeiten if t)
+    best, j = 0, 0
+    for i in range(len(z)):
+        while z[i] - z[j] > KOHORTE_FENSTER_S:
+            j += 1
+        best = max(best, i - j + 1)
+    return best, len(z)
+
+
 async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[list[str], str]:
     """Stichprobe über viele Holder (nicht nur die Top 12): die 30 grössten (ohne den grössten Eintrag = Pool/Kurve) plus 30 zufällige übrige.
     Braucht Helius (getTokenAccounts, viele Abfragen). 10 Min gemerkt."""
@@ -177,6 +192,7 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
         probe += random.sample(rest, min(len(rest), BREIT_STICHPROBE // 2))
         sem = asyncio.Semaphore(8)
         fehler: dict[str, int] = {}
+        zeiten: dict[str, float] = {}
 
         async def quelle(owner, tief=False):
             async with sem:
@@ -188,6 +204,8 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
                         if not seite or len(seite) < 1000:
                             break
                         before = seite[-1]["signature"]
+                    if not tief and sigs and sigs[-1].get("blockTime"):
+                        zeiten[owner] = float(sigs[-1]["blockTime"])
                     if not tief and (len(sigs) >= 1000 or (sigs and sigs[-1].get("blockTime") and sigs[-1]["blockTime"] < time.time() - 7 * 86400)):
                         return "alt"   # alte, aktive Wallet: kein frisches Bundle-Wallet
                     if not sigs:
@@ -217,7 +235,10 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
         hubs = [q for q, c in Counter(funder.values()).most_common(8) if c >= 2]
         el = await asyncio.gather(*[quelle(h, True) for h in hubs])
         out = breit_analyse(funder, {h: e for h, e in zip(hubs, el) if e and e not in (h, "alt")}, anteile, organisch)
-        print(f"[holder] {ca}: Stichprobe {len(probe)}, Quellen aufgelöst {len(funder)}, alte Wallets {organisch}, Fehler {fehler}", flush=True)
+        kn, km = kohorte(list(zeiten.values()))
+        if km >= BREIT_MIN_AUFGELOEST and kn >= KOHORTE_MIN and kn / km >= KOHORTE_ANTEIL:   # gleichzeitig angelegte/aktive Wallets = Bot-Farm
+            out = ([f"Wallet-Kohorte: {kn} von {km} Holdern mit fast gleichem Wallet-Alter (Bot-Farm)"] + out[0], out[1] + f"; Kohorte {kn}/{km}")
+        print(f"[holder] {ca}: Kohorte {kohorte(list(zeiten.values()))}, Stichprobe {len(probe)}, Quellen aufgelöst {len(funder)}, alte Wallets {organisch}, Fehler {fehler}", flush=True)
     except Exception as e:
         print(f"[holder] breiter Funding-Check Fehler {type(e).__name__} {e}", flush=True)
         return [], "breiter Funding-Check FEHLGESCHLAGEN (Bundler nicht ausgeschlossen)"
