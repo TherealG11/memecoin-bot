@@ -556,3 +556,15 @@ def test_breit_tor(monkeypatch):
     for fn, erwartet in ((sauber, True), (unklar, False), (rot, False)):
         monkeypatch.setattr(hc, "breit_cluster", fn)
         assert asyncio.run(hc.breit_tor(None, "CA"))[0] is erwartet
+
+
+def test_breit_organisch():
+    from narrativ.holdercheck import breit_analyse
+    # Munara-Fall: nur 8 frische Quellen aufgelöst, aber 28 alte Wallets = organisch, kein Bundle
+    f = {f"x{i}": f"Q{i}" for i in range(8)}
+    rot, info = breit_analyse(f, None, None, 28)
+    assert rot == [] and "nicht prüfbar" not in info and "28 alte" in info
+    # Hub finanziert 9 von 12 frischen, dazu 5 alte: 9/17 = 53 % -> rot
+    f2 = {f"h{i}": "HUB" for i in range(9)} | {f"x{i}": f"Q{i}" for i in range(3)}
+    assert breit_analyse(f2, None, None, 5)[0]
+    assert "nicht prüfbar" in breit_analyse({}, None, None, 0)[1]

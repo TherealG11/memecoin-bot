@@ -116,20 +116,21 @@ _RPC_NAECHSTER = 0.0
 _RPC_ABSTAND = 0.14
 
 
-def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None, anteile: dict[str, float] | None = None) -> tuple[list[str], str]:
+def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None, anteile: dict[str, float] | None = None, organisch: int = 0) -> tuple[list[str], str]:
     """Hart (Amen 22.12.): finanziert EIN Wallet viele der geprüften Holder (Bundler-Stern in der Bubblemap), ist der Coin ein Scam, keine Meldung.
     Rot ab >= 6 Holdern von derselben Quelle UND >= 50 % der aufgelösten Stichprobe (mindestens 12 aufgelöst)."""
     from collections import Counter
-    if len(funder) < BREIT_MIN_AUFGELOEST:
-        return [], "breiter Funding-Check nicht prüfbar (zu wenige Geldquellen aufgelöst)"
+    gesamt = len(funder) + organisch   # organisch = alte, aktive Wallets (>= 1000 Transaktionen oder älter als 7 Tage): keine frischen Bundle-Wallets
+    if gesamt < BREIT_MIN_AUFGELOEST or not funder and not organisch:
+        return [], f"breiter Funding-Check nicht prüfbar (nur {gesamt} Wallets eingeordnet)"
     eltern = eltern or {}
     # verbundene Zentren: Quellen, die selbst von derselben Wallet finanziert wurden, zählen als eine Gruppe
     quelle, n = Counter(eltern.get(f, f) for f in funder.values()).most_common(1)[0]
     anteil = sum((anteile or {}).get(o, 0.0) for o, f in funder.items() if eltern.get(f, f) == quelle)
-    info = (f"breiter Funding-Check: grösste Quelle {quelle[:6]}… finanziert {n} von {len(funder)} geprüften Holdern"
+    info = (f"breiter Funding-Check: grösste Quelle {quelle[:6]}… finanziert {n} von {gesamt} geprüften Holdern ({organisch} alte Wallets)"
             + (f", zusammen {anteil:.0%} des Supplys" if anteil else ""))
-    if (n >= BREIT_MIN_GRUPPE and n / len(funder) >= BREIT_MIN_ANTEIL) or (n >= 3 and anteil >= 0.30):
-        return [f"Bundler: eine Wallet ({quelle[:6]}…, direkt oder über verbundene Zentren) finanziert {n} von {len(funder)} Holdern"], info
+    if (n >= BREIT_MIN_GRUPPE and n / gesamt >= BREIT_MIN_ANTEIL) or (n >= 3 and anteil >= 0.30):
+        return [f"Bundler: eine Wallet ({quelle[:6]}…, direkt oder über verbundene Zentren) finanziert {n} von {gesamt} Holdern"], info
     return [], info
 
 
@@ -185,8 +186,9 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
                         if not seite or len(seite) < 1000:
                             break
                         before = seite[-1]["signature"]
-                    zu_aktiv = len(sigs) >= 1000 and not tief   # alte/aktive Wallets sagen bei Holdern nichts über Bundles
-                    if not sigs or zu_aktiv:
+                    if not tief and (len(sigs) >= 1000 or (sigs and sigs[-1].get("blockTime") and sigs[-1]["blockTime"] < time.time() - 7 * 86400)):
+                        return "alt"   # alte, aktive Wallet: kein frisches Bundle-Wallet
+                    if not sigs:
                         return None
                     tx = await rpc("getTransaction", [sigs[-1]["signature"], {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}])
                     inst = list(tx["transaction"]["message"]["instructions"])
@@ -207,12 +209,13 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
                     return None
                 return None
         res2 = await asyncio.gather(*[quelle(o) for o in probe])
-        funder = {o: f for o, f in zip(probe, res2) if f and f != o}
+        organisch = sum(1 for f in res2 if f == "alt")
+        funder = {o: f for o, f in zip(probe, res2) if f and f != "alt" and f != o}
         from collections import Counter
         hubs = [q for q, c in Counter(funder.values()).most_common(8) if c >= 2]
         el = await asyncio.gather(*[quelle(h, True) for h in hubs])
-        out = breit_analyse(funder, {h: e for h, e in zip(hubs, el) if e and e != h}, anteile)
-        print(f"[holder] {ca}: Stichprobe {len(probe)}, Quellen aufgelöst {len(funder)}, Fehler {fehler}", flush=True)
+        out = breit_analyse(funder, {h: e for h, e in zip(hubs, el) if e and e not in (h, "alt")}, anteile, organisch)
+        print(f"[holder] {ca}: Stichprobe {len(probe)}, Quellen aufgelöst {len(funder)}, alte Wallets {organisch}, Fehler {fehler}", flush=True)
     except Exception as e:
         print(f"[holder] breiter Funding-Check Fehler {type(e).__name__} {e}", flush=True)
         return [], "breiter Funding-Check FEHLGESCHLAGEN (Bundler nicht ausgeschlossen)"
