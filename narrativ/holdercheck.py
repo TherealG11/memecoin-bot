@@ -120,7 +120,9 @@ def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None) 
     from collections import Counter
     if len(funder) < BREIT_MIN_AUFGELOEST:
         return [], "breiter Funding-Check nicht prüfbar (zu wenige Geldquellen aufgelöst)"
-    quelle, n = Counter(funder.values()).most_common(1)[0]
+    eltern = eltern or {}
+    # verbundene Zentren: Quellen, die selbst von derselben Wallet finanziert wurden, zählen als eine Gruppe
+    quelle, n = Counter(eltern.get(f, f) for f in funder.values()).most_common(1)[0]
     info = f"breiter Funding-Check: grösste Quelle {quelle[:6]}… finanziert {n} von {len(funder)} geprüften Holdern"
     if n >= BREIT_MIN_GRUPPE and n / len(funder) >= BREIT_MIN_ANTEIL:
         return [f"Bundler: eine Wallet ({quelle[:6]}…, direkt oder über verbundene Zentren) finanziert {n} von {len(funder)} Holdern"], info
