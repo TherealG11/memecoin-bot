@@ -465,3 +465,13 @@ def test_aufsteiger_zol_und_neuer_coin():
     assert not ist_aufsteiger(flach, now)[0]
     dump = dict(zol, transactions={"h1": {"buys": 500, "sells": 2500, "buyers": 400}})
     assert not ist_aufsteiger(dump, now)[0]
+
+
+def test_breit_analyse():
+    from narrativ.holdercheck import breit_analyse
+    stern = {f"h{i}": "HUB" for i in range(9)} | {f"x{i}": f"Q{i}" for i in range(11)}
+    rot, _ = breit_analyse(stern)
+    assert rot and "9 von 20" in rot[0]
+    sauber = {f"h{i}": f"Q{i}" for i in range(20)} | {"a": "Q1"}
+    assert breit_analyse(sauber)[0] == []
+    assert breit_analyse({"a": "Q"})[0] == []   # zu wenige aufgelöst: nicht rot, aber Info

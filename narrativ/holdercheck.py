@@ -110,6 +110,67 @@ async def funding_cluster(http: httpx.AsyncClient, ca: str, url: str, max_holder
     return out
 
 
+BREIT_STICHPROBE, BREIT_MIN_AUFGELOEST, BREIT_MIN_GRUPPE, BREIT_MIN_ANTEIL = 60, 12, 6, 0.25
+_BREIT_CACHE: dict[str, tuple[float, tuple[list[str], str]]] = {}
+
+
+def breit_analyse(funder: dict[str, str]) -> tuple[list[str], str]:
+    """Hart (Amen 22.12.): finanziert EIN Wallet viele der geprüften Holder (Bundler-Stern in der Bubblemap), ist der Coin ein Scam, keine Meldung.
+    Rot ab >= 6 Holdern von derselben Quelle UND >= 25 % der aufgelösten Stichprobe (mindestens 12 aufgelöst)."""
+    from collections import Counter
+    if len(funder) < BREIT_MIN_AUFGELOEST:
+        return [], "breiter Funding-Check nicht prüfbar (zu wenige Geldquellen aufgelöst)"
+    quelle, n = Counter(funder.values()).most_common(1)[0]
+    info = f"breiter Funding-Check: grösste Quelle {quelle[:6]}… finanziert {n} von {len(funder)} geprüften Holdern"
+    if n >= BREIT_MIN_GRUPPE and n / len(funder) >= BREIT_MIN_ANTEIL:
+        return [f"Bundler: eine Wallet ({quelle[:6]}…) finanziert {n} von {len(funder)} Holdern"], info
+    return [], info
+
+
+async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[list[str], str]:
+    """Stichprobe über viele Holder (nicht nur die Top 12): die 30 grössten (ohne den grössten Eintrag = Pool/Kurve) plus 30 zufällige übrige.
+    Braucht Helius (getTokenAccounts, viele Abfragen). 10 Min gemerkt."""
+    import asyncio
+    import random
+    import time
+    hit = _BREIT_CACHE.get(ca)
+    if hit and time.time() - hit[0] < 600:
+        return hit[1]
+
+    async def rpc(m, p):
+        r = (await http.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=25)).json()
+        return r["result"]
+    try:
+        res = await rpc("getTokenAccounts", {"mint": ca, "limit": 1000, "page": 1})
+        konten = sorted(((float(a.get("amount") or 0), a["owner"]) for a in res.get("token_accounts", []) if a.get("owner")), reverse=True)
+        owners = [o for amt, o in konten[1:] if amt > 0]
+        probe = owners[:BREIT_STICHPROBE // 2]
+        rest = owners[BREIT_STICHPROBE // 2:]
+        probe += random.sample(rest, min(len(rest), BREIT_STICHPROBE // 2))
+        sem = asyncio.Semaphore(8)
+
+        async def quelle(owner):
+            async with sem:
+                try:
+                    sigs = await rpc("getSignaturesForAddress", [owner, {"limit": 1000}])
+                    if not sigs or len(sigs) >= 1000:   # alte/aktive Wallets sagen nichts über Bundles
+                        return None
+                    tx = await rpc("getTransaction", [sigs[-1]["signature"], {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}])
+                    for ins in tx["transaction"]["message"]["instructions"]:
+                        pi = ins.get("parsed") if isinstance(ins.get("parsed"), dict) else {}
+                        if ins.get("program") == "system" and pi.get("type") == "transfer" and pi["info"].get("destination") == owner:
+                            return pi["info"]["source"]
+                except Exception:
+                    return None
+                return None
+        res2 = await asyncio.gather(*[quelle(o) for o in probe])
+        out = breit_analyse({o: f for o, f in zip(probe, res2) if f and f != o})
+    except Exception:
+        out = ([], "breiter Funding-Check nicht prüfbar")
+    _BREIT_CACHE[ca] = (time.time(), out)
+    return out
+
+
 def bubblemap_link(ca: str) -> str:
     return f"https://app.bubblemaps.io/sol/token/{ca}"
 
@@ -140,6 +201,9 @@ async def pruefe(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:
         if os.environ.get("HELIUS_API_KEY") and not rot:   # Funding-Cluster (InsightX/Bubblemaps-Art): gemeinsame Geldquelle der Top-Holder
             frot, finfo = await funding_cluster(http, ca, url)
             rot, info = rot + frot, f"{info}; {finfo}"
+            if not rot:   # Bundler-Stern: ein Wallet finanziert viele Holder (breite Stichprobe)
+                brot, binfo = await breit_cluster(http, ca, url)
+                rot, info = rot + brot, f"{info}; {binfo}"
         return rot, info
     except Exception:
         return await _gt_fallback(http, ca)
