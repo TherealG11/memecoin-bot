@@ -608,3 +608,9 @@ def test_sperrliste():
     assert gesperrt("[meteora-damm-v2] Neu: LION", "")
     assert gesperrt("[pumpswap] Neu: Foo", "9pkfSJSojbW5pjTciXpu6Ab3WZBFMPge3UhG5PWhBGgj")
     assert not gesperrt("[pumpswap] Neu: Munara", "6TgoFJeHY1ATAh1ZJPa5AGYBnJqJj22Vecra9g6hpump")
+
+
+def test_enthaelt_ca():
+    from narrativ.belegt import enthaelt_ca
+    assert enthaelt_ca("CA: 6TgoFJeHY1ATAh1ZJPa5AGYBnJqJj22Vecra9g6hpump", "6TgoFJeHY1ATAh1ZJPa5AGYBnJqJj22Vecra9g6hpump")
+    assert not enthaelt_ca("", "abc") and not enthaelt_ca("nur Text", "abc")

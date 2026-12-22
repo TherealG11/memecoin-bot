@@ -68,11 +68,15 @@ async def melde(http, ca: str, k: Kandidat, grund: str, pair: dict, kopien: int 
     tw = info.get("twitter_handle") or ""
     tw = f"https://x.com/{tw}" if tw else ""
     ohne_link = not (tw or echte_website(web))
-    if kopien >= 1:   # gleichnamige Kopien: echter Coin ohne Beleg (CA beim Projekt) nicht bestimmbar, Scam-Kopien nicht melden
-        print(f"[plattformen] {kopien} gleichnamige Kopien, echter nicht belegbar, nicht gemeldet: {k.name} {ca}", flush=True)
-        return False
-    if ohne_link and not fuehrt:
-        print(f"[plattformen] kein X/Website, nicht gemeldet: {k.name} {ca} ({k.dex}, {kopien} gleichnamige, führend: {fuehrt})", flush=True)
+    beleg = ""
+    if kopien >= 1:   # gleichnamige Kopien: nur melden, wenn X-Konto/Website des Projekts diese CA selbst nennt
+        from narrativ.belegt import ca_belegt
+        ok, beleg = await ca_belegt(http, ca, [tw, web])
+        if not ok:
+            print(f"[plattformen] {kopien} gleichnamige, CA nicht beim Projekt belegt, nicht gemeldet: {k.name} {ca}", flush=True)
+            return False
+    elif ohne_link and not fuehrt:
+        print(f"[plattformen] kein X/Website, nicht gemeldet: {k.name} {ca} ({k.dex})", flush=True)
         return False
     h_rot, h_info = await holder_pruefen(http, ca)
     if h_rot:
@@ -87,7 +91,7 @@ async def melde(http, ca: str, k: Kandidat, grund: str, pair: dict, kopien: int 
     await push(http, f"{'[NACH MIGRATION] Läufer' if mig else f'[{k.dex}] Neu'}: {k.name}",
                f"{ca}\n{(time.time() - k.start) / 60:.0f} Min nach Pool-Start, MC {mc/1000:,.1f}K $, Liquidität {liq/1000:,.1f}K $\n{grund}\n"
                f"X: {tw or '-'}\nWebsite: {web or '-'}\n{ti + chr(10) if ti else ''}Holder: {h_info}"
-               f"{zusatz}\nUNSICHER: {'migrierter pump.fun-Coin' if mig else f'früher Coin auf {k.dex} (nicht pump.fun)'}; Echtheit nicht geprüft{chr(10) + cl if cl else ''}", ca)
+               f"{zusatz}\nUNSICHER: {'migrierter pump.fun-Coin' if mig else f'früher Coin auf {k.dex} (nicht pump.fun)'}; Echtheit nicht geprüft{chr(10) + cl if cl else ''}" + (f"\nBELEGT: {beleg}" if beleg else ""), ca)
     return True
 
 

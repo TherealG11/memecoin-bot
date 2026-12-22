@@ -90,6 +90,13 @@ async def melde_momentum(http, ca: str, s: Stat, grund: str, vergangen: float, k
     if kopien >= KOPIE_ANZAHL and not mit_post:
         print(f"[momentum] Kopie-Welle ({kopien} gleichnamige), hier nicht gemeldet: {s.name}", flush=True)
         return False
+    beleg = ""
+    if kopien >= 1:   # Amen: bei gleichnamigen Kopien nur der Coin, dessen CA das X-Konto/die Website des Projekts selbst nennt
+        from narrativ.belegt import ca_belegt
+        ok, beleg = await ca_belegt(http, ca, [s.twitter, s.website])
+        if not ok:
+            print(f"[momentum] {kopien} gleichnamige, CA nicht beim Projekt belegt, nicht gemeldet: {s.name} {ca}", flush=True)
+            return False
     if dev_starts >= DEV_SERIE:
         print(f"[momentum] Dev-Serie ({dev_starts} Starts in 24 Std.), nicht gemeldet: {s.name}", flush=True)
         return False
@@ -107,7 +114,7 @@ async def melde_momentum(http, ca: str, s: Stat, grund: str, vergangen: float, k
     art = "Projekt" if s.projekt else "Meme"
     await push(http, f"{ktag} {art} auf Kurve: {s.name}",
                f"{ca}\n{vergangen/60:.1f} Min nach Start (beobachtet), MC {mc/1000:,.1f}K $\n{grund}\n{konto_txt}\nWebsite: {s.website or '-'}\n"
-               f"Holder: {h_info}\nUNSICHER: frühes Kaufinteresse bei Coin mit {'eigener Website/eigenem X-Konto' if s.projekt else 'X-Link'}; Echtheit nicht geprüft{chr(10) + cl if cl else ''}", ca)
+               f"Holder: {h_info}\nUNSICHER: frühes Kaufinteresse bei Coin mit {'eigener Website/eigenem X-Konto' if s.projekt else 'X-Link'}; Echtheit nicht geprüft{chr(10) + cl if cl else ''}" + (f"\nBELEGT: {beleg}" if beleg else ""), ca)
     return True
 
 
