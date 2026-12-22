@@ -13,11 +13,13 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 import time
 
 import httpx
 import websockets
+from pathlib import Path
 
 from narrativ.core import Coin, Waves, evaluate, keywords, pick_original
 
@@ -153,8 +155,21 @@ async def _wiederhole(http, topic: str, headers: dict, title: str, text: str, ab
             return
 
 
+def gesperrt(title: str, ca: str) -> bool:
+    """Sperrliste (narrativ/sperre.json): vom Nutzer als Scam bestätigte CAs und Ticker-Namen werden nie gesendet."""
+    try:
+        d = json.loads((Path(__file__).parent / "sperre.json").read_text())
+    except Exception:
+        return False
+    m = re.search(r"(?:Neu|Läufer|Welle|Aufsteiger)[^:]*:\s*\$?([^\s:]+)", title)
+    return (bool(ca) and ca in d.get("cas", [])) or bool(m and m.group(1).upper() in [n.upper() for n in d.get("namen", [])])
+
+
 async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
     print(f"\n=== {title} ===\n{text}\n", flush=True)
+    if gesperrt(title, ca):
+        print(f"[push] SPERRLISTE: nicht gesendet: {title} {ca}", flush=True)
+        return
     if "Holder nicht prüfbar" in text:   # Amen: ohne Holder-Prüfung keine Meldung
         print(f"[push] nicht gesendet, Holder nicht prüfbar: {title}", flush=True)
         return
