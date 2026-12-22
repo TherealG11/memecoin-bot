@@ -68,6 +68,9 @@ async def melde(http, ca: str, k: Kandidat, grund: str, pair: dict, kopien: int 
     tw = info.get("twitter_handle") or ""
     tw = f"https://x.com/{tw}" if tw else ""
     ohne_link = not (tw or echte_website(web))
+    if kopien >= 1:   # gleichnamige Kopien: echter Coin ohne Beleg (CA beim Projekt) nicht bestimmbar, Scam-Kopien nicht melden
+        print(f"[plattformen] {kopien} gleichnamige Kopien, echter nicht belegbar, nicht gemeldet: {k.name} {ca}", flush=True)
+        return False
     if ohne_link and not fuehrt:
         print(f"[plattformen] kein X/Website, nicht gemeldet: {k.name} {ca} ({k.dex}, {kopien} gleichnamige, führend: {fuehrt})", flush=True)
         return False
@@ -134,7 +137,7 @@ async def main_async(a):
                         k.gemeldet = True
                         gemeldet_t.append(now)
                         gleich = [o for o in kand.values() if o.name.lower() == k.name.lower()]
-                        fuehrt = k.liq >= 10_000 and k.liq >= max(o.liq for o in gleich)   # unter Namens-Kopien nur der mit der grössten Liquidität
+                        fuehrt = k.liq >= 10_000 and len(gleich) == 1   # Amen: Liquidität/MC/Holder sind per Bots manipulierbar, bei gleichnamigen Kopien ist der echte nicht belegbar -> ohne Link keiner
                         asyncio.create_task(melde(http, ca, k, grund, p, len(gleich) - 1, fuehrt))
 
     async with httpx.AsyncClient() as http:

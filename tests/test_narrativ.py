@@ -600,3 +600,11 @@ def test_kohorte_lion_score_munara():
     assert ok(lion)[0] >= 20 and ok(score)[0] >= 12
     n, m = ok(munara)
     assert n <= 5 and m == 40
+
+
+def test_sperrliste():
+    from narrativ.scanner import gesperrt
+    assert gesperrt("[pumpswap] Neu: SCORE", "x")
+    assert gesperrt("[meteora-damm-v2] Neu: LION", "")
+    assert gesperrt("[pumpswap] Neu: Foo", "9pkfSJSojbW5pjTciXpu6Ab3WZBFMPge3UhG5PWhBGgj")
+    assert not gesperrt("[pumpswap] Neu: Munara", "6TgoFJeHY1ATAh1ZJPa5AGYBnJqJj22Vecra9g6hpump")
