@@ -70,6 +70,22 @@ async def main(ca: str):
         return await ntfy_verlauf()
     if ca.startswith("w:"):
         return await wallets(ca[2:])
+    if ca.startswith("v:"):
+        from narrativ.vertrauen import x_vertrauen, profil
+        ca = ca[2:]
+        async with httpx.AsyncClient() as http:
+            links = []
+            for p in (await http.get(f"https://api.dexscreener.com/tokens/v1/solana/{ca}", timeout=20)).json()[:3]:
+                inf = p.get("info") or {}
+                links += [x.get("url") for x in inf.get("socials") or []] + [x.get("url") for x in inf.get("websites") or []]
+            info = (await http.get(f"https://api.geckoterminal.com/api/v2/networks/solana/tokens/{ca}/info", timeout=20)).json()
+            a = (info.get("data") or {}).get("attributes") or {}
+            if a.get("twitter_handle"):
+                links.append("https://x.com/" + a["twitter_handle"])
+            links = list(dict.fromkeys(l for l in links if l))
+            print("Links:", links, flush=True)
+            print("X-Vertrauen:", await x_vertrauen(http, links), flush=True)
+        return
     if ca.startswith("b:"):
         from narrativ.belegt import ca_belegt
         ca = ca[2:]
