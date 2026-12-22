@@ -21,7 +21,8 @@ from narrativ.scanner import push
 
 GT = "https://api.geckoterminal.com/api/v2/networks/solana"
 DS = "https://api.dexscreener.com/tokens/v1/solana/"
-UEBERSPRINGEN = {"pump-fun", "pumpswap"}   # pump.fun: eigene Melder; pumpswap = migrierte Coins (Welle)
+# Übersprungen: pump.fun (eigene Melder) und Pumpswap-Pools von pump.fun-Coins (CA endet auf "pump" = migriert, Welle).
+# Pumpswap-Pools anderer CA (z. B. OBLIT, anderswo gestartet) bleiben im Blick.
 BEOBACHTEN_S = 2 * 3600
 MAX_BEOBACHTET = 400
 MAX_POOL_ALTER_MIN = 30        # nur wirklich neue Pools aufnehmen
@@ -46,7 +47,7 @@ def pool_zu_kandidat(pool: dict, now: float) -> tuple[str, Kandidat] | None:
         created = calendar.timegm(time.strptime(a["pool_created_at"][:19], "%Y-%m-%dT%H:%M:%S"))
     except (KeyError, ValueError, IndexError):
         return None
-    if dex in UEBERSPRINGEN or (now - created) / 60 > MAX_POOL_ALTER_MIN:
+    if dex == "pump-fun" or (dex == "pumpswap" and ca.endswith("pump")) or (now - created) / 60 > MAX_POOL_ALTER_MIN:
         return None
     return ca, Kandidat((a.get("name") or "?").split(" / ")[0], dex, created)
 
