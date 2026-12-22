@@ -123,6 +123,8 @@ def breit_analyse(funder: dict[str, str], eltern: dict[str, str] | None = None, 
     gesamt = len(funder) + organisch   # organisch = alte, aktive Wallets (>= 1000 Transaktionen oder älter als 7 Tage): keine frischen Bundle-Wallets
     if gesamt < BREIT_MIN_AUFGELOEST or not funder and not organisch:
         return [], f"breiter Funding-Check nicht prüfbar (nur {gesamt} Wallets eingeordnet)"
+    if not funder:   # alle eingeordneten Wallets alt/organisch: nichts Verdächtiges
+        return [], f"breiter Funding-Check: grösste Quelle - finanziert 0 von {gesamt} geprüften Holdern ({organisch} alte Wallets)"
     eltern = eltern or {}
     # verbundene Zentren: Quellen, die selbst von derselben Wallet finanziert wurden, zählen als eine Gruppe
     quelle, n = Counter(eltern.get(f, f) for f in funder.values()).most_common(1)[0]
