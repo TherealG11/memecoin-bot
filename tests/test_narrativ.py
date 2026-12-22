@@ -568,3 +568,9 @@ def test_breit_organisch():
     f2 = {f"h{i}": "HUB" for i in range(9)} | {f"x{i}": f"Q{i}" for i in range(3)}
     assert breit_analyse(f2, None, None, 5)[0]
     assert "nicht prüfbar" in breit_analyse({}, None, None, 0)[1]
+
+
+def test_breit_nur_alte_wallets():
+    from narrativ.holdercheck import breit_analyse
+    rot, info = breit_analyse({}, None, None, 30)
+    assert rot == [] and "grösste Quelle" in info and "nicht prüfbar" not in info
