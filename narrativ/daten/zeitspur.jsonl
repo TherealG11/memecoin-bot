@@ -82,3 +82,13 @@
 {"t": 1798022952.5, "ca": "9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump", "schritt": "push_start", "titel": "Älterer Coin springt: 67"}
 {"t": 1798022952.6, "ca": "9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump", "schritt": "x_vertrauen", "ok": true}
 {"t": 1798022952.6, "ca": "9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798045771.6, "ca": "AZsHEMXd36Bj1EMNXhowJajpUXzrKcK57wW4ZGXVa7yR", "schritt": "push_start", "titel": "[REVIVAL] Welle: GUAC"}
+{"t": 1798045777.8, "ca": "AZsHEMXd36Bj1EMNXhowJajpUXzrKcK57wW4ZGXVa7yR", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798045833.5, "ca": "3E1ziWngNNErdvAb4VzmhPsPYLEwjejJ3A8PmNa5pump", "schritt": "beobachtet_ab", "name": "Clawd"}
+{"t": 1798045856.1, "ca": "BHMbEoj6XCpV3mq9xttVvGx7SYqvfF9dnvVGrWPvpump", "schritt": "beobachtet_ab", "name": "Clawd"}
+{"t": 1798046140.0, "ca": "EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump", "schritt": "push_start", "titel": "Älterer Coin springt: Imagine"}
+{"t": 1798046140.3, "ca": "EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798046140.3, "ca": "EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798046153.4, "ca": "EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump", "schritt": "push_start", "titel": "[REVIVAL] Welle: Imagine"}
+{"t": 1798046153.4, "ca": "EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798046159.4, "ca": "EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump", "schritt": "bundler_fertig", "frei": true}
