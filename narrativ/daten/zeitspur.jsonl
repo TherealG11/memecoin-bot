@@ -100,3 +100,15 @@
 {"t": 1798048836.0, "ca": "5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump", "schritt": "push_start", "titel": "[REVIVAL] Welle: Pilly"}
 {"t": 1798048836.2, "ca": "5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump", "schritt": "x_vertrauen", "ok": true}
 {"t": 1798048836.2, "ca": "5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798049613.2, "ca": "24bkuEAwYSRTTetHw1sYP4zpxby3UjjzoZ2JWUympump", "schritt": "push_start", "titel": "[NACH MIGRATION] Kopie-Welle: Kekius Max"}
+{"t": 1798049619.7, "ca": "24bkuEAwYSRTTetHw1sYP4zpxby3UjjzoZ2JWUympump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798049759.1, "ca": "43vHnS5RqL43gfxHfUYhmuwoxhreVabtkmJztw8Jpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Läufer: CYBERRAZER"}
+{"t": 1798049759.1, "ca": "43vHnS5RqL43gfxHfUYhmuwoxhreVabtkmJztw8Jpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798049826.6, "ca": "FThrNpdic79XRV6i9aCWQ2UTp7oRQuCXAgUWtZR2cs42", "schritt": "push_start", "titel": "Älterer Coin springt: KM"}
+{"t": 1798049831.9, "ca": "FThrNpdic79XRV6i9aCWQ2UTp7oRQuCXAgUWtZR2cs42", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798050283.2, "ca": "FThrNpdic79XRV6i9aCWQ2UTp7oRQuCXAgUWtZR2cs42", "schritt": "push_start", "titel": "[REVIVAL] Welle: KM"}
+{"t": 1798050285.5, "ca": "2Uwte4c9ZnRACas6Miq6bR8zx8n8Psgu11Vn5htHpump", "schritt": "push_start", "titel": "[REVIVAL] Welle: PROS"}
+{"t": 1798050289.7, "ca": "FThrNpdic79XRV6i9aCWQ2UTp7oRQuCXAgUWtZR2cs42", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798050291.8, "ca": "2Uwte4c9ZnRACas6Miq6bR8zx8n8Psgu11Vn5htHpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798050302.9, "ca": "5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump", "schritt": "push_start", "titel": "Älterer Coin springt: Pilly"}
+{"t": 1798050309.3, "ca": "5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump", "schritt": "x_vertrauen", "ok": false}
