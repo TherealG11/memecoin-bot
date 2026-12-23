@@ -117,3 +117,10 @@
 {"t": 1798051079.8, "ca": "2Uwte4c9ZnRACas6Miq6bR8zx8n8Psgu11Vn5htHpump", "schritt": "bundler_fertig", "frei": true}
 {"t": 1798053571.0, "ca": "6QRAWF34i1rEXquij8iz7jFiXWC3HxRa6FfRNJk5pump", "schritt": "beobachtet_ab", "name": "Mumbot"}
 {"t": 1798053612.7, "ca": "2nbuxN7kepyhH78oeZt97g8js2F4DBJgrAvJZfQzpump", "schritt": "beobachtet_ab", "name": "DOGGO"}
+{"t": 1798054661.6, "ca": "Hmonn6V5txqdG5sgjQs4nWLRFhqT3oySh1iC4j78urPU", "schritt": "push_start", "titel": "Älterer Coin springt: TA"}
+{"t": 1798054661.8, "ca": "Hmonn6V5txqdG5sgjQs4nWLRFhqT3oySh1iC4j78urPU", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798054661.8, "ca": "Hmonn6V5txqdG5sgjQs4nWLRFhqT3oySh1iC4j78urPU", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798054777.0, "ca": "Az8u8yBpY2mgch5DH4sQd1RFgTRg6eabKwtDPK5Vpump", "schritt": "push_start", "titel": "Älterer Coin springt: Ollie"}
+{"t": 1798054783.2, "ca": "Az8u8yBpY2mgch5DH4sQd1RFgTRg6eabKwtDPK5Vpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798055085.1, "ca": "Hmonn6V5txqdG5sgjQs4nWLRFhqT3oySh1iC4j78urPU", "schritt": "push_start", "titel": "[REVIVAL] Welle: TA"}
+{"t": 1798055091.5, "ca": "Hmonn6V5txqdG5sgjQs4nWLRFhqT3oySh1iC4j78urPU", "schritt": "x_vertrauen", "ok": false}
