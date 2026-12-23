@@ -112,3 +112,6 @@
 {"t": 1798050291.8, "ca": "2Uwte4c9ZnRACas6Miq6bR8zx8n8Psgu11Vn5htHpump", "schritt": "x_vertrauen", "ok": false}
 {"t": 1798050302.9, "ca": "5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump", "schritt": "push_start", "titel": "Älterer Coin springt: Pilly"}
 {"t": 1798050309.3, "ca": "5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798051079.8, "ca": "2Uwte4c9ZnRACas6Miq6bR8zx8n8Psgu11Vn5htHpump", "schritt": "push_start", "titel": "Älterer Coin springt: PROS"}
+{"t": 1798051079.8, "ca": "2Uwte4c9ZnRACas6Miq6bR8zx8n8Psgu11Vn5htHpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798051079.8, "ca": "2Uwte4c9ZnRACas6Miq6bR8zx8n8Psgu11Vn5htHpump", "schritt": "bundler_fertig", "frei": true}
