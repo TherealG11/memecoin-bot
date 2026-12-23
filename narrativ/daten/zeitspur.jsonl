@@ -128,3 +128,8 @@
 {"t": 1798057508.4, "ca": "2EmgVnieCArVjFbQTbiSsfCXWVU99e7TqD37vkABdSob", "schritt": "beobachtet_ab", "name": "Santa Optimus"}
 {"t": 1798057535.6, "ca": "Fqk1HUjchkWv3xUNZZLj8yoLS8KkN4LHWhFUoywZpump", "schritt": "beobachtet_ab", "name": "ARC8"}
 {"t": 1798057562.3, "ca": "6craNUHLGYMo8Z8qPx39KpXNiKquzsdTwqWMatYKpump", "schritt": "beobachtet_ab", "name": "Tigre"}
+{"t": 1798057854.6, "ca": "EbtrCxYmmcDQyWqn3ZkHeKWSZWUsYqmkN3FCCRQSpump", "schritt": "push_start", "titel": "[KURVE 43 %] Meme: Outpost"}
+{"t": 1798057854.8, "ca": "EbtrCxYmmcDQyWqn3ZkHeKWSZWUsYqmkN3FCCRQSpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798057854.8, "ca": "EbtrCxYmmcDQyWqn3ZkHeKWSZWUsYqmkN3FCCRQSpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798058456.5, "ca": "GhupDPcWSYhkSdAqv4NVDxSSN2ypAyGZdumKYqsHpump", "schritt": "push_start", "titel": "[KURVE 54 %] Projekt: T2E"}
+{"t": 1798058462.7, "ca": "GhupDPcWSYhkSdAqv4NVDxSSN2ypAyGZdumKYqsHpump", "schritt": "x_vertrauen", "ok": false}
