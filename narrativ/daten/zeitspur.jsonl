@@ -139,3 +139,8 @@
 {"t": 1798059412.0, "ca": "BKXtSJWJk8s6DGEv71a3HohqHMhzn1iXLAzxMm6ZXjmy", "schritt": "push_start", "titel": "[REVIVAL] Welle: GPRO"}
 {"t": 1798059414.8, "ca": "BKXtSJWJk8s6DGEv71a3HohqHMhzn1iXLAzxMm6ZXjmy", "schritt": "x_vertrauen", "ok": true}
 {"t": 1798059414.8, "ca": "BKXtSJWJk8s6DGEv71a3HohqHMhzn1iXLAzxMm6ZXjmy", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798060490.1, "ca": "6ZDaKvguvWEURSi6tE8YfgDjgPv8TcHPd9pPqyT2pump", "schritt": "push_start", "titel": "[KURVE 16 %] Projekt: CUBS"}
+{"t": 1798060496.5, "ca": "6ZDaKvguvWEURSi6tE8YfgDjgPv8TcHPd9pPqyT2pump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798060610.5, "ca": "HUgWgN5AtKpCXfb8iD5PJWkmZiQ97iUX6UKBV1Pvpump", "schritt": "push_start", "titel": "[KURVE 34 %] Projekt: RESISTANCE"}
+{"t": 1798060610.6, "ca": "HUgWgN5AtKpCXfb8iD5PJWkmZiQ97iUX6UKBV1Pvpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798061358.4, "ca": "3qChqGHDjmBnx6weQG8qt1Gbw1e5Abm2PRkPjaA8pump", "schritt": "beobachtet_ab", "name": "GIWAdex"}
