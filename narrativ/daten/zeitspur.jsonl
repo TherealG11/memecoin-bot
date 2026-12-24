@@ -156,3 +156,5 @@
 {"t": 1798073708.9, "ca": "258Aex5rd2F7jHpyuVJbvsVd8gFprLftDSv7gM3spump", "schritt": "push_start", "titel": "Älterer Coin springt: xQc"}
 {"t": 1798073717.2, "ca": "258Aex5rd2F7jHpyuVJbvsVd8gFprLftDSv7gM3spump", "schritt": "x_vertrauen", "ok": true}
 {"t": 1798073717.2, "ca": "258Aex5rd2F7jHpyuVJbvsVd8gFprLftDSv7gM3spump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798074742.6, "ca": "H9yaab4xL3FEm2ftiG3vBt7LLE8KpRtUU9ZX5LxauFKZ", "schritt": "push_start", "titel": "[orca] Neu: DOUGH"}
+{"t": 1798074742.6, "ca": "H9yaab4xL3FEm2ftiG3vBt7LLE8KpRtUU9ZX5LxauFKZ", "schritt": "x_vertrauen", "ok": false}
