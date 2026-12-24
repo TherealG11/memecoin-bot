@@ -167,3 +167,6 @@
 {"t": 1798082599.6, "ca": "GuKvKLGxyL2zYrJqvsFn4qCsUEXYTLcPbNCT7nBLpump", "schritt": "beobachtet_ab", "name": "Christmas Money"}
 {"t": 1798082989.8, "ca": "qWig6qBPhVStpR9sUrPwaG5r5LyFs1X4ciPdCNAKuj5", "schritt": "push_start", "titel": "Älterer Coin springt: MIMI"}
 {"t": 1798082998.3, "ca": "qWig6qBPhVStpR9sUrPwaG5r5LyFs1X4ciPdCNAKuj5", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798085114.8, "ca": "6CkoQJ7BQgs7yhoZ44Q1ALWyvveoUPTLX1gMDBQnpump", "schritt": "push_start", "titel": "[KURVE 71 %] Meme: TWITCHMAS"}
+{"t": 1798085114.9, "ca": "6CkoQJ7BQgs7yhoZ44Q1ALWyvveoUPTLX1gMDBQnpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798085114.9, "ca": "6CkoQJ7BQgs7yhoZ44Q1ALWyvveoUPTLX1gMDBQnpump", "schritt": "bundler_fertig", "frei": true}
