@@ -55,7 +55,7 @@ jobs:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
           PUMPPORTAL_API_KEY: ${{ secrets.PUMPPORTAL_API_KEY }}
-          X_MAX_USD_DAY: "0.50"
+          X_MAX_USD_DAY: "0.10"   # gilt pro Lauf (Zähler startet jedes Mal neu), 5 geplante Läufe = höchstens 0,50 $ am Tag
           X_MAX_USD_MONTH: "10"
           NACHT_VON: ${{ vars.NACHT_VON || '23' }}
           NACHT_BIS: ${{ vars.NACHT_BIS || '8' }}
