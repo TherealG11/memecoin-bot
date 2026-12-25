@@ -25,3 +25,6 @@ Fragt alle 2 Min GeckoTerminal (trending und neue Pools) ab, holt pro Coin Websi
 
 ## X-Prüfung (bezahlt, nur für gute Kandidaten)
 `narrativ/xcheck.py` fragt die X-API nur für Coins ab, die alle anderen Filter schon bestanden haben (keine roten Signale). Geprüft werden Follower, Konto-Alter und ob das verlinkte Konto die CA selbst gepostet hat. Ohne Secret `X_BEARER_TOKEN` passiert nichts. Limits: `X_MAX_USD_DAY` (0,50 $) und `X_MAX_USD_MONTH` (10 $), der Zähler liegt in `narrativ/x_ausgaben.json`. In GitHub Actions gilt der Zähler nur pro Lauf (das Limit pro Tag/Lauf schützt dann). Kostenannahme: 0,01 $ pro Konto-Abfrage, 0,005 $ pro gelesenem Post.
+
+## Wallet-Check (`holdercheck.wallet_check`)
+Läuft bei jeder Holder-Prüfung und im strengen Tor vor den Helius-Checks. Eine kostenlose Jupiter-Abfrage liefert für die 100 grössten Wallets, wer sie wann zum ersten Mal finanziert hat. Keine Meldung, wenn mindestens 25 % der Wallets innerhalb von 1,5 Tagen finanziert wurden (Bot-Farm), wenn mindestens 40 Wallets sich Geldquellen teilen (Gruppen ab 3) oder solche Gruppen mindestens 25 % des Supplys halten. Börsen zählen auch als gemeinsame Quelle, einzelne saubere Coins können deshalb durchfallen. Antwortet Jupiter nicht, entscheiden die bisherigen Checks allein.
