@@ -251,3 +251,6 @@
 {"t": 1798178740.7, "ca": "FYgaJcuqXyL7RWdpgUHcxc2Lx74hDUyhuvEAAMv8pump", "schritt": "push_start", "titel": "[KURVE 99 %] Projekt: JELLYT"}
 {"t": 1798178740.9, "ca": "FYgaJcuqXyL7RWdpgUHcxc2Lx74hDUyhuvEAAMv8pump", "schritt": "x_vertrauen", "ok": true}
 {"t": 1798178740.9, "ca": "FYgaJcuqXyL7RWdpgUHcxc2Lx74hDUyhuvEAAMv8pump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798180510.9, "ca": "GARmxDnHDXWZKuxsth5Ma8Uy7mSnjut7JHjn4bBApump", "schritt": "push_start", "titel": "[KURVE 37 %] Projekt: 2027"}
+{"t": 1798180511.5, "ca": "GARmxDnHDXWZKuxsth5Ma8Uy7mSnjut7JHjn4bBApump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798180952.9, "ca": "AbKULDY6uEAy4xkUNnZZeyyPHaRgH4RYhhtqDo8hpump", "schritt": "beobachtet_ab", "name": "nousball"}
