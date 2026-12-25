@@ -267,3 +267,6 @@
 {"t": 1798207821.8, "ca": "7Cx9SojKXjyJgTUb5XS5hGLYfAtZhQSzvLWtLtm5xmas", "schritt": "beobachtet_ab", "name": "Never Closed"}
 {"t": 1798207835.3, "ca": "FTd7eGndbcfKzSdqMZNjmv7waeoLQHr7evQm7LXMpump", "schritt": "beobachtet_ab", "name": "JellyPay"}
 {"t": 1798207968.7, "ca": "PWonVcuFCbTXgZ4LTZk7RDSEmqWdZuN8D6kYwZTpump", "schritt": "ausgeloest", "name": "Elonmas", "nach_s": 160, "grund": "letzte 5 Min: 138 Käufe, 21 Verkäufe, Volumen 3.5K $"}
+{"t": 1798209069.6, "ca": "7iX4yQ4zTraFSRXEGpF89emA9xGrhgv6jX57dMENpump", "schritt": "push_start", "titel": "Älterer Coin springt: brainrot"}
+{"t": 1798209069.8, "ca": "7iX4yQ4zTraFSRXEGpF89emA9xGrhgv6jX57dMENpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798209069.8, "ca": "7iX4yQ4zTraFSRXEGpF89emA9xGrhgv6jX57dMENpump", "schritt": "bundler_fertig", "frei": true}
