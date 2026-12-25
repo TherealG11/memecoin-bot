@@ -249,6 +249,62 @@ async def breit_cluster(http: httpx.AsyncClient, ca: str, url: str) -> tuple[lis
     return out
 
 
+WALLET_MIN, WALLET_KOHORTE = 20, 0.25                  # erst ab 20 Wallets mit bekanntem Datum; >= 25 % gleichzeitig zum ersten Mal finanziert
+WALLET_GRUPPE = 3                                      # ab so vielen Holdern mit derselben Geldquelle zählt sie als Gruppe
+WALLET_GRUPPEN_MAX, WALLET_GRUPPEN_ANTEIL = 40, 0.25   # so viele der Top 100 in Gruppen, oder Gruppen halten so viel des Supplys
+_WALLET_CACHE: dict[str, tuple[float, tuple[list[str], str]]] = {}
+
+
+def wallet_analyse(holders: list[dict], supply: float | None) -> tuple[list[str], str]:
+    """holders: die Top 100 von Jupiter, je Wallet mit Geldquelle und Zeitpunkt der ersten Einzahlung. Pools (mit «tags») zählen nicht.
+    Schwellen aus 128 Coins vom 25.12.2026: Bot-Farmen 29-100 % gleichzeitig finanziert (WHATX 88/88, SANT 96/99, JESUS 59/99, DSI 29/99),
+    normale Coins fast immer unter 15 % (SOU 3/96, Pilly 3/84). Ohne supply wird der Anteil der Gruppen nicht geprüft."""
+    from collections import defaultdict
+    from datetime import datetime
+    zeiten, gruppen, n = [], defaultdict(list), 0
+    for h in holders:
+        if h.get("tags"):
+            continue
+        n += 1
+        a = h.get("addressInfo") or {}
+        if a.get("fundingBlockTime"):
+            zeiten.append(datetime.fromisoformat(a["fundingBlockTime"].replace("Z", "+00:00")).timestamp())
+        if a.get("fundingAddress"):
+            gruppen[a["fundingAddress"]].append(float(h.get("amount") or 0))
+    gleich, datiert = kohorte(zeiten)
+    if datiert < WALLET_MIN:
+        return [], f"Wallet-Check nicht prüfbar (nur {datiert} Wallets mit Datum)"
+    gross = [g for g in gruppen.values() if len(g) >= WALLET_GRUPPE]
+    in_gruppen = sum(len(g) for g in gross)
+    anteil = sum(sum(g) for g in gross) / supply if supply else 0.0
+    rot = []
+    if gleich / datiert >= WALLET_KOHORTE:
+        rot.append(f"Bot-Farm: {gleich} von {datiert} Top-Wallets fast gleichzeitig zum ersten Mal finanziert")
+    if in_gruppen >= WALLET_GRUPPEN_MAX or anteil >= WALLET_GRUPPEN_ANTEIL:
+        rot.append(f"Bundler: {in_gruppen} von {n} Top-Wallets teilen sich Geldquellen" + (f", zusammen {anteil:.0%} des Supplys" if supply else ""))
+    return rot, (f"Wallet-Check Top {n}: {gleich}/{datiert} gleichzeitig finanziert, {in_gruppen} mit geteilter Geldquelle"
+                 + (f" ({anteil:.0%} des Supplys)" if supply else ""))
+
+
+async def wallet_check(http: httpx.AsyncClient, ca: str, supply: float | None = None) -> tuple[list[str], str]:
+    """Eine kostenlose Jupiter-Abfrage statt rund 100 Helius-Abfragen, deshalb vor den teuren Checks. Fällt sie aus, ist das kein rotes Signal:
+    funding_cluster und breit_cluster prüfen dann wie bisher. Ergebnis 10 Min gemerkt."""
+    import time
+    hit = _WALLET_CACHE.get(ca)
+    if hit and time.time() - hit[0] < 600:
+        return hit[1]
+    try:
+        r = await http.get(f"https://datapi.jup.ag/v1/holders/{ca}", timeout=15)
+        r.raise_for_status()
+        out = wallet_analyse(r.json().get("holders") or [], supply)
+    except Exception as e:
+        print(f"[holder] Wallet-Check Fehler {type(e).__name__} {e}", flush=True)
+        return [], "Wallet-Check nicht prüfbar"
+    if "nicht prüfbar" not in out[1]:
+        _WALLET_CACHE[ca] = (time.time(), out)
+    return out
+
+
 async def breit_tor(http: httpx.AsyncClient, ca: str) -> tuple[bool, str]:
     """Strenger Modus (Amen 22.12.): gemeldet wird nur, wenn der breite Bundler-Check erfolgreich lief UND sauber war. Im Zweifel nicht melden.
     Gibt (durchgelassen, Grund) zurück. Ohne Helius-Schlüssel nie durchgelassen."""
@@ -256,6 +312,9 @@ async def breit_tor(http: httpx.AsyncClient, ca: str) -> tuple[bool, str]:
         return True, "strenger Modus aus"
     if not os.environ.get("HELIUS_API_KEY"):
         return False, "kein Helius-Schlüssel"
+    wrot, _ = await wallet_check(http, ca)
+    if wrot:
+        return False, wrot[0]
     rot, info = await breit_cluster(http, ca, "https://mainnet.helius-rpc.com/?api-key=" + os.environ["HELIUS_API_KEY"])
     if rot:
         return False, rot[0]
@@ -291,6 +350,9 @@ async def pruefe(http: httpx.AsyncClient, ca: str) -> tuple[list[str], str]:
         sup = float((await rpc("getTokenSupply", [ca]))["value"]["uiAmount"])
         la = (await rpc("getTokenLargestAccounts", [ca]))["value"]
         rot, info = analyse([float(a["uiAmount"]) for a in la], sup)
+        if not rot:   # Bot-Farm oder geteilte Geldquellen unter den Top 100: billig, deshalb vor den Helius-Checks
+            rot, winfo = await wallet_check(http, ca, sup)
+            info = f"{info}; {winfo}"
         if os.environ.get("HELIUS_API_KEY") and not rot:   # Funding-Cluster (InsightX/Bubblemaps-Art): gemeinsame Geldquelle der Top-Holder
             frot, finfo = await funding_cluster(http, ca, url)
             rot, info = rot + frot, f"{info}; {finfo}"

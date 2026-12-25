@@ -602,6 +602,73 @@ def test_kohorte_lion_score_munara():
     assert n <= 5 and m == 40
 
 
+def _halter(n, zeit, quelle, menge=1.0):
+    from datetime import datetime, timezone
+    return [{"address": f"w{i}", "amount": menge, "addressInfo": {
+        "fundingAddress": quelle(i), "fundingBlockTime": datetime.fromtimestamp(zeit(i), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}} for i in range(n)]
+
+
+def test_wallet_analyse():
+    from narrativ.holdercheck import wallet_analyse
+    t0, tag = 1_790_000_000, 86400
+    alt = lambda i: t0 - i * 5 * tag
+    eigene = lambda i: f"Q{i}"
+    pool = {"address": "P", "amount": 900.0, "tags": [{"id": "Pool"}], "addressInfo": {"fundingAddress": "Q0", "fundingBlockTime": "2026-12-25T10:00:00Z"}}
+    rot, info = wallet_analyse([pool] + _halter(90, alt, eigene), 1000)
+    assert rot == [] and "Top 90" in info                                               # Pool zählt nicht mit
+    rot, _ = wallet_analyse(_halter(90, lambda i: t0 - i * 60 if i < 30 else alt(i), eigene), 1000)
+    assert len(rot) == 1 and "Bot-Farm: 3" in rot[0]                                     # 30+ von 90 gleichzeitig finanziert
+    assert wallet_analyse(_halter(90, lambda i: t0 - i * 60 if i < 12 else alt(i), eigene), 1000)[0] == []
+    rot, _ = wallet_analyse(_halter(90, alt, lambda i: f"Q{i // 3}" if i < 42 else f"X{i}"), 100_000)
+    assert len(rot) == 1 and "42 von 90" in rot[0]                                       # viele kleine Gruppen
+    gruppe = _halter(90, alt, lambda i: "HUB" if i < 6 else f"X{i}", 50.0)
+    assert "30%" in wallet_analyse(gruppe, 1000)[0][0]                                   # wenige Wallets, aber grosser Anteil
+    assert wallet_analyse(gruppe, None)[0] == []                                         # ohne Supply kein Anteil
+    rot, info = wallet_analyse(_halter(10, lambda i: t0, eigene), 1000)
+    assert rot == [] and "nicht prüfbar" in info
+
+
+def test_wallet_check_stoppt_vor_helius(monkeypatch):
+    import asyncio
+    import httpx
+    from narrativ import holdercheck as hc
+    monkeypatch.setenv("HELIUS_API_KEY", "x")
+    monkeypatch.delenv("STRENG", raising=False)
+    farm = _halter(90, lambda i: 1_790_000_000 - i, lambda i: f"Q{i}")
+
+    async def nie(*a):
+        raise AssertionError("teurer Helius-Check trotz rotem Wallet-Check")
+
+    def server(jupiter):
+        def h(req):
+            if "jup.ag" in str(req.url):
+                return jupiter
+            if b"getTokenSupply" in req.content:
+                return httpx.Response(200, json={"result": {"value": {"uiAmount": 1000.0}}})
+            return httpx.Response(200, json={"result": {"value": [{"uiAmount": 300.0}] + [{"uiAmount": 10.0 - i} for i in range(9)]}})
+        return httpx.AsyncClient(transport=httpx.MockTransport(h))
+
+    async def lauf(fn, jupiter):
+        hc._WALLET_CACHE.clear()
+        async with server(jupiter) as c:
+            return await fn(c, "CAW")
+    monkeypatch.setattr(hc, "funding_cluster", nie)
+    monkeypatch.setattr(hc, "breit_cluster", nie)
+    ok = httpx.Response(200, json={"holders": farm})
+    assert "Bot-Farm" in asyncio.run(lauf(hc.pruefe, ok))[0][0]
+    frei, grund = asyncio.run(lauf(hc.breit_tor, ok))
+    assert not frei and "Bot-Farm" in grund
+
+    async def sauber(*a):
+        return [], "breiter Funding-Check: grösste Quelle ABCDEF… finanziert 1 von 30 geprüften Holdern"
+    monkeypatch.setattr(hc, "funding_cluster", sauber)
+    monkeypatch.setattr(hc, "breit_cluster", sauber)
+    kaputt = httpx.Response(503)                                                         # Jupiter weg: bisherige Checks entscheiden
+    rot, info = asyncio.run(lauf(hc.pruefe, kaputt))
+    assert rot == [] and "Wallet-Check nicht prüfbar" in info
+    assert asyncio.run(lauf(hc.breit_tor, kaputt))[0] is True
+
+
 def test_sperrliste():
     from narrativ.scanner import gesperrt
     assert gesperrt("[pumpswap] Neu: SCORE", "x")
