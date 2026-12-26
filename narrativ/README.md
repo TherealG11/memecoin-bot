@@ -28,11 +28,11 @@ Meldet neue Pump.fun-Coins mit einem echten Projekt so früh wie möglich, meist
 - **Projekt:** eigene Domain, die etwas erklärt, und ein X-Konto, das zu Domain oder Namen passt. Links auf fremde Seiten zählen nicht.
 - **Zeitpunkt:** sobald der Coin in den ersten 6 Minuten 12.500 $ MC erreicht und 12 Sekunden hält. Andere Marke: Repository-Variable `PROJEKT_MIN_MC`.
 - **Kein Ausschlussgrund:** Halterzahl, Bundler, kleines X-Konto. Bundler stehen als HINWEIS in der Meldung.
-- **Scam-Grenze (keine Meldung):** Dev hatte 8 % oder mehr, Dev und von ihm bezahlte Wallets halten zusammen 20 % oder mehr, 70 % oder mehr in den ersten 2 Sekunden gekauft, Dev hat schon mehr als 2 Coins gestartet, Kopie, Website tot oder leer, X-Konto existiert nicht.
+- **Scam-Grenze (keine Meldung):** Dev hatte 8 % oder mehr, Dev und von ihm bezahlte Wallets halten zusammen 20 % oder mehr, 70 % oder mehr in den ersten 2 Sekunden gekauft, Dev hat schon mehr als 2 Coins gestartet, Kopie (gleiche Website wie ein grösserer Coin), Website tot oder leer, X-Konto existiert nicht.
 - **Kosten:** Jupiter, X-Prüfung und Websites kostenlos, rund 11 Helius-Credits je geprüftem Coin.
 
 Die gleiche Scam-Prüfung (`projekte.urteil`) gilt in `scanner.push()`, `profile.py` und `welle.py`: Schlägt dort nur der Bundler-Check an, wird ein echtes Projekt trotzdem gemeldet. Coins ohne eigenes Projekt (Memes) bleiben streng geprüft.
-Gemessen an 25.829 Starts über 1,3 Tage: rund 21 Meldungen am Tag, 13 von 27 beim Verkauf an der Migration im Plus. Kleine Stichprobe, rückblickend gewählt.
+Gemessen an 25.829 Starts über 1,3 Tage: rund 31 Meldungen am Tag, 25 von 39 migriert, 20 von 39 beim Verkauf an der Migration im Plus. Kleine Stichprobe, rückblickend gewählt.
 
 ## X-Prüfung (bezahlt, nur für gute Kandidaten)
 `narrativ/xcheck.py` fragt die X-API nur für Coins ab, die alle anderen Filter schon bestanden haben (keine roten Signale). Geprüft werden Follower, Konto-Alter und ob das verlinkte Konto die CA selbst gepostet hat. Ohne Secret `X_BEARER_TOKEN` passiert nichts. Limits: `X_MAX_USD_DAY` (0,50 $) und `X_MAX_USD_MONTH` (10 $), der Zähler liegt in `narrativ/x_ausgaben.json`. In GitHub Actions gilt der Zähler nur pro Lauf. Der X-Radar läuft bis zu 5-mal am Tag und hat deshalb 0,10 $ pro Lauf, zusammen höchstens 0,50 $ am Tag (Handstarts kommen dazu). Kostenannahme: 0,01 $ pro Konto-Abfrage, 0,005 $ pro gelesenem Post.

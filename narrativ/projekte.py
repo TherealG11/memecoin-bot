@@ -27,8 +27,8 @@ SUCHE = "https://lite-api.jup.ag/tokens/v2/search"
 
 # Schwellen aus allen Pump.fun-Starts vom 25.12. 17:30 bis 27.12. 00:15 (25.829 mit Links, 981 Originale mit eigener Domain und eigenem X-Konto),
 # Kauf bei der Marke, Verkauf bei der Migration oder bei -35 %, 6 % Kosten:
-#   ab  8.000 $: 44 am Tag, 14 von 56 im Plus, Schnitt +16 % (Unsicherheit -18 bis +56 %), Median -41 %
-#   ab 12.500 $: 21 am Tag, 13 von 27 im Plus, Schnitt +23 % (Unsicherheit -12 bis +60 %), Median 0 %
+#   ab  8.000 $: 68 am Tag, 26 von 87 im Plus, Schnitt +28 % (Unsicherheit 0 bis +61 %), Median -41 %
+#   ab 12.500 $: 31 am Tag, 20 von 39 im Plus, Schnitt +34 % (Unsicherheit +5 bis +65 %), Median +7 %
 # Nur 1,3 Tage und rückblickend gewählt, also ein Anhaltspunkt und kein Beweis.
 MIN_MC = float(os.environ.get("PROJEKT_MIN_MC") or 12_500)
 MAX_ALTER_MIN = 6
@@ -100,9 +100,7 @@ def dev_gruppe(holders: list[dict], dev: str | None, supply: float) -> float:
 
 
 def scam_grund(m: dict) -> str:
-    """'' = kein klarer Scam. m: dev_coins, kopie, start, dev_kauf, dev_haelt, dev_gruppe (Anteile 0..1, None = nicht lesbar)."""
-    if m.get("kopie"):
-        return "Kopie (Bild gab es schon bei einem anderen Coin)"
+    """'' = kein klarer Scam. m: dev_coins, start, dev_kauf, dev_haelt, dev_gruppe (Anteile 0..1, None = nicht lesbar)."""
     if (m.get("dev_coins") or 0) > MAX_DEV_COINS:
         return f"Serien-Dev: hat schon {m['dev_coins']} Coins gestartet"
     dev = max(m.get("dev_kauf") or 0, m.get("dev_haelt") or 0)
@@ -165,6 +163,27 @@ async def _website_einmal(http: httpx.AsyncClient, url: str, ca: str) -> tuple[s
     return ("ok" if len(txt) >= MIN_ERKLAERUNG else "leer"), txt[:220], ca in seite
 
 
+def original_aus(asset: dict, treffer: list[dict]) -> str:
+    """CA eines anderen Coins mit derselben Website, der grösser ist als dieser oder früher gestartet und schon migriert, sonst ''. Ein zweiter Start desselben
+    Projekts zählt nicht als Kopie, solange der erste kleiner ist. Jupiters «iconReused» taugt nicht als Merkmal: So markierte Coins liefen besser als andere."""
+    d, mc = domain(asset.get("website") or ""), float(asset.get("mcap") or 0)
+
+    def start(t: dict) -> str:
+        return (t.get("firstPool") or {}).get("createdAt") or "9"
+    for t in treffer:
+        if t.get("id") != asset["id"] and domain(t.get("website") or "") == d and (
+                float(t.get("mcap") or 0) > mc or (t.get("graduatedAt") and start(t) < start(asset))):
+            return t["id"]
+    return ""
+
+
+async def groesseres_original(http: httpx.AsyncClient, asset: dict) -> str:
+    try:
+        return original_aus(asset, (await http.get(SUCHE, params={"query": asset.get("symbol") or ""}, timeout=12)).json())
+    except (httpx.HTTPError, ValueError, AttributeError, TypeError):
+        return ""
+
+
 async def dev_lesen(http: httpx.AsyncClient, ca: str, dev: str | None, supply: float) -> dict:
     """Startkauf, Dev-Kauf und heutiger Dev-Bestand (Helius, rund 11 Credits), dazu die vom Dev bezahlten Wallets (Jupiter, kostenlos)."""
     m: dict = {"start": None, "dev_kauf": None, "dev_haelt": None, "dev_gruppe": 0.0}
@@ -196,9 +215,11 @@ async def urteil(http: httpx.AsyncClient, ca: str, asset: dict | None = None) ->
     if not eigenes_projekt(asset):
         return False, "kein eigenes Projekt (Website und X-Konto gehören nicht zusammen)", {}
     a = asset.get("audit") or {}
-    m = {"dev_coins": a.get("devMints"), "kopie": bool(a.get("iconReused"))}
+    m = {"dev_coins": a.get("devMints")}
     if grund := scam_grund(m):
         return False, grund, m
+    if original := await groesseres_original(http, asset):
+        return False, f"Kopie (gleiche Website wie der grössere Coin {original})", m
     handle = handle_von(asset["twitter"])
     (stand, text, ca_drauf), dev, konto = await asyncio.gather(
         website_lesen(http, asset["website"], ca), dev_lesen(http, ca, asset.get("dev"), float(asset.get("totalSupply") or 1e9)), profil(http, handle))
@@ -248,7 +269,6 @@ class Radar:
         self.http = http
         self.zuerst: dict[str, float] = {}    # CA -> wann die Marke zum ersten Mal überschritten war
         self.fertig: dict[str, float] = {}
-        self.domains: dict[str, str] = {}
 
     async def runde(self):
         f = {"timeframe": "24h", "launchpads": ["pump.fun"], "hasSocials": True, "minMcap": MIN_MC, "maxTokenAge": MAX_ALTER_MIN + 1}
@@ -274,10 +294,7 @@ class Radar:
     async def pruefen(self, b: dict, mc: float, alter: float):
         ca, name = b["id"], b.get("symbol")
         try:
-            d = domain(b["website"])
-            if self.domains.setdefault(d, ca) != ca:
-                grund, m = f"Kopie (Website {d} gehört {self.domains[d]})", {}
-            elif alter > MAX_ALTER_MIN:
+            if alter > MAX_ALTER_MIN:
                 grund, m = f"zu spät ({alter:.0f} Min nach dem Start)", {}
             else:
                 _, grund, m = await urteil(self.http, ca, b)

@@ -30,14 +30,25 @@ def test_eigenes_projekt(website, twitter, name, ok):
 
 
 def test_scam_grenze():
-    tapp = {"dev_coins": 1, "kopie": False, "start": 0.535, "dev_kauf": 0.034, "dev_haelt": 0.0, "dev_gruppe": 0.011}
+    tapp = {"dev_coins": 1, "start": 0.535, "dev_kauf": 0.034, "dev_haelt": 0.0, "dev_gruppe": 0.011}
     assert p.scam_grund(tapp) == ""                                              # viele Startkäufe und ein Dev, der 3 % verkauft hat, sind erlaubt
     assert "Dev hatte 35%" in p.scam_grund(tapp | {"dev_kauf": 0.353})
     assert "Dev hatte 50%" in p.scam_grund(tapp | {"dev_haelt": 0.5})             # erst nach dem Start gekauft
     assert "bezahlte Wallets halten 21%" in p.scam_grund(tapp | {"dev_gruppe": 0.21})
     assert "ersten 2 Sekunden" in p.scam_grund(tapp | {"start": 0.95})
-    assert "Serien-Dev" in p.scam_grund(tapp | {"dev_coins": 117}) and "Kopie" in p.scam_grund(tapp | {"kopie": True})
+    assert "Serien-Dev" in p.scam_grund(tapp | {"dev_coins": 117})
     assert p.scam_grund({"dev_coins": None, "start": None, "dev_kauf": None, "dev_haelt": None, "dev_gruppe": 0.0}) == ""
+
+
+def test_kopie_nur_wenn_ein_anderer_coin_groesser_ist():
+    alt, neu = "2026-12-25T10:00:00Z", "2026-12-25T18:00:00Z"
+    ich = coin(firstPool={"createdAt": "2026-12-25T16:33:13Z"})
+    andere = {"id": "X", "website": "https://www.usetapp.fun/", "mcap": 1_700, "firstPool": {"createdAt": alt}}
+    assert p.original_aus(ich, [ich, andere]) == ""                                          # toter erster Versuch desselben Projekts
+    assert p.original_aus(ich, [andere | {"mcap": 700_000}]) == "X"                          # Trittbrettfahrer neben dem grossen Original
+    assert p.original_aus(ich, [andere | {"graduatedAt": alt}]) == "X"                       # Projekt ist schon gelaufen
+    assert p.original_aus(ich, [andere | {"graduatedAt": neu, "firstPool": {"createdAt": neu}}]) == ""
+    assert p.original_aus(ich, [andere | {"mcap": 700_000, "website": "https://andere.fun"}]) == ""
 
 
 def _tx(slot, **netto):
