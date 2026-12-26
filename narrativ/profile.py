@@ -92,6 +92,25 @@ def bewerte(ca_auf_site: bool, hat_x: bool, hat_site: bool) -> str:
     return "UNSICHER: " + ("nur Website" if hat_site else "nur X-Link") + ", CA nirgends bestätigt"
 
 
+MIN_MC_MIGRIERT, MAX_MIN_MIGRIERT = 50_000, 60
+
+
+def frisch_stark(mc_usd: float, pool_min: float | None, website: str, handle: str) -> bool:
+    """Schon migriert, aber höchstens 60 Min her, ab 50.000 $ MC, mit echter Website und X-Konto: trotzdem melden. Anlass war TAPP (25.12.): 11 Min nach der
+    Migration bei 61K aussortiert, danach 1,3 Mio. In den Logs vom 21. bis 26.12. verdoppelten sich ab 50K noch 8 von 20 Coins, unter 50K 13 von 60."""
+    return mc_usd >= MIN_MC_MIGRIERT and pool_min is not None and pool_min <= MAX_MIN_MIGRIERT and bool(handle) and echte_website(website)
+
+
+async def projekt_frei(http, ca: str) -> bool:
+    """Echtes Projekt ohne klaren Scam (Regeln in projekte.py)."""
+    from narrativ.projekte import urteil
+    try:
+        return (await urteil(http, ca))[0]
+    except Exception as e:
+        print(f"[profile] Projekt-Prüfung fehlgeschlagen {type(e).__name__}: {ca}", flush=True)
+        return False
+
+
 DIP = DipWatch()
 
 
@@ -142,7 +161,7 @@ async def runde(http, st: dict):
         if not art and not x_offen:
             print(f"[profile] zu schwach, nicht gemeldet: {ca} (@{h or '-'})", flush=True)
             continue
-        name, alter, mc = "?", "?", "?"
+        name, alter, mc, mc_usd, pool_min = "?", "?", "?", 0.0, None
         try:
             pairs = (await http.get(f"{DS}/tokens/v1/solana/{ca}", timeout=15)).json()
             if pairs:
@@ -152,9 +171,11 @@ async def runde(http, st: dict):
                 if min(float(pcs.get("h1") or 0), float(pcs.get("h6") or 0)) <= -50:   # gelaufen und gefallen: nur bei neuem X-Post wieder (xfirst/xkonten)
                     print(f"[profile] gefallen, nicht gemeldet: {ca}", flush=True)
                     continue
-                mc = f"{(b.get('marketCap') or b.get('fdv') or 0)/1000:,.1f}K $"
+                mc_usd = float(b.get("marketCap") or b.get("fdv") or 0)
+                mc = f"{mc_usd/1000:,.1f}K $"
                 if b.get("pairCreatedAt"):
                     m = (now * 1000 - b["pairCreatedAt"]) / 60000
+                    pool_min = m
                     alter = f"{m:.0f} Min" if m < 120 else f"{m/60:.1f} Std."
                     if m > 60 and not site_ok:   # spätes bezahltes Profil ohne CA auf der Website: kein Frühsignal mehr
                         print(f"[profile] zu spät ({m:.0f} Min), nicht gemeldet: {ca}", flush=True)
@@ -169,6 +190,9 @@ async def runde(http, st: dict):
         except ValueError:
             pass
         if x_offen:
+            if h_rot and await projekt_frei(http, ca):   # Bundler sind bei einem echten Projekt nur ein Hinweis (Amen 27.12.)
+                h_info += f". HINWEIS {'; '.join(h_rot)}"
+                h_rot = []
             if h_rot:   # Scam-Verdacht: kein X-API-Guthaben ausgeben
                 print(f"[profile] Holder rot, X nicht geprüft, nicht gemeldet: {ca} {h_rot}", flush=True)
                 continue
@@ -178,6 +202,8 @@ async def runde(http, st: dict):
             elif ko is None and not konto_gecacht(h):
                 art, basis = "Projekt", f"@{h} (X NICHT GEPRÜFT: kein API-Guthaben/Limit, Follower und Alter von Hand prüfen)"
                 print(f"[profile] X-Konto @{h} nicht prüfbar, trotzdem gemeldet: {ca}", flush=True)
+            elif frisch_stark(mc_usd, pool_min, lk.get("website", ""), h):   # neues Projekt, neues X-Konto: Follower kommen erst nach dem Start
+                art, basis = "Projekt", f"@{h}: noch kleines X-Konto, Coin aber schon bei {mc}"
             else:
                 print(f"[profile] zu schwach, nicht gemeldet: {ca} (@{h})", flush=True)
                 continue
@@ -193,8 +219,8 @@ async def runde(http, st: dict):
         if cl:
             text += "\n" + cl
         ktag, auf_kurve, _ = await tag_von(http, ca)
-        if not auf_kurve:   # Amen: nur Coins auf der Kurve (früh); migrierte junge Coins nur über Welle/Revival
-            print(f"[profile] schon migriert, nicht gemeldet: {name} {ca}", flush=True)
+        if not auf_kurve and not frisch_stark(mc_usd, pool_min, lk.get("website", ""), h):   # früh = auf der Kurve, oder frisch migriert und stark
+            print(f"[profile] schon migriert, nicht gemeldet: {name} (MC {mc}, Pool {alter}) {ca}", flush=True)
             continue
         await push(http, f"{ktag} {art}: {name}", text, ca)
         await push_ca(http, ca)
