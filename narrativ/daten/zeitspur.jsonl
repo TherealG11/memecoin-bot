@@ -504,3 +504,25 @@
 {"t": 1798316851.3, "ca": "7WC9BfBboSnpUdqmB7b25JYXbbTUqXtgkRf9eGupump", "schritt": "x_vertrauen", "ok": false}
 {"t": 1798317579.6, "ca": "vrga6vZJdKeJ3Eau7TxisNLsgjGgymz8D6RNPjApump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: PIE"}
 {"t": 1798317587.4, "ca": "vrga6vZJdKeJ3Eau7TxisNLsgjGgymz8D6RNPjApump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798320315.6, "ca": "kuSnQN6V4QvBwcFFCdPQMQzvK1QbKvbvAr7rroQdYt7", "schritt": "beobachtet_ab", "name": "Singularity #60"}
+{"t": 1798320317.1, "ca": "FgKKH5DHKc63HYZLh8KvViZ5fgtiH4GXYyHrDMbvpump", "schritt": "beobachtet_ab", "name": "EIM-1 agents"}
+{"t": 1798320322.5, "ca": "ErYWKy7yYvcUh9cWP5A98DNiARHJ62LN2ZeZaoFFpump", "schritt": "beobachtet_ab", "name": "OK OX"}
+{"t": 1798320323.2, "ca": "F8gMfCbxTiNpdvn4yYTkngVbZ46KqhzCVUZXg553RbNU", "schritt": "beobachtet_ab", "name": "Singularity #63"}
+{"t": 1798320345.6, "ca": "24bMEpY3Z9SZhL2YsrnRAeiFAuVLcL9UsMRQsvikaKme", "schritt": "beobachtet_ab", "name": "Singularity #70"}
+{"t": 1798320358.1, "ca": "7wN4m8uTtj2dmh53SurPZmdbeTt7KZpiTMSKZ9Dc6had", "schritt": "beobachtet_ab", "name": "Singularity #75"}
+{"t": 1798320366.1, "ca": "6wYXHasZ86Q4aomRMbQNvaaufJB2vYyxACP12gGErYoz", "schritt": "beobachtet_ab", "name": "Singularity #76"}
+{"t": 1798320374.4, "ca": "HX2nGaNnSJqZPHi7HCwSHEaDBjn2cafJ4cn4svkFHhrZ", "schritt": "beobachtet_ab", "name": "Singularity #79"}
+{"t": 1798320378.3, "ca": "EDkWEbkfkm8e3QaT4T2JaVAThbm94WeZCRJyFeanpump", "schritt": "beobachtet_ab", "name": "Waggle"}
+{"t": 1798320405.1, "ca": "CCFXosLb6mMLg1nSdTAvGC4AVKZajK2EC8zw2nfm8zeu", "schritt": "beobachtet_ab", "name": "Singularity #89"}
+{"t": 1798320419.5, "ca": "GcdN5g149jo6iG6XsPWnCNenu2BovBQwoL9bd3k9a1vP", "schritt": "beobachtet_ab", "name": "Singularity #95"}
+{"t": 1798320423.8, "ca": "CnuYgq8hveHjZ2ZTAJpGtKpbHGjAAEHfq6E3S3QVpump", "schritt": "beobachtet_ab", "name": "Agents"}
+{"t": 1798320435.2, "ca": "FgKKH5DHKc63HYZLh8KvViZ5fgtiH4GXYyHrDMbvpump", "schritt": "ausgeloest", "name": "EIM-1 agents", "nach_s": 118, "grund": "letzte 5 Min: 115 Käufe, 35 Verkäufe, Volumen 5.0K $"}
+{"t": 1798320440.8, "ca": "9Ntj5nC9ZhycDGXg92ukd9LDTtS249iPXxdjQ3cdGKG1", "schritt": "beobachtet_ab", "name": "Singularity #101"}
+{"t": 1798320466.8, "ca": "A6J8JjbJUMJzixWhdS3dDuAA4bBCu7CTWyjwg5fyai2m", "schritt": "beobachtet_ab", "name": "Singularity #109"}
+{"t": 1798320471.7, "ca": "FfX98P1VaUScZJ8DdTsdnrQmcHyifcEk72SC6s23pump", "schritt": "beobachtet_ab", "name": "CopyCat Intelligence"}
+{"t": 1798320487.9, "ca": "Cd6aDT8txdvdGtxgAnjHaxapjQQwqMtHKoVURDyNXDnj", "schritt": "beobachtet_ab", "name": "Singularity #114"}
+{"t": 1798320493.2, "ca": "oZpjHV36iABCCbwyHuZzwAWSZLA4oRydgrrDU6WNCQj", "schritt": "beobachtet_ab", "name": "Singularity #117"}
+{"t": 1798320496.2, "ca": "CG6Cxmyggu94ynyZPKqcv29vqUDJ3MXE7vveMvpBrGHK", "schritt": "beobachtet_ab", "name": "Realize"}
+{"t": 1798320498.9, "ca": "DJXA3s8YtE9tn4oJFDu15Yj5KGjJa1qSoWMMKahZQMEv", "schritt": "beobachtet_ab", "name": "Singularity #119"}
+{"t": 1798320561.9, "ca": "FfX98P1VaUScZJ8DdTsdnrQmcHyifcEk72SC6s23pump", "schritt": "push_start", "titel": "GUT: tryCopyCat (Start vor 20 s)"}
+{"t": 1798320570.5, "ca": "FfX98P1VaUScZJ8DdTsdnrQmcHyifcEk72SC6s23pump", "schritt": "x_vertrauen", "ok": false}
