@@ -25,15 +25,15 @@ from narrativ.vertrauen import konto_ok, profil
 GEMS = "https://datapi.jup.ag/v1/pools/gems"
 SUCHE = "https://lite-api.jup.ag/tokens/v2/search"
 
-# Schwellen aus allen Pump.fun-Starts vom 25.12. 17:30 bis 27.12. 00:15 (25.829 mit Links, 981 Originale mit eigener Domain und eigenem X-Konto),
-# Kauf bei der Marke, Verkauf bei der Migration oder bei -35 %, 6 % Kosten:
-#   ab  8.000 $: 68 am Tag, 26 von 87 im Plus, Schnitt +28 % (Unsicherheit 0 bis +61 %), Median -41 %
-#   ab 12.500 $: 31 am Tag, 20 von 39 im Plus, Schnitt +34 % (Unsicherheit +5 bis +65 %), Median +7 %
-# Nur 1,3 Tage und rückblickend gewählt, also ein Anhaltspunkt und kein Beweis.
+# Schwellen aus allen Pump.fun-Starts vom 26.12. 00:25 bis 27.12. 00:15 (1.624 Coins mit eigener Domain und eigenem X-Konto von höchstens 2-mal aktiven Devs),
+# Kauf bei der Marke, Verkauf bei der Migration oder bei -35 %, 6 % Kosten, höchstens 6 Min nach dem Start:
+#   ab  8.000 $: 72 am Tag, 14 von 72 im Plus, Schnitt  +2 % (Unsicherheit -26 bis +33 %), Median -41 %
+#   ab 12.500 $: 29 am Tag, 12 von 28 im Plus, Schnitt +17 % (Unsicherheit -18 bis +52 %), Median -41 %, ohne die besten 2 noch +2 %
+# Regeln und Zahlen stammen aus denselben 24 Stunden, ein unabhängiger Test fehlt noch (in den November-Aufnahmen passt nur 1 Coin). Kein Beweis.
 MIN_MC = float(os.environ.get("PROJEKT_MIN_MC") or 12_500)
 MAX_ALTER_MIN = 6
 BESTAETIGT_S = 12          # so lange muss die Marke halten, ein einzelner Ausschlag zählt nicht
-# Scam-Grenze (gleiche Daten): Dev mit 8 % oder mehr = 0 von 24 Coins liefen 5x (darunter 10 von 96), Startkauf ab 70 % = keiner von 6.
+# Scam-Grenze (gleiche Daten): Ab 12.500 $ brachten die damit aussortierten Coins im Schnitt -44 % (8 Trades), ab 8.000 $ -45 % (20 Trades), keiner lief 5x.
 MAX_DEV = 0.08
 MAX_DEV_GRUPPE = 0.20      # Dev und Wallets, die er bezahlt hat, zusammen
 MAX_START = 0.70
