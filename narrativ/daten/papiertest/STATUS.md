@@ -1,11 +1,11 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 26.12.2026 23:49 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 26.12.2026 23:59 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
 - **Auswahl (2 von 30), alles nach der Migration verkaufen:** 2 Trades, 0 migriert, 0 im Plus, Schnitt -37%, Median -37%, Unsicherheit -41% bis -33%
 - Auswahl, Hälfte schon bei +50 %: 2 Trades, 0 migriert, 1 im Plus, Schnitt -20%, Median -20%, Unsicherheit -41% bis +2%
-- Vergleich (durch die Prüfung gefallen): 6 Trades, 1 migriert, 1 im Plus, Schnitt -16%, Median -42%, Unsicherheit -69% bis +70%
-- Noch offen: JELLYFUND, WHERENOW, 2026, DAMPER, Rider, Hako, TRNCH, WAGMI, BLAST
+- Vergleich (durch die Prüfung gefallen): 7 Trades, 1 migriert, 1 im Plus, Schnitt -25%, Median -43%, Unsicherheit -75% bis +53%
+- Noch offen: WHERENOW, 2026, DAMPER, Rider, Hako, TRNCH, WAGMI, BLAST, BANK
 
 | Kauf | Coin | Gruppe | MC beim Kauf (SOL) | Verkauf | Ergebnis | Hoch | Grund für Ausschluss |
 |---|---|---|---|---|---|---|---|
@@ -15,5 +15,6 @@ Stand 26.12.2026 23:49 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie 
 | 26.12. 19:59 | SPAWNZ `9vXpCSCXsDsFKJQFEoEfFj9HBwnC2wgqY3GvQURwpump` | Vergleich | 170 | Stop | -79% | +3% | Dev verkauft |
 | 26.12. 20:03 | HIMITSU `HxtXQRxQmazKH6k9xxbt2kYE9bgFJAGBziQiTCvupump` | Auswahl | 172 | Stop | -33% | +54% |  |
 | 26.12. 20:21 | IMP `Cqeg5FMF5uJ28vhz4mnCyyxfv2marTMuUCVjyY7hVXd9` | Vergleich | 166 | Migration | +191% | +584% | Dev verkauft |
+| 26.12. 20:56 | JELLYFUND `G4dg6n6Auc39Wu4Sw3w83vDydXGqj7jcZcdzT3PKpump` | Vergleich | 132 | Stop | -81% | +13% | Takt-Bundler |
 | 26.12. 21:01 | TrenchTV `ESKkgANqscFnN4pZj3Qen856iZ38HyCATYbDUGwopump` | Auswahl | 229 | Stop | -41% | +33% |  |
 | 26.12. 21:51 | COMP `EMQtDR1VzxERVKxbSrrRWNsRaperi2myCqVotQBupump` | Vergleich | 265 | Stop | -41% | +0% | Bundler: 60 von 99 Top-Wallets teilen sich Geldquellen, zusammen 41% des Supplys; Takt-Bundler; Startkauf 63% |
