@@ -1,11 +1,11 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 26.12.2026 21:08 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 26.12.2026 21:18 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
 - **Auswahl (1 von 30), alles nach der Migration verkaufen:** 1 Trades, 0 migriert, 0 im Plus, Schnitt -41%, Median -41%, Unsicherheit -41% bis -41%
 - Auswahl, Hälfte schon bei +50 %: 1 Trades, 0 migriert, 0 im Plus, Schnitt -41%, Median -41%, Unsicherheit -41% bis -41%
 - Vergleich (durch die Prüfung gefallen): 2 Trades, 1 migriert, 1 im Plus, Schnitt +77%, Median +77%, Unsicherheit -36% bis +191%
-- Noch offen: FERUS, SPOTGRID, SPAWNZ, HIMITSU, JELLYFUND
+- Noch offen: FERUS, SPOTGRID, SPAWNZ, HIMITSU, JELLYFUND, WHERENOW, 2026
 
 | Kauf | Coin | Gruppe | MC beim Kauf (SOL) | Verkauf | Ergebnis | Hoch | Grund für Ausschluss |
 |---|---|---|---|---|---|---|---|
