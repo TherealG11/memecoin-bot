@@ -1,11 +1,11 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 26.12.2026 23:09 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 26.12.2026 23:19 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
 - **Auswahl (2 von 30), alles nach der Migration verkaufen:** 2 Trades, 0 migriert, 0 im Plus, Schnitt -37%, Median -37%, Unsicherheit -41% bis -33%
 - Auswahl, Hälfte schon bei +50 %: 2 Trades, 0 migriert, 1 im Plus, Schnitt -20%, Median -20%, Unsicherheit -41% bis +2%
 - Vergleich (durch die Prüfung gefallen): 6 Trades, 1 migriert, 1 im Plus, Schnitt -16%, Median -42%, Unsicherheit -69% bis +70%
-- Noch offen: JELLYFUND, WHERENOW, 2026, DAMPER, Rider, Hako, TRNCH
+- Noch offen: JELLYFUND, WHERENOW, 2026, DAMPER, Rider, Hako, TRNCH, WAGMI
 
 | Kauf | Coin | Gruppe | MC beim Kauf (SOL) | Verkauf | Ergebnis | Hoch | Grund für Ausschluss |
 |---|---|---|---|---|---|---|---|
