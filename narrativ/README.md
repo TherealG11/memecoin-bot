@@ -28,3 +28,6 @@ Fragt alle 2 Min GeckoTerminal (trending und neue Pools) ab, holt pro Coin Websi
 
 ## Wallet-Check (`holdercheck.wallet_check`)
 Läuft bei jeder Holder-Prüfung und im strengen Tor vor den Helius-Checks. Eine kostenlose Jupiter-Abfrage liefert für die 100 grössten Wallets, wer sie wann zum ersten Mal finanziert hat. Keine Meldung, wenn mindestens 25 % der Wallets innerhalb von 1,5 Tagen finanziert wurden (Bot-Farm), wenn mindestens 40 Wallets sich Geldquellen teilen (Gruppen ab 3) oder solche Gruppen mindestens 25 % des Supplys halten. Börsen zählen auch als gemeinsame Quelle, einzelne saubere Coins können deshalb durchfallen. Antwortet Jupiter nicht, entscheiden die bisherigen Checks allein.
+
+## Papier-Test frischer Launches (`papiertest.py`)
+Prüft ohne Geld, ob es sich lohnt, frische Pump.fun-Launches vor der Migration zu kaufen und direkt danach zu verkaufen. Schreibt 30 passende Coins mit Kauf und Verkauf mit, dazu als Vergleich die Coins, die durch die Prüfung fallen. Die Regeln stehen oben in der Datei und bleiben während des Tests gleich. Ergebnis: `daten/papiertest/STATUS.md`. Läuft über `papiertest.yml`, braucht `HELIUS_API_KEY` (rund 450 Credits je geprüftem Coin, dazu 1 Credit alle 4 Sekunden für die Kurse).

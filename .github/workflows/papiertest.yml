@@ -1,0 +1,47 @@
+name: Papier-Test frische Launches
+
+# Schreibt ohne Geld mit, ob Kauf vor der Migration und Verkauf direkt danach Gewinn bringt (narrativ/papiertest.py). Kauft/verkauft nie.
+# Startet beim Push der Testdateien auf dem Arbeits-Branch oder von Hand. Die Ergebnisse landen auf demselben Branch.
+on:
+  push:
+    branches: ["claude/project-thread-jiy8e8"]
+    paths: ["narrativ/papiertest.py", ".github/workflows/papiertest.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: papiertest
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  papiertest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx
+      - name: Mitschreiben
+        env:
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "radar-bot"; git config user.email "radar-bot@users.noreply.github.com"
+          sichern() {
+            git add narrativ/daten/papiertest
+            git diff --cached --quiet && return 0
+            git commit -q -m "Papier-Test: Stand"
+            for i in 1 2 3; do git pull --rebase -q origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && return 0; sleep 5; done
+          }
+          python -u -m narrativ.papiertest --dauer 330 & PID=$!
+          while kill -0 $PID 2>/dev/null; do
+            for i in $(seq 60); do kill -0 $PID 2>/dev/null || break; sleep 10; done
+            sichern || true
+          done
+          wait $PID && CODE=0 || CODE=$?
+          sichern
+          exit $CODE
