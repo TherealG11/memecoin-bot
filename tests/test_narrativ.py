@@ -691,3 +691,130 @@ def test_x_vertrauen_regeln():
     assert not konto_ok({"followers": 500, "following": 4000, "tweets": 100, "alter_tage": 90, "verifiziert": False, "beschreibung": ""})[0]
     assert not konto_ok({"fehlt": True})[0] and not konto_ok(None)[0]
     assert x_links_aus("X: https://x.com/Wrizzy_/status/2135 und https://x.com/MunaraAgent") == ["https://x.com/Wrizzy_/status/2135", "https://x.com/MunaraAgent"]
+
+
+def _x_quellen(fx=404, vx=None, einbettung=200):
+    """Antworten der drei kostenlosen X-Quellen nachstellen."""
+    import httpx
+
+    def antwort(req):
+        if "fxtwitter" in str(req.url):
+            return httpx.Response(fx, json={})
+        if "vxtwitter" in str(req.url):
+            return httpx.Response(200, json=vx) if vx else httpx.Response(500)
+        if "publish.x.com" in str(req.url):
+            return httpx.Response(einbettung)
+        return httpx.Response(404)
+    return httpx.MockTransport(antwort)
+
+
+def test_x_konto_zweite_quelle(monkeypatch):
+    """fxtwitter meldete am 25.12. @use_tapp als gelöscht, obwohl es das Konto gab."""
+    import asyncio
+    import time
+
+    import httpx
+
+    from narrativ import vertrauen as v
+
+    async def kurz(_):
+        return None
+    monkeypatch.setattr(v.asyncio, "sleep", kurz)
+
+    async def urteil(**kw):
+        async with httpx.AsyncClient(transport=_x_quellen(**kw)) as c:
+            return (await v.x_urteil(c, ["https://x.com/use_tapp"]))[0]
+    konto = {"followers_count": 1793, "following_count": 3, "tweet_count": 126, "created_at": "Fri Dec 25 12:19:11 +0000 2026", "fetched_on": time.time()}
+    assert asyncio.run(urteil(vx=konto)) == "ok"
+    assert asyncio.run(urteil(vx={**konto, "followers_count": 7, "tweet_count": 4})) == "klein"
+    assert asyncio.run(urteil(vx={**konto, "followers_count": 7, "fetched_on": time.time() - 86400})) == "unlesbar"   # Zahl von gestern sagt nichts
+    assert asyncio.run(urteil(vx={**konto, "followers_count": 7, "following_count": 4000})) == "nein"                 # Follow-Farm
+    assert asyncio.run(urteil()) == "unlesbar"
+    assert asyncio.run(urteil(einbettung=404)) == "nein"
+    assert asyncio.run(urteil(einbettung=429)) == "nein"                                                             # nichts lesbar: wie bisher streng
+
+
+def test_starker_handel_ersetzt_nur_kleines_oder_unlesbares_x_konto():
+    from narrativ.vertrauen import markt_ersetzt_x
+    assert markt_ersetzt_x("klein", 60_700, 0.3) and markt_ersetzt_x("unlesbar", 60_700, 300)
+    assert not markt_ersetzt_x("klein", 60_700, 48) and not markt_ersetzt_x("klein", 49_000, 0.3)
+    assert not markt_ersetzt_x("nein", 5_000_000, 0.3) and not markt_ersetzt_x("klein", 0.0, float("inf"))
+
+
+def test_halterzahl_fehlt_ist_nicht_null(monkeypatch):
+    import asyncio
+
+    import httpx
+
+    from narrativ import welle as w
+
+    async def kurz(_):
+        return None
+    monkeypatch.setattr(w.asyncio, "sleep", kurz)
+
+    async def zahl(gt, antwort):
+        async with httpx.AsyncClient(transport=httpx.MockTransport(lambda req: antwort)) as c:
+            return await w.halterzahl(c, "CA", gt)
+    jup = httpx.Response(200, json=[{"id": "ANDERE", "holderCount": 9}, {"id": "CA", "holderCount": 2100}])
+    assert asyncio.run(zahl({"holders": {"count": 700}}, httpx.Response(500))) == 700
+    assert asyncio.run(zahl({}, jup)) == 2100
+    assert asyncio.run(zahl({}, httpx.Response(429))) is None
+
+
+def test_tapp_wird_kurz_nach_der_migration_gemeldet(monkeypatch, tmp_path):
+    """Nachgestellt nach dem Log vom 25.12. 17:50: 61K MC, 11 Min nach der Migration, Wallet-Checks sauber, X-Konto mit 7 Followern."""
+    import asyncio
+    import time
+
+    import httpx
+
+    from narrativ import holdercheck as hc, profile as p, scanner as s
+    ca, gesendet = "2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump", []
+
+    async def kurz(_):
+        return None
+
+    async def sauber(*a):
+        return [], "breiter Funding-Check: grösste Quelle 7iXodh… finanziert 1 von 39 geprüften Holdern"
+
+    async def frei(*a):
+        return True, "sauber"
+
+    async def leer(*a, **k):
+        return ""
+
+    async def lauf(mc, pool_min, website="https://usetapp.fun"):
+        def antwort(req):
+            u = str(req.url)
+            if "token-profiles" in u:
+                return httpx.Response(200, json=[{"chainId": "solana", "tokenAddress": ca,
+                                                  "links": [{"label": "Website", "url": website}, {"type": "twitter", "url": "https://x.com/use_tapp"}]}])
+            if "tokens/v1/solana" in u:
+                return httpx.Response(200, json=[{"dexId": "pumpswap", "baseToken": {"symbol": "TAPP", "address": ca}, "marketCap": mc, "liquidity": {"usd": 20000},
+                                                  "pairCreatedAt": (time.time() - pool_min * 60) * 1000, "priceChange": {"h1": 300}}])
+            if "vxtwitter" in u:
+                return httpx.Response(200, json={"followers_count": 7, "following_count": 0, "tweet_count": 4, "created_at": "Fri Dec 25 12:19:11 +0000 2026",
+                                                 "fetched_on": time.time()})
+            if "ntfy.sh" in u and req.method == "POST":
+                gesendet.append(req.content.decode())
+                return httpx.Response(200)
+            return httpx.Response(404)
+        gesendet.clear()
+        s._GESENDET.clear()
+        async with httpx.AsyncClient(transport=httpx.MockTransport(antwort)) as c:
+            await p.runde(c, {"ca": {}, "x": {}})
+        return list(gesendet)
+    monkeypatch.setenv("NTFY_TOPIC", "test")
+    monkeypatch.setattr(asyncio, "sleep", kurz)
+    monkeypatch.setattr(p, "STATE", str(tmp_path / "st.json"))
+    monkeypatch.setattr(p, "holder_pruefen", sauber)
+    monkeypatch.setattr(p, "cluster_pruefen", leer)
+    monkeypatch.setattr(hc, "breit_tor", frei)
+    monkeypatch.setattr(hc, "cluster_zeile", leer)
+    monkeypatch.setattr(s, "_logge", leer)
+    monkeypatch.setattr(s, "zeitspur", lambda *a, **k: None)
+    m = asyncio.run(lauf(60_700, 11))
+    assert len(m) == 1 and ca in m[0] and "WARNUNG: X-Konto zu klein" in m[0] and "7 Follower" in m[0]
+    assert asyncio.run(lauf(30_000, 11)) == []                       # zu klein
+    assert asyncio.run(lauf(60_700, 90)) == []                       # Migration zu lange her
+    assert asyncio.run(lauf(60_700, 11, "https://t.me/tapp")) == []  # keine echte Website

@@ -174,7 +174,8 @@ def gesperrt(title: str, ca: str) -> bool:
     return (bool(ca) and ca in d.get("cas", [])) or bool(m and m.group(1).upper() in [n.upper() for n in d.get("namen", [])])
 
 
-async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
+async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = "", geprueft: bool = False):
+    """geprueft: der Projekt-Radar hat X-Konto, Website und Dev schon selbst geprüft, die beiden Tore unten entfallen."""
     print(f"\n=== {title} ===\n{text}\n", flush=True)
     if gesperrt(title, ca):
         print(f"[push] SPERRLISTE: nicht gesendet: {title} {ca}", flush=True)
@@ -183,20 +184,34 @@ async def push(http: httpx.AsyncClient, title: str, text: str, ca: str = ""):
         print(f"[push] nicht gesendet, Holder nicht prüfbar: {title}", flush=True)
         return
     zeitspur(ca, "push_start", titel=title[:40])
-    if not title.startswith("DEV-WATCHLIST") and os.environ.get("X_VERTRAUEN", "an") != "aus":   # Amen: nur Coins mit vertrauenswürdigem X-Auftritt (kostenlos über fxtwitter, auch nachts)
-        from narrativ.vertrauen import x_vertrauen, x_links_aus
-        ok_x, grund_x = await x_vertrauen(http, x_links_aus(text))
+    if not geprueft and not title.startswith("DEV-WATCHLIST") and os.environ.get("X_VERTRAUEN", "an") != "aus":   # Amen: nur Coins mit vertrauenswürdigem X-Auftritt (kostenlos über fxtwitter, auch nachts)
+        from narrativ.vertrauen import markt_ersetzt_x, markt_von, x_links_aus, x_urteil
+        urteil_x, grund_x = await x_urteil(http, x_links_aus(text))
+        ok_x = urteil_x == "ok"
+        if urteil_x in ("klein", "unlesbar") and ca and not ca.startswith("0x") and markt_ersetzt_x(urteil_x, *await markt_von(http, ca)):
+            ok_x = True
+            text += f"\nWARNUNG: X-Konto zu klein oder NICHT GEPRÜFT ({grund_x}). Gemeldet, weil der Coin schon viel Handel hat. X von Hand prüfen."
         zeitspur(ca, "x_vertrauen", ok=ok_x)
         if not ok_x:
             print(f"[push] X-VERTRAUEN: nicht gesendet ({grund_x}): {title} {ca}", flush=True)
             return
-    if ca and not ca.startswith("0x") and not title.startswith("DEV-WATCHLIST"):   # strenger Modus: ohne erfolgreichen, sauberen Bundler-Check keine Meldung
+    if not geprueft and ca and not ca.startswith("0x") and not title.startswith("DEV-WATCHLIST"):   # strenger Modus: ohne sauberen Bundler-Check keine Meldung, ausser bei einem echten Projekt
         from narrativ.holdercheck import breit_tor
         try:
             frei, grund = await breit_tor(http, ca)
         except Exception as e:
             frei, grund = False, f"Fehler {type(e).__name__}"
         zeitspur(ca, "bundler_fertig", frei=bool(frei))
+        if not frei:   # Amen 27.12.: bei einem Projekt mit eigener Website und eigenem X sind Bundler nur ein Hinweis, raus fliegt nur klarer Scam
+            from narrativ.projekte import urteil
+            try:
+                frei, gegen, _ = await urteil(http, ca)
+            except Exception as e:
+                gegen = f"Fehler {type(e).__name__}"
+            if frei:
+                text += f"\nHINWEIS {grund}"
+            else:
+                grund += f"; {gegen}"
         if not frei:
             print(f"[push] STRENG: nicht gesendet ({grund}): {title} {ca}", flush=True)
             return

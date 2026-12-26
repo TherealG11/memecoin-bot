@@ -46,13 +46,28 @@ async def revival(http, pool: str) -> bool:
         return False
 
 
-MIN_HOLDER_PROJEKT, MAX_TOP10_PROJEKT, MIN_VOL_PROJEKT = 150, 50.0, 50_000   # Top 10 laut GeckoTerminal zählt Pools mit
+MIN_VOL_PROJEKT = 50_000
+
+
+async def halterzahl(http, ca: str, gt: dict) -> int | None:
+    """GeckoTerminal kennt die Halter neuer Coins oft noch nicht (21.-26.12.: bei 581 von 595 Ablehnungen stand 0). Dann zählt Jupiter (kostenlos).
+    None = keine Quelle hat eine Zahl. Nur zur Anzeige."""
+    n = int((gt.get("holders") or {}).get("count") or 0)
+    for versuch in range(3):
+        if n:
+            return n
+        try:
+            j = (await http.get("https://lite-api.jup.ag/tokens/v2/search", params={"query": ca}, timeout=15)).json()
+            n = int(next(t for t in j if t["id"] == ca).get("holderCount") or 0)
+        except Exception:   # meist Ratenlimit: kurz warten
+            await asyncio.sleep(2 * (versuch + 1))
+    return n or None
 
 
 async def projekt_jung(http, ca: str, name: str, vol: float, fdv: float, alter_h: float, min_vol: float = MIN_VOL_PROJEKT) -> bool:
-    """Junger migrierter Coin (<24 h) nur als Projekt: echte Website + X-Konto, >=1000 Holder, Top 10 <50 %, führender Coin des Namens.
+    """Junger migrierter Coin (<24 h) nur als Projekt: echte Website oder X-Konto, führender Coin des Namens.
     Bots, die mitkaufen, sind bei einem echten Projekt kein Ausschlussgrund (Amen), nur Kopien ohne Beleg."""
-    from narrativ.profile import echte_website
+    from narrativ.profile import echte_website, projekt_frei
     from narrativ.race import fuehrender
     from narrativ.kurve import tag_von
     if vol < min_vol:
@@ -69,29 +84,29 @@ async def projekt_jung(http, ca: str, name: str, vol: float, fdv: float, alter_h
             web = next((w_ for w_ in (gt.get("websites") or []) if w_), "")
         if not x and gt.get("twitter_handle") and gt["twitter_handle"].lower() not in ("search", "home", "i"):
             x = f"https://x.com/{gt['twitter_handle']}"
-        holders = int((gt.get("holders") or {}).get("count") or 0)
+        holders = await halterzahl(http, ca, gt)
         top10 = float(((gt.get("holders") or {}).get("distribution_percentage") or {}).get("top_10") or 100)   # nur zur Anzeige: GT zählt Pools mit (SOLC: 92-100 %)
         rang, anzahl = await fuehrender(http, name)
     except Exception as e:
         print(f"[welle] Projekt-Prüfung fehlgeschlagen {name}: {type(e).__name__}", flush=True)
         return False
-    if not (x or echte_website(web)) or holders < MIN_HOLDER_PROJEKT:
-        print(f"[welle] junges Projekt nicht gemeldet: {name} X={bool(x)} Web={echte_website(web)} Holder={holders} Top10={top10:.0f}", flush=True)
+    if not (x or echte_website(web)):   # die Halterzahl ist kein Ausschlussgrund mehr (Amen 27.12.)
+        print(f"[welle] junges Projekt nicht gemeldet: {name} X={bool(x)} Web={echte_website(web)} Holder={holders} Top10={top10:.0f} {ca}", flush=True)
         return False
     if anzahl > 1 and rang and rang[0][1]["baseToken"]["address"] != ca:
         print(f"[welle] {name}: nicht der führende Coin dieses Namens, nicht gemeldet", flush=True)
         return False
     h_rot, h_info = await holder_pruefen(http, ca)   # Top 10 ohne den grössten Eintrag (Pool/Kurve), statt GT-Wert mit Pools
-    if h_rot:
-        print(f"[welle] junges Projekt, Holder rot, nicht gemeldet: {name} {h_rot}", flush=True)
+    if h_rot and not await projekt_frei(http, ca):
+        print(f"[welle] junges Projekt, Holder rot, nicht gemeldet: {name} {h_rot} {ca}", flush=True)
         return False
     cl = await cluster_pruefen(http, ca)
     ktag = (await tag_von(http, ca))[0]
     pc = b.get("priceChange") or {}
     await push(http, f"{ktag} Projekt{' (wieder im Fokus)' if alter_h >= MIN_ALTER_H else ''}: {name}",
                f"{ca}\nMC {fdv/1000:,.0f}K $, Volumen 1 h {vol/1000:,.0f}K $, 1h {pc.get('h1', '?')} %, Pool-Alter {alter_h:.0f} h\n"
-               f"X: {x}\nWebsite: {web}\nHolder: {holders:,}, Top 10 {top10:.0f} %"
-               f"\nUNSICHER: junges Projekt mit Website und X-Konto; Anlass/Echtheit nicht geprüft{chr(10) + cl if cl else ''}", ca)
+               f"X: {x}\nWebsite: {web}\nHolder: {f'{holders:,}' if holders else 'Zahl unbekannt'}, Top 10 {f'{top10:.0f} %' if gt.get('holders') else 'unbekannt'}"
+               f"\nUNSICHER: junges Projekt mit Website und X-Konto; Anlass/Echtheit nicht geprüft{chr(10) + 'HINWEIS ' + '; '.join(h_rot) if h_rot else ''}{chr(10) + cl if cl else ''}", ca)
     return True
 
 

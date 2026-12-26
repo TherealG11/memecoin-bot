@@ -57,6 +57,7 @@ jobs:
           PUMPPORTAL_API_KEY: ${{ secrets.PUMPPORTAL_API_KEY }}
           X_MAX_USD_DAY: "0.10"   # gilt pro Lauf (Zähler startet jedes Mal neu), 5 geplante Läufe = höchstens 0,50 $ am Tag
           X_MAX_USD_MONTH: "10"
+          PROJEKT_MIN_MC: ${{ vars.PROJEKT_MIN_MC || '12500' }}   # Projekt-Radar: ab diesem MC in $ melden (8000 = früher, aber doppelt so viele)
           NACHT_VON: ${{ vars.NACHT_VON || '23' }}
           NACHT_BIS: ${{ vars.NACHT_BIS || '8' }}
           MIN: ${{ inputs.minuten || '330' }}
@@ -72,6 +73,7 @@ jobs:
           if [ "$MIN" != "0" ]; then python -u -m narrativ.plattformen --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.aufsteiger --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.bnb --dauer "$MIN" & fi
+          if [ "$MIN" != "0" ]; then python -u -m narrativ.projekte --dauer "$MIN" & fi   # neue Projekte früh, auch vor der Migration
           # Meldungs-Log alle 20 Min ins Repo sichern (Grundlage der täglichen Selbstprüfung)
           if [ "$MIN" != "0" ]; then
             ( git config user.name "radar-bot"; git config user.email "radar-bot@users.noreply.github.com"
