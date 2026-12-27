@@ -1,11 +1,11 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 27.12.2026 02:46 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 27.12.2026 02:56 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
-- **Auswahl (4 von 30), alles nach der Migration verkaufen:** 4 Trades, 0 migriert, 0 im Plus, Schnitt -38%, Median -38%, Unsicherheit -42% bis -34%
-- Auswahl, Hälfte schon bei +50 %: 4 Trades, 0 migriert, 1 im Plus, Schnitt -30%, Median -38%, Unsicherheit -42% bis -10%
-- Vergleich (durch die Prüfung gefallen): 16 Trades, 2 migriert, 2 im Plus, Schnitt -30%, Median -49%, Unsicherheit -60% bis +9%
-- Noch offen: STG, Fred, NEXUM, RMM, HOLDR
+- **Auswahl (5 von 30), alles nach der Migration verkaufen:** 5 Trades, 1 migriert, 1 im Plus, Schnitt +13%, Median -35%, Unsicherheit -41% bis +117%
+- Auswahl, Hälfte schon bei +50 %: 5 Trades, 1 migriert, 2 im Plus, Schnitt +2%, Median -35%, Unsicherheit -40% bis +69%
+- Vergleich (durch die Prüfung gefallen): 17 Trades, 2 migriert, 2 im Plus, Schnitt -32%, Median -51%, Unsicherheit -60% bis +6%
+- Noch offen: STG, Fred, NEXUM
 
 | Kauf | Coin | Gruppe | MC beim Kauf (SOL) | Verkauf | Ergebnis | Hoch | Grund für Ausschluss |
 |---|---|---|---|---|---|---|---|
@@ -29,3 +29,5 @@ Stand 27.12.2026 02:46 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie 
 | 26.12. 23:57 | BANK `AXbqSdDsysdsnMr7jLgPjzsih2WrFzGohmpmKCuhpump` | Vergleich | 105 | Stop | -63% | +0% | Dev verkauft |
 | 27.12. 01:18 | BMM `4ByVM6U613yrc7EANV6G3f3Qg7ZueatnGohWx3QsBEES` | Vergleich | 301 | Stop | -51% | +145% | Dev verkauft |
 | 27.12. 02:16 | DIH `HvBxkrGb1fwG2iEqyfDxcukgcGaHc8nwc75CtVsSpump` | Vergleich | 159 | Migration | +130% | +158% | Takt-Bundler; Dev verkauft; Startkauf 56% |
+| 27.12. 02:34 | RMM `3cWEW7e4yMJsBAbNmJLivw8SRQscGnZVHMQ5qXKkpump` | Vergleich | 217 | Stop | -64% | +14% | Dev verkauft; Startkauf 52% |
+| 27.12. 02:35 | HOLDR `CRHGayLNbAyd6z1AHNsuaRQ3HNbUXeRExNJ3gp4Vpump` | Auswahl | 111 | Migration | +220% | +326% |  |
