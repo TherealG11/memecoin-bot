@@ -21,8 +21,9 @@ on:
         required: false
         default: ""
 
-# Lange Läufe überlappen absichtlich (neuer startet 30 Min vor Ende des alten, Doppelmeldungen unterdrückt push() über den ntfy-Verlauf).
-# Nur die Einmal-Suche ersetzt sich selbst; bei Handstart beendet ein Schritt die alten Läufe (neuer Code).
+# Ein langer Lauf startet 10 Min vor seinem Ende selbst den nächsten, und jeder neue Lauf beendet die alten. Der Zeitplan oben ist nur noch das Sicherheitsnetz:
+# GitHub startet geplante Läufe oft 1 bis 2 Stunden zu spät oder gar nicht (Lücken am 27.12.: 11:05-12:36 und 18:16-20:01).
+# Anhalten: Workflow auf GitHub deaktivieren und den laufenden Lauf abbrechen.
 concurrency:
   group: x-radar-${{ inputs.minuten == '0' && 'einmal' || format('lang-{0}', github.run_id) }}
   cancel-in-progress: ${{ inputs.minuten == '0' }}
@@ -41,8 +42,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install httpx websockets
-      - name: Alte Läufe beenden (nur bei Handstart, damit neuer Code gilt)
-        if: github.event_name == 'workflow_dispatch' && inputs.minuten != '0'
+      - name: Alte Läufe beenden (es läuft immer nur der neueste)
+        if: inputs.minuten != '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -63,6 +64,7 @@ jobs:
           MIN: ${{ inputs.minuten || '330' }}
           FOL: ${{ inputs.min_followers || '1000' }}
           SUCHE: ${{ inputs.suche }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$MIN" != "0" ]; then python -u -m narrativ.xkonten --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.profile --dauer "$MIN" & fi
@@ -75,9 +77,25 @@ jobs:
           if [ "$MIN" != "0" ]; then python -u -m narrativ.bnb --dauer "$MIN" & fi
           if [ "$MIN" != "0" ]; then python -u -m narrativ.projekte --dauer "$MIN" & fi   # neue Projekte früh, auch vor der Migration
           # Meldungs-Log alle 20 Min ins Repo sichern (Grundlage der täglichen Selbstprüfung)
+          sichern() {
+            git add narrativ/daten
+            git diff --cached --quiet && return 0
+            git commit -q -m "Radar: Meldungs-Log"
+            for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && return 0; sleep 5; done
+          }
           if [ "$MIN" != "0" ]; then
-            ( git config user.name "radar-bot"; git config user.email "radar-bot@users.noreply.github.com"
-              while true; do sleep 1200; git add narrativ/daten; git diff --cached --quiet || { git commit -q -m "Radar: Meldungs-Log"; for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done; }; done ) &
+            git config user.name "radar-bot"; git config user.email "radar-bot@users.noreply.github.com"
+            (
+              ENDE=$(( $(date +%s) + (MIN - 10) * 60 ))
+              while [ "$(date +%s)" -lt "$ENDE" ]; do sleep $(( ENDE - $(date +%s) < 1200 ? ENDE - $(date +%s) + 1 : 1200 )); sichern || true; done
+              # Nahtlos weiter: nächsten Lauf starten, er beendet diesen hier. Kurze Handstarts (unter 60 Min) starten keinen neuen.
+              if [ "$MIN" -ge 60 ]; then
+                for i in 1 2 3 4 5; do
+                  gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/x-radar.yml/dispatches" -f ref=main -f "inputs[minuten]=$MIN" -f "inputs[min_followers]=$FOL" && break
+                  sleep 20
+                done
+              fi
+            ) &
           fi
           # Sprung/Holder-Wachstum abgeschaltet: nur noch Coins mit echtem X-Post des Urhebers
           # if [ "$MIN" != "0" ]; then python -u -m narrativ.sprung --dauer "$MIN" & fi
