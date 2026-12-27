@@ -587,3 +587,6 @@
 {"t": 1798345555.1, "ca": "J5eYn2uc8cVQVT62sUYcHkVsCu9NMYeU1NDzvKCj5vTa", "schritt": "beobachtet_ab", "name": "pvnrt"}
 {"t": 1798345584.2, "ca": "2uJsL2obUzvCSQVJV39pcSWzHG9A3kco9UbJdMbUpump", "schritt": "beobachtet_ab", "name": "Swimmer Lab"}
 {"t": 1798345828.1, "ca": "9PbCf51bjYDEnGkUYjpmoXfjTePrq8sEognVYfSZr7tN", "schritt": "beobachtet_ab", "name": "Secta"}
+{"t": 1798347626.2, "ca": "EbbzMssyRya4DK25vS7pGuSTg9VFVFhXVCNvErkoCgrP", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: DEX"}
+{"t": 1798347626.4, "ca": "EbbzMssyRya4DK25vS7pGuSTg9VFVFhXVCNvErkoCgrP", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798347626.4, "ca": "EbbzMssyRya4DK25vS7pGuSTg9VFVFhXVCNvErkoCgrP", "schritt": "bundler_fertig", "frei": true}
