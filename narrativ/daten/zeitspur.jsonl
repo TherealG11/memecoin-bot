@@ -537,3 +537,9 @@
 {"t": 1798324157.7, "ca": "3htvkeCw6WfkUmQnTg8AoJcToQ2YuNHnkasMSgfVJte4", "schritt": "beobachtet_ab", "name": "THEYRE ON HORSES"}
 {"t": 1798324157.8, "ca": "H6WUPJPFbHS8DtQFdwoYnFUrbzPXo7XFh236tAL4WeHZ", "schritt": "beobachtet_ab", "name": "THEYRE ON HORSES"}
 {"t": 1798324160.6, "ca": "EfhSNgZmx2fWkJ3usWptuDNNvfYQApicqjopcqZqpump", "schritt": "beobachtet_ab", "name": "Cnezzgs"}
+{"t": 1798328600.6, "ca": "H6brrF18CCVjcebqbRAqDqhwMHn1LLXGYXPMtWBYpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: Plugin (13.9K)"}
+{"t": 1798328663.8, "ca": "H6brrF18CCVjcebqbRAqDqhwMHn1LLXGYXPMtWBYpump", "schritt": "push_start", "titel": "[KURVE 57 %] Projekt: Plugin"}
+{"t": 1798328670.1, "ca": "H6brrF18CCVjcebqbRAqDqhwMHn1LLXGYXPMtWBYpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798328698.0, "ca": "DmGzd5vTGZB8ntiFxE8ZarGBw8HVxPzTKKyyZiBapump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: Cryptokoin"}
+{"t": 1798328704.4, "ca": "DmGzd5vTGZB8ntiFxE8ZarGBw8HVxPzTKKyyZiBapump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798328704.4, "ca": "DmGzd5vTGZB8ntiFxE8ZarGBw8HVxPzTKKyyZiBapump", "schritt": "bundler_fertig", "frei": true}
