@@ -1,11 +1,11 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 27.12.2026 04:36 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 27.12.2026 04:46 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
-- **Auswahl (6 von 30), alles nach der Migration verkaufen:** 6 Trades, 1 migriert, 1 im Plus, Schnitt +7%, Median -34%, Unsicherheit -39% bis +93%
-- Auswahl, Hälfte schon bei +50 %: 6 Trades, 1 migriert, 2 im Plus, Schnitt -2%, Median -29%, Unsicherheit -38% bis +52%
-- Vergleich (durch die Prüfung gefallen): 19 Trades, 3 migriert, 3 im Plus, Schnitt -17%, Median -48%, Unsicherheit -55% bis +28%
-- Noch offen: Fred, NEXUM, FMM, ALTS, ANYONE, Deed
+- **Auswahl (7 von 30), alles nach der Migration verkaufen:** 7 Trades, 2 migriert, 2 im Plus, Schnitt +27%, Median -33%, Unsicherheit -37% bis +101%
+- Auswahl, Hälfte schon bei +50 %: 7 Trades, 2 migriert, 3 im Plus, Schnitt +12%, Median -24%, Unsicherheit -32% bis +60%
+- Vergleich (durch die Prüfung gefallen): 20 Trades, 3 migriert, 3 im Plus, Schnitt -19%, Median -49%, Unsicherheit -55% bis +29%
+- Noch offen: NEXUM, FMM, ANYONE, Deed, GMM, drosophila
 
 | Kauf | Coin | Gruppe | MC beim Kauf (SOL) | Verkauf | Ergebnis | Hoch | Grund für Ausschluss |
 |---|---|---|---|---|---|---|---|
@@ -29,8 +29,10 @@ Stand 27.12.2026 04:36 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie 
 | 26.12. 23:57 | BANK `AXbqSdDsysdsnMr7jLgPjzsih2WrFzGohmpmKCuhpump` | Vergleich | 105 | Stop | -63% | +0% | Dev verkauft |
 | 27.12. 01:18 | BMM `4ByVM6U613yrc7EANV6G3f3Qg7ZueatnGohWx3QsBEES` | Vergleich | 301 | Stop | -51% | +145% | Dev verkauft |
 | 27.12. 01:25 | STG `H96g9dpHk4LNixKq83eRkj7y4sgf5j7t8EY8vhdPpump` | Vergleich | 239 | Stop | -45% | +43% | Takt-Bundler; Startkauf 61% |
+| 27.12. 01:36 | Fred `7vuBT3Hf8bgUSRjvzqSQBr3BuyRgjiS4Vw7MUV2dpump` | Vergleich | 87 | Stop | -52% | +10% | Dev verkauft |
 | 27.12. 02:16 | DIH `HvBxkrGb1fwG2iEqyfDxcukgcGaHc8nwc75CtVsSpump` | Vergleich | 159 | Migration | +130% | +158% | Takt-Bundler; Dev verkauft; Startkauf 56% |
 | 27.12. 02:34 | RMM `3cWEW7e4yMJsBAbNmJLivw8SRQscGnZVHMQ5qXKkpump` | Vergleich | 217 | Stop | -64% | +14% | Dev verkauft; Startkauf 52% |
 | 27.12. 02:35 | HOLDR `CRHGayLNbAyd6z1AHNsuaRQ3HNbUXeRExNJ3gp4Vpump` | Auswahl | 111 | Migration | +220% | +326% |  |
 | 27.12. 03:29 | FREN `3pQFYUdJuogGBJTER4R34i619WE1XVPcZaBpikV7pump` | Vergleich | 118 | Migration | +254% | +260% | Startkauf 63% |
+| 27.12. 03:30 | ALTS `89nAuKv4pMhJce78eZGYDy27Wa4LdVcC6e48gLmkpump` | Auswahl | 152 | Migration | +143% | +283% |  |
 | 27.12. 03:58 | POM `92YDwafHeJp8gK3VzFTPCGUZFQL6VDhHKaxpbg5upump` | Auswahl | 140 | Stop | -24% | +395% |  |
