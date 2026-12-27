@@ -1,11 +1,11 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 27.12.2026 00:59 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 27.12.2026 01:08 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
-- **Auswahl (2 von 30), alles nach der Migration verkaufen:** 2 Trades, 0 migriert, 0 im Plus, Schnitt -37%, Median -37%, Unsicherheit -41% bis -33%
-- Auswahl, Hälfte schon bei +50 %: 2 Trades, 0 migriert, 1 im Plus, Schnitt -20%, Median -20%, Unsicherheit -41% bis +2%
-- Vergleich (durch die Prüfung gefallen): 9 Trades, 1 migriert, 1 im Plus, Schnitt -30%, Median -47%, Unsicherheit -67% bis +27%
-- Noch offen: DAMPER, Rider, Hako, TRNCH, WAGMI, BLAST, BANK
+- **Auswahl (4 von 30), alles nach der Migration verkaufen:** 4 Trades, 0 migriert, 0 im Plus, Schnitt -38%, Median -38%, Unsicherheit -42% bis -34%
+- Auswahl, Hälfte schon bei +50 %: 4 Trades, 0 migriert, 1 im Plus, Schnitt -30%, Median -38%, Unsicherheit -42% bis -10%
+- Vergleich (durch die Prüfung gefallen): 14 Trades, 1 migriert, 1 im Plus, Schnitt -40%, Median -55%, Unsicherheit -64% bis -3%
+- Noch offen: keine
 
 | Kauf | Coin | Gruppe | MC beim Kauf (SOL) | Verkauf | Ergebnis | Hoch | Grund für Ausschluss |
 |---|---|---|---|---|---|---|---|
@@ -20,3 +20,10 @@ Stand 27.12.2026 00:59 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie 
 | 26.12. 21:08 | WHERENOW `CVNoxyVMu6kZwe8nsS2p39V6TqBqQcrbtpVore2zpump` | Vergleich | 125 | Stop | -47% | +6% | Takt-Bundler; Startkauf 52% |
 | 26.12. 21:13 | 2026 `2uz6AaxaJTMvC4XErjjdn26XgebZfKrjEy8KNZ9Npump` | Vergleich | 152 | Stop | -48% | +0% | Dev verkauft |
 | 26.12. 21:51 | COMP `EMQtDR1VzxERVKxbSrrRWNsRaperi2myCqVotQBupump` | Vergleich | 265 | Stop | -41% | +0% | Bundler: 60 von 99 Top-Wallets teilen sich Geldquellen, zusammen 41% des Supplys; Takt-Bundler; Startkauf 63% |
+| 26.12. 22:06 | DAMPER `44yseMAKRR9wxKMz7terWongG9Ufbj2sWn8PHkPLpump` | Vergleich | 98 | Stop | -71% | +5% | Takt-Bundler; Startkauf 62% |
+| 26.12. 22:14 | Rider `9pc9mnEynU4MEMwMEnTZiGFmpkm7zBH6Htg3EixL4RTk` | Auswahl | 94 | Stop | -43% | +27% |  |
+| 26.12. 22:51 | Hako `3gPfWwDnwoDtgY7EoqBVgw47rxb3aULuAgaVEQ7mpump` | Vergleich | 138 | Stop | -21% | +148% | Dev verkauft; Startkauf 64% |
+| 26.12. 23:01 | TRNCH `tRnVPoCaRUfGoUpZuQ9aGuwMq13a398uPw8ngFAiTEt` | Auswahl | 96 | Stop | -35% | +0% |  |
+| 26.12. 23:13 | WAGMI `3nnxnwnFQmpQDDKAkjquQhxEjJENsbkLMNwt9A8vpump` | Vergleich | 186 | Stop | -65% | +54% | Startkauf 52% |
+| 26.12. 23:41 | BLAST `9Z4cUCyCWHZrCsgDdVPp3gCn9aFgmcSpt3aMpwcZpump` | Vergleich | 143 | Stop | -65% | +90% | Dev verkauft |
+| 26.12. 23:57 | BANK `AXbqSdDsysdsnMr7jLgPjzsih2WrFzGohmpmKCuhpump` | Vergleich | 105 | Stop | -63% | +0% | Dev verkauft |
