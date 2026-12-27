@@ -1,11 +1,11 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 27.12.2026 02:26 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 27.12.2026 02:36 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
 - **Auswahl (4 von 30), alles nach der Migration verkaufen:** 4 Trades, 0 migriert, 0 im Plus, Schnitt -38%, Median -38%, Unsicherheit -42% bis -34%
 - Auswahl, Hälfte schon bei +50 %: 4 Trades, 0 migriert, 1 im Plus, Schnitt -30%, Median -38%, Unsicherheit -42% bis -10%
-- Vergleich (durch die Prüfung gefallen): 15 Trades, 1 migriert, 1 im Plus, Schnitt -40%, Median -51%, Unsicherheit -64% bis -5%
-- Noch offen: STG, Fred, NEXUM, DIH
+- Vergleich (durch die Prüfung gefallen): 16 Trades, 2 migriert, 2 im Plus, Schnitt -30%, Median -49%, Unsicherheit -60% bis +9%
+- Noch offen: STG, Fred, NEXUM, RMM, HOLDR
 
 | Kauf | Coin | Gruppe | MC beim Kauf (SOL) | Verkauf | Ergebnis | Hoch | Grund für Ausschluss |
 |---|---|---|---|---|---|---|---|
@@ -28,3 +28,4 @@ Stand 27.12.2026 02:26 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie 
 | 26.12. 23:41 | BLAST `9Z4cUCyCWHZrCsgDdVPp3gCn9aFgmcSpt3aMpwcZpump` | Vergleich | 143 | Stop | -65% | +90% | Dev verkauft |
 | 26.12. 23:57 | BANK `AXbqSdDsysdsnMr7jLgPjzsih2WrFzGohmpmKCuhpump` | Vergleich | 105 | Stop | -63% | +0% | Dev verkauft |
 | 27.12. 01:18 | BMM `4ByVM6U613yrc7EANV6G3f3Qg7ZueatnGohWx3QsBEES` | Vergleich | 301 | Stop | -51% | +145% | Dev verkauft |
+| 27.12. 02:16 | DIH `HvBxkrGb1fwG2iEqyfDxcukgcGaHc8nwc75CtVsSpump` | Vergleich | 159 | Migration | +130% | +158% | Takt-Bundler; Dev verkauft; Startkauf 56% |
