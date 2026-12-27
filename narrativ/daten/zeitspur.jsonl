@@ -653,3 +653,9 @@
 {"t": 1798389472.6, "ca": "GLX72EkKtUM5yTbhEu4WtrvcXhhPQzkDwpXHHBkTpump", "schritt": "push_start", "titel": "[KURVE 22 %] Projekt: SEND"}
 {"t": 1798389481.4, "ca": "GLX72EkKtUM5yTbhEu4WtrvcXhhPQzkDwpXHHBkTpump", "schritt": "x_vertrauen", "ok": false}
 {"t": 1798389994.4, "ca": "4JtD5YauexvN8R8n5cT9aj8v6zT2xzduUoXAKVhXpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: XPORT (13.3K)"}
+{"t": 1798398315.5, "ca": "2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: PERC"}
+{"t": 1798398315.8, "ca": "2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798398315.8, "ca": "2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798398320.8, "ca": "CzjTDATmZD6Q4iueD4s9FxrShfGMEr2nyj3n12waK3Z4", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: minecat"}
+{"t": 1798398321.0, "ca": "CzjTDATmZD6Q4iueD4s9FxrShfGMEr2nyj3n12waK3Z4", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798398321.0, "ca": "CzjTDATmZD6Q4iueD4s9FxrShfGMEr2nyj3n12waK3Z4", "schritt": "bundler_fertig", "frei": true}
