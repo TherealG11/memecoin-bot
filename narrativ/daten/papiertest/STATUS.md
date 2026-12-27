@@ -1,11 +1,11 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 27.12.2026 05:36 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 27.12.2026 05:46 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
 - **Auswahl (7 von 30), alles nach der Migration verkaufen:** 7 Trades, 2 migriert, 2 im Plus, Schnitt +27%, Median -33%, Unsicherheit -37% bis +101%
 - Auswahl, Hälfte schon bei +50 %: 7 Trades, 2 migriert, 3 im Plus, Schnitt +12%, Median -24%, Unsicherheit -32% bis +60%
 - Vergleich (durch die Prüfung gefallen): 22 Trades, 4 migriert, 4 im Plus, Schnitt -18%, Median -49%, Unsicherheit -51% bis +22%
-- Noch offen: FMM, ANYONE, Deed, GMM, BURNER
+- Noch offen: FMM, ANYONE, Deed, GMM, BURNER, BeeTrader
 
 | Kauf | Coin | Gruppe | MC beim Kauf (SOL) | Verkauf | Ergebnis | Hoch | Grund für Ausschluss |
 |---|---|---|---|---|---|---|---|
