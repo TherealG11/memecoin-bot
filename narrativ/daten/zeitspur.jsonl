@@ -571,3 +571,7 @@
 {"t": 1798337088.3, "ca": "EPtvcFkQw2pU3U8xG9yvQ88NJQwEwAj2zN5YB8e2KRby", "schritt": "x_vertrauen", "ok": true}
 {"t": 1798337088.3, "ca": "EPtvcFkQw2pU3U8xG9yvQ88NJQwEwAj2zN5YB8e2KRby", "schritt": "bundler_fertig", "frei": true}
 {"t": 1798337560.4, "ca": "7gsd1qHFir6fb34j1dPbHQyiWnZFGXH2aVCs5gfWpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: SOLANE (16.2K)"}
+{"t": 1798340574.6, "ca": "E3crPj3GujpSm5MD9FFG2uZeWtbctT9FSP3npXhfpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: CANDLE"}
+{"t": 1798340574.8, "ca": "E3crPj3GujpSm5MD9FFG2uZeWtbctT9FSP3npXhfpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798341379.7, "ca": "85Y9KVjP76oYVV1XHpmF4b3A7ETZCGrfuKc3BThRpump", "schritt": "push_start", "titel": "[KURVE 31 %] Projekt: ANYONE"}
+{"t": 1798341379.7, "ca": "85Y9KVjP76oYVV1XHpmF4b3A7ETZCGrfuKc3BThRpump", "schritt": "x_vertrauen", "ok": false}
