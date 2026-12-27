@@ -1,11 +1,11 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 27.12.2026 01:08 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 27.12.2026 01:26 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
 - **Auswahl (4 von 30), alles nach der Migration verkaufen:** 4 Trades, 0 migriert, 0 im Plus, Schnitt -38%, Median -38%, Unsicherheit -42% bis -34%
 - Auswahl, Hälfte schon bei +50 %: 4 Trades, 0 migriert, 1 im Plus, Schnitt -30%, Median -38%, Unsicherheit -42% bis -10%
 - Vergleich (durch die Prüfung gefallen): 14 Trades, 1 migriert, 1 im Plus, Schnitt -40%, Median -55%, Unsicherheit -64% bis -3%
-- Noch offen: keine
+- Noch offen: BMM, STG
 
 | Kauf | Coin | Gruppe | MC beim Kauf (SOL) | Verkauf | Ergebnis | Hoch | Grund für Ausschluss |
 |---|---|---|---|---|---|---|---|
