@@ -543,3 +543,6 @@
 {"t": 1798328698.0, "ca": "DmGzd5vTGZB8ntiFxE8ZarGBw8HVxPzTKKyyZiBapump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: Cryptokoin"}
 {"t": 1798328704.4, "ca": "DmGzd5vTGZB8ntiFxE8ZarGBw8HVxPzTKKyyZiBapump", "schritt": "x_vertrauen", "ok": true}
 {"t": 1798328704.4, "ca": "DmGzd5vTGZB8ntiFxE8ZarGBw8HVxPzTKKyyZiBapump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798329771.8, "ca": "5q3gvKtmGhpM7xdckMUoBay4q7tqFD68L6d4UDaVpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: RATTLAS (12.6K)"}
+{"t": 1798330236.1, "ca": "5q3gvKtmGhpM7xdckMUoBay4q7tqFD68L6d4UDaVpump", "schritt": "push_start", "titel": "[KURVE 49 %] Projekt: RATTLAS"}
+{"t": 1798330242.6, "ca": "5q3gvKtmGhpM7xdckMUoBay4q7tqFD68L6d4UDaVpump", "schritt": "x_vertrauen", "ok": false}
