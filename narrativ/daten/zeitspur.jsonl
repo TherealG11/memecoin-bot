@@ -561,3 +561,7 @@
 {"t": 1798333588.7, "ca": "E3crPj3GujpSm5MD9FFG2uZeWtbctT9FSP3npXhfpump", "schritt": "x_vertrauen", "ok": false}
 {"t": 1798333709.6, "ca": "5SDKkjFk9smhixbj6zqyRmdAWcmd8DJkWRCrudS1pump", "schritt": "push_start", "titel": "[KURVE 34 %] Projekt: NEXUM"}
 {"t": 1798333710.2, "ca": "5SDKkjFk9smhixbj6zqyRmdAWcmd8DJkWRCrudS1pump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798335379.8, "ca": "EPtvcFkQw2pU3U8xG9yvQ88NJQwEwAj2zN5YB8e2KRby", "schritt": "push_start", "titel": "Älterer Coin springt: ROOTBIT"}
+{"t": 1798335380.1, "ca": "EPtvcFkQw2pU3U8xG9yvQ88NJQwEwAj2zN5YB8e2KRby", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798335380.1, "ca": "EPtvcFkQw2pU3U8xG9yvQ88NJQwEwAj2zN5YB8e2KRby", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798335506.1, "ca": "CRHGayLNbAyd6z1AHNsuaRQ3HNbUXeRExNJ3gp4Vpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: HOLDR (14.3K)"}
