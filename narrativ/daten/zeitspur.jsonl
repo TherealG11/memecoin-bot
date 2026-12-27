@@ -637,3 +637,9 @@
 {"t": 1798383879.9, "ca": "4xiJeoxuZxuHURTLWfWtvbNdbhz1kEAPjPh7s7Zcpump", "schritt": "push_start", "titel": "Älterer Coin springt: Snape"}
 {"t": 1798383889.0, "ca": "4xiJeoxuZxuHURTLWfWtvbNdbhz1kEAPjPh7s7Zcpump", "schritt": "x_vertrauen", "ok": false}
 {"t": 1798383889.9, "ca": "iGtyZBn7gG7Ke7XiRSFLvzKomK8cdnjYJDhYMpkpump", "schritt": "beobachtet_ab", "name": "Tustis"}
+{"t": 1798384772.2, "ca": "5zPJoMhdfrbq2wq4dPuWRWBbfT8HNjxXrswwEajspump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: TRADEVERSE (13.8K"}
+{"t": 1798384847.5, "ca": "5zPJoMhdfrbq2wq4dPuWRWBbfT8HNjxXrswwEajspump", "schritt": "push_start", "titel": "[KURVE 63 %] Projekt: TRADEVERSE"}
+{"t": 1798384847.5, "ca": "5zPJoMhdfrbq2wq4dPuWRWBbfT8HNjxXrswwEajspump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798384911.6, "ca": "FMGe8RStdPc1YR59BBuV5Ui12DEe3Q2zVoihrJBbpump", "schritt": "push_start", "titel": "Älterer Coin springt: ZENO"}
+{"t": 1798384922.1, "ca": "FMGe8RStdPc1YR59BBuV5Ui12DEe3Q2zVoihrJBbpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798384922.1, "ca": "FMGe8RStdPc1YR59BBuV5Ui12DEe3Q2zVoihrJBbpump", "schritt": "bundler_fertig", "frei": true}
