@@ -1,11 +1,11 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 27.12.2026 04:06 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 27.12.2026 04:16 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
 - **Auswahl (5 von 30), alles nach der Migration verkaufen:** 5 Trades, 1 migriert, 1 im Plus, Schnitt +13%, Median -35%, Unsicherheit -41% bis +117%
 - Auswahl, Hälfte schon bei +50 %: 5 Trades, 1 migriert, 2 im Plus, Schnitt +2%, Median -35%, Unsicherheit -40% bis +69%
 - Vergleich (durch die Prüfung gefallen): 19 Trades, 3 migriert, 3 im Plus, Schnitt -17%, Median -48%, Unsicherheit -55% bis +28%
-- Noch offen: Fred, NEXUM, FMM, ALTS, POM
+- Noch offen: Fred, NEXUM, FMM, ALTS, POM, ANYONE
 
 | Kauf | Coin | Gruppe | MC beim Kauf (SOL) | Verkauf | Ergebnis | Hoch | Grund für Ausschluss |
 |---|---|---|---|---|---|---|---|
