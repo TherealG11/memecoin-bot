@@ -670,3 +670,7 @@
 {"t": 1798403671.2, "ca": "4SEJay81dbBjGZMbvz3b5RUA7tzYSiKvFUCtckpipump", "schritt": "beobachtet_ab", "name": "Otto"}
 {"t": 1798404661.6, "ca": "6DDRce8xnHaoYBbEdWpHjF275rXpVJEVUjvNhJinfctd", "schritt": "push_start", "titel": "[KURVE 38 %] Projekt: bacteria"}
 {"t": 1798404661.7, "ca": "6DDRce8xnHaoYBbEdWpHjF275rXpVJEVUjvNhJinfctd", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798406157.9, "ca": "3vb79g8pBveJfApWrRaSPvSziYkq7U2HLs7U9LHUpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: SCOOP (16.8K)"}
+{"t": 1798406485.7, "ca": "DSenzxKkwWvsV1AFCmTuLVs6M5oiv1KUBkfvrmogpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: TESTNET"}
+{"t": 1798406485.8, "ca": "DSenzxKkwWvsV1AFCmTuLVs6M5oiv1KUBkfvrmogpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798406485.8, "ca": "DSenzxKkwWvsV1AFCmTuLVs6M5oiv1KUBkfvrmogpump", "schritt": "bundler_fertig", "frei": true}
