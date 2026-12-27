@@ -1,6 +1,6 @@
 # Papier-Test: frische Launches vor der Migration
 
-Stand 27.12.2026 01:46 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
+Stand 27.12.2026 01:56 (Schweiz). Regeln: `narrativ/papiertest.py`. Es wird nie echt gekauft.
 
 - **Auswahl (4 von 30), alles nach der Migration verkaufen:** 4 Trades, 0 migriert, 0 im Plus, Schnitt -38%, Median -38%, Unsicherheit -42% bis -34%
 - Auswahl, Hälfte schon bei +50 %: 4 Trades, 0 migriert, 1 im Plus, Schnitt -30%, Median -38%, Unsicherheit -42% bis -10%
