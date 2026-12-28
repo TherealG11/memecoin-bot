@@ -708,3 +708,8 @@
 {"t": 1798419920.8, "ca": "5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: PCT (15.5K)"}
 {"t": 1798421534.0, "ca": "Edbvei6Vq7FLjbGikaUn9Ym4QvTjYiSKv1fiVPyipump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: DEBIT (14.2K)"}
 {"t": 1798422224.8, "ca": "gG9EeBr1T7ZBZSvekVQPDgDabGpoSaGntMsuRnopump", "schritt": "beobachtet_ab", "name": "Scheming Seal"}
+{"t": 1798422807.4, "ca": "GWMNRrVvApffoz4uao3sykWKaaTiugvYX9aGinFSpump", "schritt": "push_start", "titel": "Älterer Coin springt: ∅"}
+{"t": 1798422813.1, "ca": "GWMNRrVvApffoz4uao3sykWKaaTiugvYX9aGinFSpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798422813.1, "ca": "GWMNRrVvApffoz4uao3sykWKaaTiugvYX9aGinFSpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798423795.1, "ca": "ipsGZkpobfRjRLvvsQveE8THgya4HfW7Wi3M7qUoTED", "schritt": "push_start", "titel": "[KURVE 41 %] Projekt: QUOTED"}
+{"t": 1798423803.3, "ca": "ipsGZkpobfRjRLvvsQveE8THgya4HfW7Wi3M7qUoTED", "schritt": "x_vertrauen", "ok": false}
