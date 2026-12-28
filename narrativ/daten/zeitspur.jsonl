@@ -696,3 +696,12 @@
 {"t": 1798415642.4, "ca": "2xrAJY2JzfLvsCEmz7dnDoqYpbuPayWQWpLb19A7pump", "schritt": "x_vertrauen", "ok": false}
 {"t": 1798417394.4, "ca": "5rsVHUB2asWWUnDeVcbwnk3Pk8SayrYn9QCn2wB7pump", "schritt": "push_start", "titel": "[KURVE 35 %] Projekt: XROUTER "}
 {"t": 1798417400.6, "ca": "5rsVHUB2asWWUnDeVcbwnk3Pk8SayrYn9QCn2wB7pump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798417946.6, "ca": "GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt (wieder im Foku"}
+{"t": 1798417946.7, "ca": "GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798417946.7, "ca": "GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798417979.0, "ca": "GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump", "schritt": "push_start", "titel": "Älterer Coin springt: LOOKSMAX"}
+{"t": 1798417979.1, "ca": "GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798417979.1, "ca": "GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798418272.8, "ca": "5Lw5Z8Ft9DUhyKNMGnTZu4tA2w8p3jSDhkpD8Wcgpump", "schritt": "beobachtet_ab", "name": "Socialism "}
+{"t": 1798418288.8, "ca": "5kwe332CW2jLwviJv6xjPsVsALbqCg1mmHhgpWnx5cuE", "schritt": "beobachtet_ab", "name": "Liqed"}
+{"t": 1798418415.5, "ca": "CYKNqRHJubz4xTh2ZwAKeo37QqWCvz9M5U8kZzkvzgeR", "schritt": "beobachtet_ab", "name": "rushball"}
