@@ -743,3 +743,15 @@
 {"t": 1798433052.3, "ca": "7AT9ebkVYYDW2e7ySDbHMYzM839uXNYBVM4UvNGnpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Läufer: Eidos"}
 {"t": 1798433060.4, "ca": "7AT9ebkVYYDW2e7ySDbHMYzM839uXNYBVM4UvNGnpump", "schritt": "x_vertrauen", "ok": true}
 {"t": 1798433060.4, "ca": "7AT9ebkVYYDW2e7ySDbHMYzM839uXNYBVM4UvNGnpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798433554.5, "ca": "5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: PCT"}
+{"t": 1798433554.9, "ca": "8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: 2027"}
+{"t": 1798433554.9, "ca": "8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798433555.7, "ca": "GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump", "schritt": "push_start", "titel": "[REVIVAL] Welle: LOOKSMAX"}
+{"t": 1798433555.7, "ca": "GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798433555.7, "ca": "GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798433561.2, "ca": "5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798433561.2, "ca": "5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump", "schritt": "bundler_fertig", "frei": false}
+{"t": 1798433591.6, "ca": "5mrGfa6i55GnfFCfeY78C1ThEtiYs99WY1PdYrWL4Gha", "schritt": "beobachtet_ab", "name": "Porsche"}
+{"t": 1798434350.9, "ca": "F4s5Kuqp2jfAAqy2Z4XxZFEtceKtU1d9iiNo5k6HJQbE", "schritt": "push_start", "titel": "[pumpswap] Neu: JELLYT"}
+{"t": 1798434350.9, "ca": "F4s5Kuqp2jfAAqy2Z4XxZFEtceKtU1d9iiNo5k6HJQbE", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798434350.9, "ca": "F4s5Kuqp2jfAAqy2Z4XxZFEtceKtU1d9iiNo5k6HJQbE", "schritt": "bundler_fertig", "frei": true}
