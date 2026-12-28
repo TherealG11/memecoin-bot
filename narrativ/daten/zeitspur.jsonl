@@ -804,3 +804,6 @@
 {"t": 1798474308.3, "ca": "AAtofrY3UA3YDqPJtdgUJPzbLFW31kexAY6dtuo5pump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: NUKE"}
 {"t": 1798474316.6, "ca": "AAtofrY3UA3YDqPJtdgUJPzbLFW31kexAY6dtuo5pump", "schritt": "x_vertrauen", "ok": true}
 {"t": 1798474316.6, "ca": "AAtofrY3UA3YDqPJtdgUJPzbLFW31kexAY6dtuo5pump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798476455.1, "ca": "2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump", "schritt": "push_start", "titel": "Älterer Coin springt: TAPP"}
+{"t": 1798476455.2, "ca": "2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798476455.2, "ca": "2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump", "schritt": "bundler_fertig", "frei": true}
