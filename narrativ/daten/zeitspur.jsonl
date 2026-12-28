@@ -785,3 +785,10 @@
 {"t": 1798448469.4, "ca": "3N4ocu8xKpUPS7TPcfxKfpJUtzq8671nKnuSj8AWpump", "schritt": "x_vertrauen", "ok": false}
 {"t": 1798451771.6, "ca": "BeeEdJyoE32fkeDZk1tn74GTwzfbVnoNMGKzBc6hJkUg", "schritt": "push_start", "titel": "[KURVE 80 %] Projekt: BeeLLM"}
 {"t": 1798451778.6, "ca": "BeeEdJyoE32fkeDZk1tn74GTwzfbVnoNMGKzBc6hJkUg", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798466136.3, "ca": "5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: PCT"}
+{"t": 1798466144.5, "ca": "5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798466144.5, "ca": "5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798466410.3, "ca": "Fgw1Dy5VcRqiWTtmYKRe3PDtLPWdATY5St2dBomnpump", "schritt": "beobachtet_ab", "name": "SCORE"}
+{"t": 1798466410.4, "ca": "9GbqN51cRmgoUTC3nBpjN59YtzkVuFAL2xwnzd7fpump", "schritt": "beobachtet_ab", "name": "Unmask"}
+{"t": 1798466443.1, "ca": "FeN3vdUJRpJKvggPH84V4c1uTuCFbp3BnwaCVMyE1dwX", "schritt": "beobachtet_ab", "name": "The Stableinu"}
+{"t": 1798466497.0, "ca": "FTtBK2URfDYMMiCBZMUa7Yk1ytARviux2kLBsLcmpump", "schritt": "beobachtet_ab", "name": "QONUT"}
