@@ -1,6 +1,6 @@
 # Trader-Depot (Paper, kein echtes Geld)
 
-Stand: Tagesschluss 20.12.2026 (UTC). Startgeld 100 $, Kosten 0,15 % je Kauf oder Verkauf.
+Stand: Tagesschluss 27.12.2026 (UTC). Startgeld 100 $, Kosten 0,15 % je Kauf oder Verkauf.
 
 **Wert: 98.08 $ (-1.92 %)**, davon 0.00 $ in Coins und 98.08 $ in USDT.
 
@@ -26,7 +26,7 @@ Regeln:
 - Den Rest verkaufen, sobald ein Tag unter dem tiefsten Schluss der 10 Tage davor schliesst.
 - Sobald Gewinne mitgenommen wurden, wird nicht mehr nachgekauft.
 
-Zum Vergleich: dieselben 100 $ beim Einstieg komplett in BTC gekauft und gehalten wären jetzt 98.92 $.
+Zum Vergleich: dieselben 100 $ beim Einstieg komplett in BTC gekauft und gehalten wären jetzt 104.97 $.
 
 | Tag (UTC) | Aktion | Kurs | Betrag | Grund |
 |---|---|---|---|---|
