@@ -740,3 +740,6 @@
 {"t": 1798431294.4, "ca": "41NKPQsTeDcbveWFkN29U8BqdDdsEdN6yCLbf192pump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: HIRENOVA (14.0K)"}
 {"t": 1798431899.2, "ca": "8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: 2027"}
 {"t": 1798431899.2, "ca": "8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798433052.3, "ca": "7AT9ebkVYYDW2e7ySDbHMYzM839uXNYBVM4UvNGnpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Läufer: Eidos"}
+{"t": 1798433060.4, "ca": "7AT9ebkVYYDW2e7ySDbHMYzM839uXNYBVM4UvNGnpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798433060.4, "ca": "7AT9ebkVYYDW2e7ySDbHMYzM839uXNYBVM4UvNGnpump", "schritt": "bundler_fertig", "frei": true}
