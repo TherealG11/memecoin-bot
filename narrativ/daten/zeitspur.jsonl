@@ -820,3 +820,9 @@
 {"t": 1798477982.9, "ca": "386i4sdQqxZdQow3jbdiz4dgB4BNZgJmfqj2DAQHcaCZ", "schritt": "beobachtet_ab", "name": "TrumpCuba"}
 {"t": 1798477991.2, "ca": "HVLkv83LzB1xq7upxFbrDiC7C55zTFFBge4qrgGPpump", "schritt": "beobachtet_ab", "name": "Testrig"}
 {"t": 1798478578.7, "ca": "4MhPT5T2oTvy16HH5M5bejrbpgTjnqztdneh8UbJpump", "schritt": "beobachtet_ab", "name": "The Webmaster"}
+{"t": 1798479333.4, "ca": "Cd7dmFZupsNdCJ8oXcZoM6x1Hw3NLqmdWoGhVMjwpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: GATO (12.7K)"}
+{"t": 1798479453.6, "ca": "J6h9mua2Nszm3ZCUJU1EnSfUZ48yiYxKxcdnHShMxASC", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: ASC"}
+{"t": 1798479462.9, "ca": "J6h9mua2Nszm3ZCUJU1EnSfUZ48yiYxKxcdnHShMxASC", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798479462.9, "ca": "J6h9mua2Nszm3ZCUJU1EnSfUZ48yiYxKxcdnHShMxASC", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798479645.9, "ca": "EfFaRx6fidcrkAvzMVCGxPbmWMchCPV3cdwYczFTnWFa", "schritt": "push_start", "titel": "[KURVE 20 %] Projekt: FNDR"}
+{"t": 1798479654.2, "ca": "EfFaRx6fidcrkAvzMVCGxPbmWMchCPV3cdwYczFTnWFa", "schritt": "x_vertrauen", "ok": false}
