@@ -796,3 +796,11 @@
 {"t": 1798468538.9, "ca": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt (wieder im Foku"}
 {"t": 1798468538.9, "ca": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb", "schritt": "x_vertrauen", "ok": false}
 {"t": 1798473145.5, "ca": "HKoZKcrgQdWcip5HFR2GjNQ8gnKk174ebmgR6aRPpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: COMP (13.5K)"}
+{"t": 1798473686.7, "ca": "7TX9F2iA5qcpj9MEJvLAesQJN6evHbgvYgH1tiFZFdep", "schritt": "push_start", "titel": "[KURVE 27 %] Projekt: DEPTH"}
+{"t": 1798473686.7, "ca": "7TX9F2iA5qcpj9MEJvLAesQJN6evHbgvYgH1tiFZFdep", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798474049.2, "ca": "83tyoMFVb1vNT3xozCzE2PEsoZ1vRLfi6ojLNCbe2Qjs", "schritt": "beobachtet_ab", "name": "photoncoin"}
+{"t": 1798474213.4, "ca": "6hB6T16D7J7GwBmbLX4JeCoFrhr8Cgqv5NFXK8kD7fy4", "schritt": "beobachtet_ab", "name": "Papi Trump"}
+{"t": 1798474223.1, "ca": "G5ejkVagPD5Vvnj668AEpsWJZEja7j6Sd4T7Jz7dpump", "schritt": "beobachtet_ab", "name": "Papi Trump"}
+{"t": 1798474308.3, "ca": "AAtofrY3UA3YDqPJtdgUJPzbLFW31kexAY6dtuo5pump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: NUKE"}
+{"t": 1798474316.6, "ca": "AAtofrY3UA3YDqPJtdgUJPzbLFW31kexAY6dtuo5pump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798474316.6, "ca": "AAtofrY3UA3YDqPJtdgUJPzbLFW31kexAY6dtuo5pump", "schritt": "bundler_fertig", "frei": true}
