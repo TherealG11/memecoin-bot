@@ -64,6 +64,15 @@ strategies:
     take_all_gain_pct: 60
     stop_loss_pct: 30
 
+  flip:                 # Flip-Sniper: sofort kaufen, nach hold_seconds komplett verkaufen, bei Dev-Sell sofort raus
+    enabled: false             # Paper zuerst testen; Live nicht vorgesehen
+    max_age_s: 5               # nur Launches, die wir innerhalb von 5 s sehen
+    max_entry_mcap_sol: 40
+    max_dev_initial_buy_pct: 10
+    hold_seconds: 1            # Zeit-Exit; echte Haltezeit = hold_seconds + bis zu 1 Tick (feed.tick_s) + Latenz
+    stop_loss_pct: 30
+    blacklist_creators: []
+
   copy:                 # Copy-Trading: Käufe/Verkäufe dieser Wallets nachmachen
     enabled: false
     wallets: []                # Solana-Adressen der Trader (z. B. motioncat, theo)
@@ -94,3 +103,4 @@ feed:
   rpc_ws: wss://api.mainnet-beta.solana.com    # Trades (besser: eigener Helius-RPC, siehe README)
   record_file: data/events.jsonl   # alle Events werden für Backtests mitgeschrieben
   max_tracked_tokens: 2000
+  tick_s: 0.25                     # Takt der Zeit-Exits (kleiner = präzisere Haltezeit, v. a. für flip)
