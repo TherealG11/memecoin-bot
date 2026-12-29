@@ -874,3 +874,25 @@
 {"t": 1798517493.1, "ca": "DUPkc7UxkjZkD3kiKaXPAZ4iQySQoy8vWxWorgCPpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: talemo (21.5K)"}
 {"t": 1798518772.1, "ca": "9d9WqNHJmZHGBENQrdndGye5CwyMheEB8N2kR1Vjpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: L A T Ξ N T (14.9"}
 {"t": 1798520453.7, "ca": "XAiGFgW23CgFbACbd63wWcyoxsuqLh8LzeGtUsApump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: NEXT (13.5K)"}
+{"t": 1798550347.1, "ca": "LcEnaBjYA3nPChEBdRPrtBx7aw1FmBbZ58bEbJFpump", "schritt": "beobachtet_ab", "name": "Max"}
+{"t": 1798550359.0, "ca": "4PaMZVQvikQqwiUggdsCiWn6hWeHGAK61dRKkSA7pump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: Anthropig"}
+{"t": 1798550359.3, "ca": "6DQH4sg187WYQAGbpRBifdD1TfU9cGywPrt8zGsiKYKc", "schritt": "beobachtet_ab", "name": "Anthropig"}
+{"t": 1798550363.5, "ca": "BVLW7v4iiorazpemtb16q2HyH5QcV7pLFpGACMy5pump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: QUANT"}
+{"t": 1798550365.0, "ca": "4PaMZVQvikQqwiUggdsCiWn6hWeHGAK61dRKkSA7pump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798550366.7, "ca": "2j4khg1VDiThKnGyyR9LdZfuFsk35B7heQdyCAzWpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: BOOP"}
+{"t": 1798550366.7, "ca": "2j4khg1VDiThKnGyyR9LdZfuFsk35B7heQdyCAzWpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798550366.7, "ca": "2j4khg1VDiThKnGyyR9LdZfuFsk35B7heQdyCAzWpump", "schritt": "bundler_fertig", "frei": false}
+{"t": 1798550369.3, "ca": "BVLW7v4iiorazpemtb16q2HyH5QcV7pLFpGACMy5pump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798550369.3, "ca": "BVLW7v4iiorazpemtb16q2HyH5QcV7pLFpGACMy5pump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798550373.3, "ca": "4PaMZVQvikQqwiUggdsCiWn6hWeHGAK61dRKkSA7pump", "schritt": "bundler_fertig", "frei": false}
+{"t": 1798550375.9, "ca": "kwD1EmJwCxw7McLoQ3ayQh4zjBHZzXBqULGQGtJpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt (wieder im Foku"}
+{"t": 1798550376.3, "ca": "kwD1EmJwCxw7McLoQ3ayQh4zjBHZzXBqULGQGtJpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798550428.2, "ca": "2G5NerMZFH7egEMz3vnSrvmhPt3dUMUcC6zUqdA3pump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: WHOLE"}
+{"t": 1798550434.1, "ca": "2G5NerMZFH7egEMz3vnSrvmhPt3dUMUcC6zUqdA3pump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798550711.2, "ca": "4U374Bzu1oJ5u5zGAB1BJ5jGAgq3DjWi1FcgAwyDaQib", "schritt": "beobachtet_ab", "name": "Anthropig"}
+{"t": 1798550717.5, "ca": "6X5qyYVf7K6RDMQj8R2DaakV2Y7m4f5SJrmBMF4LpTQG", "schritt": "beobachtet_ab", "name": "Anthropig"}
+{"t": 1798550723.7, "ca": "Aypfjhf8w2sxV1uM3maJR5wJGpuuHmESMMVgT2wcqKYq", "schritt": "beobachtet_ab", "name": "Anthropig"}
+{"t": 1798550772.5, "ca": "DPYWxmbUzf4M43pvghkDxKUM58Trj8VU3p9MtuKYpump", "schritt": "beobachtet_ab", "name": "Orchard.fun"}
+{"t": 1798550778.7, "ca": "2gAY7N8ebZ4oFqpHYRLXvuQ4os31D3dLNHN4Myompump", "schritt": "beobachtet_ab", "name": "Shindo Kana"}
+{"t": 1798551498.9, "ca": "Djj3jKvb6aGMPLGrgtN6t3cnuiXhFXBSnWDRBZ1qrD93", "schritt": "push_start", "titel": "[KURVE 14 %] Projekt: RIVALS"}
+{"t": 1798551503.2, "ca": "Djj3jKvb6aGMPLGrgtN6t3cnuiXhFXBSnWDRBZ1qrD93", "schritt": "x_vertrauen", "ok": false}
