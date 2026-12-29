@@ -902,3 +902,8 @@
 {"t": 1798554491.8, "ca": "ijLjhZLPK9HCLQf4FAYdPCo5J5L4wZXC1tHEHzpuray", "schritt": "beobachtet_ab", "name": "Blessing"}
 {"t": 1798554790.8, "ca": "9qdJGuM5snXiHd4KTV6d675AbM8eJpzzMWHS1Ur6pump", "schritt": "push_start", "titel": "[KURVE 44 %] Projekt: BUIDL"}
 {"t": 1798554798.4, "ca": "9qdJGuM5snXiHd4KTV6d675AbM8eJpzzMWHS1Ur6pump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798556764.2, "ca": "vBEW55jbAQo4oh25MeD6giM2KCFAik9Ks39dHUCpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: REKT (13.2K)"}
+{"t": 1798557029.3, "ca": "7AjcwUksMfsG31Ta9yPqfY32LvWYCFuWys7SNVwRpump", "schritt": "push_start", "titel": "PROJEKT VOR MIGRATION: TOKZ (18.4K)"}
+{"t": 1798557371.2, "ca": "vBEW55jbAQo4oh25MeD6giM2KCFAik9Ks39dHUCpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: REKT"}
+{"t": 1798557371.2, "ca": "vBEW55jbAQo4oh25MeD6giM2KCFAik9Ks39dHUCpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798557371.2, "ca": "vBEW55jbAQo4oh25MeD6giM2KCFAik9Ks39dHUCpump", "schritt": "bundler_fertig", "frei": false}
