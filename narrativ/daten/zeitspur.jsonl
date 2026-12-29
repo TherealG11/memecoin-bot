@@ -842,3 +842,18 @@
 {"t": 1798482026.7, "ca": "67aupykxX4EQcMRnZcsqqpo1qcEwhate52CrBJXPpump", "schritt": "x_vertrauen", "ok": false}
 {"t": 1798484796.9, "ca": "7EbQAerwkvRtRy6fYpjwbVQaHcByY5L1a8WGqevqpump", "schritt": "push_start", "titel": "[KURVE 50 %] Projekt: NEFAS"}
 {"t": 1798484805.9, "ca": "7EbQAerwkvRtRy6fYpjwbVQaHcByY5L1a8WGqevqpump", "schritt": "x_vertrauen", "ok": false}
+{"t": 1798502680.4, "ca": "J5FdtLgXQGs8vBQN9RojwtZbj3GWyNDu1VongQ1tpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: UNRESTRICTED"}
+{"t": 1798502680.6, "ca": "J5FdtLgXQGs8vBQN9RojwtZbj3GWyNDu1VongQ1tpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798502680.6, "ca": "J5FdtLgXQGs8vBQN9RojwtZbj3GWyNDu1VongQ1tpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798502686.0, "ca": "HpLedmdnNi46RUGN4EfSDYfVZzDTfcEPSAsujuFvpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: NIFE"}
+{"t": 1798502687.0, "ca": "8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: 2027"}
+{"t": 1798502694.6, "ca": "HpLedmdnNi46RUGN4EfSDYfVZzDTfcEPSAsujuFvpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798502694.6, "ca": "HpLedmdnNi46RUGN4EfSDYfVZzDTfcEPSAsujuFvpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798502703.8, "ca": "8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798502703.8, "ca": "8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump", "schritt": "bundler_fertig", "frei": true}
+{"t": 1798502745.0, "ca": "5LtyufBm7UZiqURbKRNPSHjTBvtRjgF1kXuHxLGBpump", "schritt": "push_start", "titel": "[NACH MIGRATION] Projekt: CI"}
+{"t": 1798502745.1, "ca": "5LtyufBm7UZiqURbKRNPSHjTBvtRjgF1kXuHxLGBpump", "schritt": "x_vertrauen", "ok": true}
+{"t": 1798502745.3, "ca": "5LtyufBm7UZiqURbKRNPSHjTBvtRjgF1kXuHxLGBpump", "schritt": "bundler_fertig", "frei": false}
+{"t": 1798503018.0, "ca": "DEMgC3b67K2kQWVSFVXiLnNvT6QkXHNGzGA6pVX2Y5Sz", "schritt": "beobachtet_ab", "name": "ye"}
+{"t": 1798503175.9, "ca": "7pvTkBUVr4ubQs6owhELEae53jXZcKMuSJkSWfEnpump", "schritt": "push_start", "titel": "[KURVE 41 %] Projekt: SCANOOR"}
+{"t": 1798503184.0, "ca": "7pvTkBUVr4ubQs6owhELEae53jXZcKMuSJkSWfEnpump", "schritt": "x_vertrauen", "ok": false}
